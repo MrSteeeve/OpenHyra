@@ -1116,6 +1116,7 @@ def run_loop2_szse_transplants(
 def run_study(
     *, artifact_root: Path, work_root: Path, market_data_root: Path, stochopia_root: Path,
     locked_manifest_path: Path | None = None, tokenizer_dir: Path | None = None,
+    token_counter: Callable[[Messages], int] | None = None,
     max_parallel_trajectories: int = 3, max_worker_procs: int = 8,
     preflight_only: bool = False, models_path: Path = DEFAULT_MODELS_PATH,
     client_factory: ClientFactory = create_client,
@@ -1155,7 +1156,7 @@ def run_study(
         for sym in ALL_SYMBOLS
     }
     baseline = evaluate_shared_baseline(artifact, evaluators, max_workers=max_parallel_trajectories)
-    count = build_shared_token_counter(tokenizer_dir)
+    count = token_counter if token_counter is not None else build_shared_token_counter(tokenizer_dir)
     guards = {m: CallBudgetGuard(artifact / f"api_calls_{m}.jsonl", limit=MODEL_CALL_CAP) for m in MODELS}
 
     if not (artifact / "freeze.json").exists():

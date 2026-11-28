@@ -199,6 +199,9 @@ def test_full_m4b_dual_model_74_plus_74_quota_and_idempotent_resume(tmp_path: Pa
     monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test-deepseek")
     _MockDualClient.call_counter = {"gpt-6.2-sol": 0, "deepseek-flash": 0}
 
+    def _offline_count(msgs: list[dict[str, str]]) -> int:
+        return 96 + sum((len(m["content"]) + 2) // 3 for m in msgs)
+
     artifact = tmp_path / ARTIFACT_NAME
     work = tmp_path / "m4b-work"
     summary = run_study(
@@ -206,6 +209,7 @@ def test_full_m4b_dual_model_74_plus_74_quota_and_idempotent_resume(tmp_path: Pa
         work_root=work,
         market_data_root=tmp_path / "market",
         stochopia_root=stochopia,
+        token_counter=_offline_count,
         max_parallel_trajectories=3,
         client_factory=lambda name, reg: _MockDualClient(name, reg[name]),
         evaluator_factory=_FakeSZSEEvaluator,
@@ -242,6 +246,7 @@ def test_full_m4b_dual_model_74_plus_74_quota_and_idempotent_resume(tmp_path: Pa
         work_root=work,
         market_data_root=tmp_path / "market",
         stochopia_root=stochopia,
+        token_counter=_offline_count,
         max_parallel_trajectories=3,
         client_factory=lambda name, reg: _MockDualClient(name, reg[name]),
         evaluator_factory=_FakeSZSEEvaluator,
