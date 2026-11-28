@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Half-day sign ACF sum (1.171) and flow variance ratio (1.888) show directional persistence that the 256-event summaries obscure: the window ACF sum (-0.299) is near its finite-window null (-0.282), and the window variance ratio (0.504) is below its finite-window null (0.609). The median trade consumes only 18% of touch depth, so persistent flow should not be equated with immediate queue clearance. Parent residuals are unavailable; this is a structural hypothesis, not a diagnosed parent error.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace six GRU coordinates with three two-channel exponential traces of a learned causal book/event projection. Feed both the prior traces and the current projection minus a learned forecast from those traces to the remaining GRU. This lets the heads distinguish persistent background pressure from a surprise without forcing either component to map directly to price. Pre-registered prediction: on at least six common valid days, dResponse <= -0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. Fewer than six days leave the response prediction unconfirmed; apply the stated viability rule separately. The gain should weaken when session flow persistence is lower, and stale traces may hurt after abrupt flow reversals.",
+    "selected_card_ids": [
+      "C03",
+      "C08"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "13330cddc84df0d5c568840b8da9e415b32158c21a3b2f1beaf35c7b060a9843"
+}

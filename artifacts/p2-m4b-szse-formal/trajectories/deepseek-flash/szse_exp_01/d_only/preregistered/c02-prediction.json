@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent residuals show clear temporal-structure misses: interarrival_cv2_rel_error=1.13 and dt_nll=2.23 indicate the GRU under-models waiting-time burstiness; memory_gap_64=0.092 and sign_acf_abs_error=0.082 indicate long-range signed-flow memory is under-retained; post_stop_relaxation_delta=0.060 with stylized_impact_mae=0.240 shows transient impact decays too slowly after trades stop. Free drift is exactly 0 and quote availability is perfect (exhausted=0, available_quote=1), so the dominant failure mode is not legality but selective retention of signed/level state: a GRU overwrites the whole 60-d hidden on every step, erasing persistent sign and queue-level memories when a single sparse event (cancel or top-level change) fires.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the GRU cell with a matrix-valued selective-rewrite state S_t in R^{10x6} (60 scalars). Each step builds a unit key k (from signed flow, depth-normalized imbalance, and last-event type), a value v, and a scalar beta=sigmoid(g) bounded in (0.9,1.0) region via beta=0.05+0.95*sigmoid(g). Update S_t = S_prev*(I - beta*k*k^T) + beta*v*k^T: only the keyed direction is overwritten, all orthogonal routes keep their prior (floored at 0.05 scale), so persistent sign/queue memory survives sparse cancels and only gets rewritten along the direction of the current event. A multi-scale EMA readout of S supplies the slow component. This should reduce event_nll (better conditioning on persistent flow) and dt_nll (state retains excitation longer between sparse events). Ineffective/harmful when there is nothing sparse (no local rewrite) and when the true process is fully resetting each step (high cancel_to_limit_ratio with no persistence), or when flow is pure noise (sign_acf near zero) — then the floored routes leak stale state and inflate nll.",
+    "selected_card_ids": [
+      "C10",
+      "C03",
+      "C02"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "d59e4e4e94ed8922d4ce279d4b16c3f2ecdc9d5606100944c316993fc6d23087"
+}

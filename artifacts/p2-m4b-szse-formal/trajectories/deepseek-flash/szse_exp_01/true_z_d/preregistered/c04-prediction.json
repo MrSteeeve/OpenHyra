@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multi-lag directional persistence in order flow: session_sign_acf_sum_1_32=3.64 (null 0.0) and session_flow_vr_32_4=3.29 (null 1.0) indicate genuine long-memory sign autocorrelation, while the 256-window sign_acf sum is near its finite-window null (-0.43 vs -0.41) and flow_vr_32_4=0.21 is below its null 0.28 — i.e. persistence is real at session scale but attenuated/destroyed by short-window demeaning. The current GRU (state 60, driven by 32-d projection of 75 raw features) has no explicit multi-scale memory, and the residual ledger shows memory_gap_64=0.092 and sign_acf_abs_error=0.082, plus the worst residual is timing: dt_nll=2.23, interarrival_cv2_rel_error=1.13 (arrivals much more clustered than the GRU default predicts) and visible_minus_blind_auc=0.048 with stylized_impact_mae=0.24 and post_stop_relaxation_delta=0.060. The data is thus: persistent signed flow (C03-relevant), bursty causality (C06-relevant), and impact that relaxes after trading stops (C02-relevant). The parent's GRU implicitly assumes a single exponential memory; it underfits long-horizon sign persistence and cannot separate transient from permanent impact, hurting both event_nll timing and level_nll.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the single-scale GRU with an explicit multi-scale (geometric-leak) order-flow memory state plus a small shared GRU trunk: leak states m_m,t = r_m*m_m,t-1 + (1-r_m)*tanh(W_m e_t) for two retention scales r1~0.95 (short) and r2~0.995 (long), clocked by volume; concat [small GRU hidden, m1, m2] into the 60-d context. This matches C(lag)~lag^-alpha, so event, level and size heads see both the recent microstate and the metaorder-scale sign. Prediction: memory_gap_64 and sign_acf_abs_error improve, and impact MAE/drift also reduce because transient vs permanent flow is separated. Harmful if flow is genuinely independent (short-window regime where sign_acf_abs_error≈0) — then slow leaks carry stale noise and inflate event_nll. Also weaker at short lags (small |sign_acf_sum_1_32|) where memory is dominated by the GRU microstate.",
+    "selected_card_ids": [
+      "C03",
+      "C06"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "b2bf315057a302ce947eb1cde5cfe6f4a3b716f0b5456481a1268b08a7aac497"
+}

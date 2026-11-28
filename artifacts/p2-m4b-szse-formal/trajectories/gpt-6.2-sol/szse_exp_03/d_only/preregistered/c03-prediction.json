@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Regime statistics are withheld, so persistence is a hypothesis, not an observed regime label. The parent misses sign autocorrelation (absolute error 0.08707; lag-64 gap 0.06116) and has nontrivial response error (1.8316 ticks across 12 valid days). Those residuals motivate separating predictable continuation from surprise, but do not establish that the parent overreacts to continuation. The rejected depth-normalization trial worsened both response and exhaustion, so this edit leaves the book encoder unchanged.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Forecast a bounded previous-event embedding from the recurrent state before assimilating the current observation. Append the forecast error, scaled by a learned gate initialized at sigmoid(-2), to the parent GRU input. The original input remains available, so predictable flow is not forcibly erased. Before evaluation, I predict paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. The benefit should weaken when flow continuation is less predictable, and the added channel may hurt if the parent already extracts innovations or predictable flow carries genuine persistent impact.",
+    "selected_card_ids": [
+      "C08"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "f59581824ef87e2b5a6aa5fd73a51eb013ff1c0ba33e76e59f5e982af891ea49"
+}

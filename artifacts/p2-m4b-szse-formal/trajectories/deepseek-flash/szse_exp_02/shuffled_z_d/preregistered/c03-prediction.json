@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-scale sign ACF (1.69) and flow VR (2.36) show strong multi-lag directional persistence, but the 256-window profile shows negative sign_acf (-0.22 vs null -0.31, i.e. slightly less negative than null) and VR 0.61 (null 0.54) — persistence is present at metaorder scale but the parent's single 60-d GRU conflates event-type, queue-level and flow-memory signals. Residuals confirm this: sign_acf_abs_error=0.082, memory_gap_64=0.094, and event_nll dominates the 60-d context; midprice_shift_rate is small (0.22) so pure advection is minor. Trade_to_top1_depth=0.5 means median trade clears half the top queue, so depth-normalized signed flow (OFI-like) carries real pressure info the parent's raw-feature GRU does not expose to the level head as a separate coordinate.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "A depth-normalized signed flow derived per step from successive best quotes (bid/ask depth change at level 0 combined with own-signed trade, normalized by bid+ask depth+eps) is a Cont-Kukanov-Stoikov OFI proxy. Injecting it into the encoder as an extra input channel lets the level head see signed pressure rather than only raw depths, reducing level_nll and total nll. Ineffective/harmful when depth is near constant (book_imbalance_bias low) or when midprice rarely shifts (low midprice_shift_rate), because the normalized OFI is dominated by noise.",
+    "selected_card_ids": [
+      "C01",
+      "C03",
+      "C04"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "midprice_shift_rate"
+  },
+  "source_sha256": "29b011941de86db2f2a8282c2e796ac88b73405896e39c757978e49646a3920a"
+}

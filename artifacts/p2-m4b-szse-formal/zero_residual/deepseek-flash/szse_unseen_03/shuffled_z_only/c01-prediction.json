@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-level sign_acf_sum_1_32 (median 1.63) and session_flow_vr_32_4 (median 2.08) are far above the independent-sign null (0 and 1 respectively), while the 256-window variants sit near their finite-window null (-0.274 vs -0.323; 0.516 vs 0.515). This is the signature of long-lived metaorder splitting whose persistence is only visible with long memory; short windows see it as attenuation. The parent GRU with a single 60-d recurrence can in principle carry this, but its single timescale (f=h) is dominated by large transient events and forgets multi-decade sign memory, so likelihood on the event/level heads is limited. A bounded multi-scale exponential-retention memory of the signed flow (C03), clocked by normalized volume and updated causally within the 60-scalar budget, should sharpen the persistent-flow representation and lower NLL without touching legality.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Aggregated causal state h_t = A(h_prev) + sum_m w_m r_m^{dt_m} * s_{t-1} (geometric sign memory with r_m in (0.5,0.995), volume-clocked) captures multi-scale directional persistence. Feeding the updated memory alongside the GRU output into the head features lets the model forecast efficient-price drift from persistent flow. This should be ineffective or harmful when persistence is weak (windows where sign_acf and flow_vr sit near their nulls) because slow modes retain stale history and add noise.",
+    "selected_card_ids": [
+      "C03",
+      "C08",
+      "C06"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "e2dc16f57b673abc94a78fa8d69aebb034087a6a403652129b635283d631a815"
+}

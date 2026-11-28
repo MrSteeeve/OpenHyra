@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Training-window sign ACF is near the finite-window null (-0.302 vs -0.298) and flow_vr_32_4 is below the 0.570 null (0.500), yet the full session shows strong persistence (session_sign_acf_sum=1.279, session_flow_vr=2.00). This means strong multi-lag directional memory exists in the continuous stream but is largely erased by the GRU's dilution across the 256-event chunks and its implicit recency weighting. Residuals corroborate: sign_acf_abs_error=0.082 and memory_gap_64=0.092, i.e. the recurrent state is not carrying the geometric-decay sign memory that survives across chunks. The parent has only a single GRU hidden state; the state budget is 60 and the encoder is 32, so we can inject a multiscale geometric retention memory into the recurrent state via advected level-state aggregated by side, which couples to the book's level structure.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Order-splitting produces sign autocorrelation C(lag) ~ lag^-alpha. Approximating this with 4 geometric retention scales of the signed event sign, projected into the 60-dim state and driven by advected level inputs (accounts for best-quote displacement so states remain level-registered), should improve the price/impact head (level_nll) and the overall NLL, because the parent's GRU does not maintain explicit multi-decade memory. Ineffective/harmful if the current-window flow is near-independent (which is what finite-window z shows), i.e. weakens when sign_acf_sum_1_32 increases toward 0 or session persistence weakens (session_sign_acf_sum lower).",
+    "selected_card_ids": [
+      "C03",
+      "C05",
+      "C09"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "5eeddf316b0baad7e2651340e32015b65484d4b56755a71f3939610374d66a30"
+}

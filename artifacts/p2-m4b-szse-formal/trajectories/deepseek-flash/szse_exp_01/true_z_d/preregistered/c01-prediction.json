@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "session_sign_acf_sum_1_32=3.64 and session_flow_vr_32_4=3.29 show strong long-horizon signed-flow persistence, while per-window sign_acf_sum_1_32=-0.43 sits near the finite-window null (-0.41) and flow_vr_32_4=0.21 near null 0.28: persistence is a long-lag/session phenomenon that a single GRU mixes with short-lag burst timing (interarrival_cv2=1.03, dt_nll=2.23, cv2_rel_error=1.13). memory_gap_64=0.092 and stylized_impact_mae=0.240 indicate the parent under-retains slow flow and over-mixes timing. cancel_to_limit_ratio~0.19 and book_imbalance_bias~0.15 say queue churn and depth asymmetry matter at level scale.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Split the 60-scalar recurrent state into a fast excitation channel (GRU, 30 dims) driving timing/bursts and a slow multiscale geometric flow-memory channel (30 dims) clocked by normalized volume, with leveled queue state advected by best-quote displacement. Slow channel absorbs C03 splitting persistence (r in 0.5-0.995); advection (C05) keeps level states registered on quote moves; fast channel carries C06 burst dynamics into the timing head. Harmful when persistence is weak (sign_acf near null) since slow modes then hold stale memory and add noise to event/level heads; also harmful if quotes rarely move (midprice_shift_rate=0), making advection a no-op cost.",
+    "selected_card_ids": [
+      "C03",
+      "C05",
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "860aa18981c46a2aa6aa032428a12e8c2479e8f6722c2a4c80d512f0c09fc2be"
+}

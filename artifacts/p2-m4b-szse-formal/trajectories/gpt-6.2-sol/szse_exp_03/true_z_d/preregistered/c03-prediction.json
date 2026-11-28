@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The windowed sign ACF sum is almost exactly at its finite-window null (-0.302 versus -0.298), and the windowed variance ratio is below its null (0.500 versus 0.570). Neither establishes session-scale mean reversion: the full-session ACF sum is 1.279 and the variance ratio is 2.001. The parent's lag-64 memory gap (0.061) motivates a dedicated history path, but does not establish that missed persistence causes the impact error. The two rejected trials improved likelihood while worsening counterfactual response, so likelihood is a guardrail, not a proxy for response.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the 60-wide GRU with a 54-wide GRU coupled to six bounded event-history traces at fixed geometric event scales. Each trace low-pass filters a learned projection of the observed previous event; the updated traces condition the GRU and are directly available to the inherited heads. This gives persistent background flow a path that does not depend on the quote-reactive GRU retaining it, potentially improving the response to the fixed external order. It may hurt if persistent flow is already captured by the parent or if direction changes faster than the slow traces decay. Registered prediction: on at least six common valid days, paired dResponse <= -0.010 tick, dNLL <= +0.005, and dExhaust <= +0.05. With fewer than six days the response prediction is unevaluable; apply the viability-recovery rule separately.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "0559cf89174f39a3ef53d3c33a7dbbec953fc2b8d17e82d1179c0b3b6e0bba30"
+}

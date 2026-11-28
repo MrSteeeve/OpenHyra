@@ -1,0 +1,16 @@
+{
+  "models": {
+    "deepseek-flash": {
+      "calls": 1,
+      "input_tokens": 41,
+      "output_tokens": 5,
+      "status": "PASS"
+    },
+    "gpt-6.2-sol": {
+      "calls": 1,
+      "input_tokens": 23,
+      "output_tokens": 11,
+      "status": "PASS"
+    }
+  }
+}

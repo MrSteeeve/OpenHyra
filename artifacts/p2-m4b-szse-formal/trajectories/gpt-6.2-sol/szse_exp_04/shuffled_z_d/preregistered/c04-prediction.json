@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The 256-event sign ACF sum (-0.362) is close to its finite-window null (-0.353), but the half-day ACF sum (1.494) and variance ratio (2.168) show persistence at session scale. Median trades consume only 2.65% of touch depth and midprice moves occur on 1.96% of quoted events, so persistent flow need not imply equally persistent quote displacement. The parent's 4.571-tick impact MAE and 35.4% exhaustion rate make response and quote survival the priorities; the memory gap alone does not establish that adding slower memory will help.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Keep the parent's three causal trace updates, but replace their direct readout with a slow baseline and adjacent-scale signed differences, each difference gated independently by the current encoded book and event features. At constant flow the differences decay to zero; at order onset or cessation they can expose a transient without suppressing the slow baseline. This may help distinguish a fixed order's onset and relaxation from ongoing background flow. It should help less when session flow persistence is lower, and may hurt when short-lived differences are mostly noise or when displacements genuinely track persistent flow. Before evaluation, on at least six common valid days, I predict paired dResponse <= -0.010 tick, dNLL <= +0.005, and dExhaust <= +0.05. Fewer than six common days cannot confirm the response prediction; apply the stated viability-recovery rule separately.",
+    "selected_card_ids": [
+      "C03",
+      "C02"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "f5c748a2a7c03536f1a47bd30bf297d7b7bba1555c764b9678e2611b2aa47ba8"
+}

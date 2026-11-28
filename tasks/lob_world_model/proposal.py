@@ -11,13 +11,14 @@ from typing import Literal
 TargetMetric = Literal[
     "val_nll_total", "dt_nll", "event_nll", "level_nll", "size_nll",
     "zero_wait_rate_error", "interarrival_cv2_rel_error", "exhausted_replicate_rate",
-    "sign_acf_abs_error", "counterfactual_impact_mae", "free_abs_drift_ticks",
+    "sign_acf_abs_error", "counterfactual_impact_mae", "stylized_impact_mae", "free_abs_drift_ticks",
 ]
 Direction = Literal["decrease", "increase"]
 ZMetric = Literal[
     "sign_acf_sum_1_32", "flow_vr_32_4", "trade_to_top1_depth", "midprice_shift_rate",
     "cancel_to_limit_ratio", "zero_wait_prob", "interarrival_cv2",
     "book_imbalance_bias", "flow_sign_bias",
+    "session_sign_acf_sum_1_32", "session_flow_vr_32_4",
 ]
 WeakerDirection = Literal["lower", "higher"]
 
@@ -26,11 +27,19 @@ TARGET_METRICS = (
     "zero_wait_rate_error", "interarrival_cv2_rel_error", "exhausted_replicate_rate",
     "sign_acf_abs_error", "counterfactual_impact_mae", "free_abs_drift_ticks",
 )
+MARKET_TARGET_METRICS = (
+    "val_nll_total", "dt_nll", "event_nll", "level_nll", "size_nll",
+    "zero_wait_rate_error", "interarrival_cv2_rel_error", "exhausted_replicate_rate",
+    "sign_acf_abs_error", "stylized_impact_mae", "free_abs_drift_ticks",
+)
+ALL_TARGET_METRICS = (*TARGET_METRICS, "stylized_impact_mae")
 Z_METRICS = (
     "sign_acf_sum_1_32", "flow_vr_32_4", "trade_to_top1_depth", "midprice_shift_rate",
     "cancel_to_limit_ratio", "zero_wait_prob", "interarrival_cv2",
     "book_imbalance_bias", "flow_sign_bias",
 )
+MARKET_Z_METRICS = (*Z_METRICS, "session_sign_acf_sum_1_32", "session_flow_vr_32_4")
+ALL_Z_METRICS = MARKET_Z_METRICS
 CARD_IDS = tuple(f"C{index:02d}" for index in range(1, 11))
 
 
@@ -65,12 +74,12 @@ class StructuredPrediction:
             raise ProposalFormatError("selected_card_ids must contain at most three known card IDs")
         if len(set(self.selected_card_ids)) != len(self.selected_card_ids):
             raise ProposalFormatError("selected_card_ids must not contain duplicates")
-        if self.target_metric not in TARGET_METRICS:
-            raise ProposalFormatError("target_metric must be one of the eleven lower-is-better residual readouts")
+        if self.target_metric not in ALL_TARGET_METRICS:
+            raise ProposalFormatError("target_metric must be one of the lower-is-better residual readouts")
         if self.expected_direction not in ("decrease", "increase"):
             raise ProposalFormatError("expected_direction must be decrease or increase")
-        if self.weaker_when_z_metric not in Z_METRICS:
-            raise ProposalFormatError("weaker_when_z_metric must be one of the nine Z profile metrics")
+        if self.weaker_when_z_metric not in ALL_Z_METRICS:
+            raise ProposalFormatError("weaker_when_z_metric must be one of the registered Z profile metrics")
         if self.weaker_when_z_direction not in ("lower", "higher"):
             raise ProposalFormatError("weaker_when_z_direction must be lower or higher")
         if len(self.unfold_ids) > 2 or any(not isinstance(value, str) or not value.strip() for value in self.unfold_ids):
@@ -132,7 +141,17 @@ def _json(value: str) -> object:
         raise ProposalFormatError("proposal metadata is not valid JSON") from exc
 
 
-def parse_proposal(text: str) -> Proposal:
+def _validate_mode(proposal: Proposal, *, market: bool) -> Proposal:
+    allowed_targets = MARKET_TARGET_METRICS if market else TARGET_METRICS
+    allowed_z = MARKET_Z_METRICS if market else Z_METRICS
+    if proposal.prediction.target_metric not in allowed_targets:
+        raise ProposalFormatError("target_metric is not permitted in this evaluation mode")
+    if proposal.prediction.weaker_when_z_metric not in allowed_z:
+        raise ProposalFormatError("weaker_when_z_metric is not permitted in this evaluation mode")
+    return proposal
+
+
+def parse_proposal(text: str, *, market: bool = False) -> Proposal:
     """Parse one JSON + one Python fence (or one JSON object with candidate_source).
 
     No repair request, code execution, or inferred missing prediction is performed.
@@ -145,7 +164,10 @@ def parse_proposal(text: str) -> Proposal:
         metadata = [block.group(2) for block in blocks if block.group(1).lower() == "json"]
         python = [block.group(2) for block in blocks if block.group(1).lower() in ("python", "py")]
         if len(metadata) == 1 and len(python) == 1 and len(blocks) == 2:
-            return Proposal(python[0].rstrip() + "\n", StructuredPrediction.from_dict(_json(metadata[0])))
+            return _validate_mode(
+                Proposal(python[0].rstrip() + "\n", StructuredPrediction.from_dict(_json(metadata[0]))),
+                market=market,
+            )
         if len(metadata) == 1 and len(blocks) == 1:
             value = _json(metadata[0])
         else:
@@ -159,4 +181,4 @@ def parse_proposal(text: str) -> Proposal:
         if set(value) != {"prediction"}:
             raise ProposalFormatError("unexpected fields beside prediction and candidate_source")
         value = value["prediction"]
-    return Proposal(source, StructuredPrediction.from_dict(value))
+    return _validate_mode(Proposal(source, StructuredPrediction.from_dict(value)), market=market)

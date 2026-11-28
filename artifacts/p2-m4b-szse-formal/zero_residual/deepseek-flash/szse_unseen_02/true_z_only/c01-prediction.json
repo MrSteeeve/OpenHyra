@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multi-scale sign persistence (session_sign_acf_sum_1_32=2.43, session_flow_vr_32_4=2.68, far above iid nulls 0.0 and 1.0) with attenuated but still present short-window persistence (sign_acf_sum_1_32=-0.246 vs null -0.346; flow_vr_32_4=0.52 vs null 0.448). This is the classic metaorder-splitting signature: flow is autocorrelated at long lags and mean-reverting at short ones under window demeaning, so a single GRU retention scale cannot represent the spectrum. midprice_shift_rate is moderate (0.047) and cancel_to_limit_ratio low (0.05) with top-depth trade fraction small (0.055): quotes are sticky and most events do not move price directly, consistent with persistent latent signed pressure being expressed across many small trades before quote refresh. book_imbalance_bias=0.378 shows ten-level imbalance is systematically nonzero, so depth asymmetry is informative for price-level response but must be slow (persistent) rather than transient.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Order splitting produces sign autocorrelation C(lag)~lag^-alpha spanning many lags. Encode a multi-scale geometric memory bank over the signed event (side-aware, depth-normalized) with retention rates r_m in (0.5,0.995), and feed an innovation (unexpected signed flow given the predicted continuation) into the recurrent core so the GRU is not asked to both store slow persistence and react to surprise. Depth-normalized OFI (C01) gives the per-event signed input so equal flow at different depths is scaled correctly. Ineffective/harmful when persistence is weak (sign_acf_sum_1_32 near null, session_flow_vr_32_4 near 1) — slow modes then hold stale history and distort event/level likelihoods; also harmful when the memory bank's retention is too slow relative to window length so it accumulates within-window demeaning artifact.",
+    "selected_card_ids": [
+      "C03",
+      "C08",
+      "C01"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "C03",
+      "C08"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "2f849279c035419aba5b0fd322b6706931992ce0c821e2278b91cf5893a98d88"
+}

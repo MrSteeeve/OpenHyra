@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Timing residuals dominate: dt_nll=2.346 with interarrival_cv2_rel_error=0.278 and zero_wait_rate_error=0.012, i.e. the parent's 60-dim GRU context does not encode waiting-time burstiness (multichannel self-excitation). Sign autocorrelation is also underfit (sign_acf_abs_error=0.082, memory_gap_64=0.094) but less severe. Impact response (stylized_impact_mae=0.264) and free drift (0.911 ticks) are moderate. The single GRU mixes a fast excitation kernel and slow flow memory into one 60-D hidden state, so both event timing and persistent flow memory are diluted; the tensor contract already forbids collapsing the 2x10 side/level book, so the fix must route information per-side/per-level rather than flatten to 10.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Two-timescale intensity: separate a fast self-exciting arrival kernel lambda_fast (decay exp(-beta*dt), beta>0, subcritical) from a slow order-flow memory r_slow in (0.5,0.995) driven by depth-normalized signed flow. Concatenate a small positive transform of lambda_fast with the slow memory into the GRU input (2*10 levels + 2 scalars) so the event/timing heads see burstiness directly while the flow memory stays available for price/level heads. Should be ineffective/harmful when arrivals are near-Poisson (interarrival_cv2 ~1, weak self-excitation) because the fast kernel then fits noise, and when depth-normalized flow is already priced (wide-spread, constant-depth regime).",
+    "selected_card_ids": [
+      "C06",
+      "C03",
+      "C02"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "83eb90725d0e9b4d1386be43cae53f408622204236e0c0406d42c8660f878f3e"
+}

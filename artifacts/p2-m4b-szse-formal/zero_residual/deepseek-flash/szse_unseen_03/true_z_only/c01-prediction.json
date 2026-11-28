@@ -1,0 +1,19 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong within-window sign anticorrelation (sign_acf_sum_1_32 median -0.325, matching the -0.34 finite-window null) combined with full-session persistence (session_sign_acf_sum_1_32=1.22, session_flow_vr_32_4=1.93) and near-Poisson but slightly clustered waits (interarrival_cv2~1.01, >1) indicates event-level signs are locally mean-reverting over 32-lag windows yet exhibit long-horizon metaorder persistence at the session scale; the 256-event window demeaning hides the persistent slow component. This is exactly the multiscale-flow signature: fast mode mean-reverts (negative ACF in-window), slow mode retains direction beyond the window. Midprice rarely moves (midprice_shift_rate~0.07) and depth is thin (trade_to_top1_depth~0.13), so quote-stale persistence is carried mostly by signed flow history, not price advection. The GRU parent's single scalar hidden state cannot simultaneously hold a fast negative-retention mode and a slow positive-retention mode, so it underfits both the sign_acf pattern and the long-horizon flow variance ratio.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Decompose signed event flow into multiple geometric-retention (multiscale) memory channels with bounded retention rates spanning fast (~0.55) and slow (~0.98); fast channel supplies the negative-lag window response and the slow channel supplies session-scale persistence, with a prediction-innovation filtered input (C08) so the slow channel updates only on unexpected sign, not the raw signal. Should be ineffective/harmful when sign autocorrelation is weak (|sign_acf_sum_1_32| near null and session persistence near zero) because slow modes keep stale sign and bias event/level logits.",
+    "selected_card_ids": [
+      "C03",
+      "C08"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [
+      "C03",
+      "C08"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "f82109d41c63dca69b1341194fae0e14a23671e28746c23a2b7398a070301a8a"
+}

@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multi-lag long-horizon order-flow persistence (session_sign_acf_sum_1_32=1.687, session_flow_vr_32_4=2.357, both far from 1/0 nulls) while the 256-window sign_acf_sum_1_32 is negative and near its finite-window null (-0.219 vs -0.310), i.e. persistence is absorbed by demeaning but the window-level flow_vr_32_4 (0.611 vs 0.544 null) is slightly reverted. Residual evidence: sign_acf_abs_error=0.082 and memory_gap_64=0.094 show the GRU underfits multi-scale sign memory; free_abs_drift_ticks=0.911 and post_stop_relaxation_delta=0.0755 with stylized_impact_mae=0.264 show slow memory leaks into permanent drift rather than decaying transient impact. Mechanism: replace the GRU's single homogeneous recurrence with an explicit multi-timescale geometric retention bank on the signed flow, then subtract a predicted expected-continuation so residual flow (innovation) is what drives the recurrent update.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Order splitting produces sign autocorrelation ~ lag^(-alpha), which a single GRU hidden rate cannot represent; decomposing into 3 geometric retention scales r=0.55,0.85,0.97 clocked by raw volume should capture multi-lag persistence while a prediction-innovation filter (nu = sign - phi_hat) prevents expected continuation from permanently displacing the recurrent state, giving transient impact that decays after stop. Harmful when persistence is weak/independent (state accumulates stale sign and hurts event/level NLL) or when the innovation filter's own prediction is unpredictable (suppressing true signal); guarded by bias=-2 gates, r in (0.5,0.995), stable affine updates, and a [B,60] state (3 retention scalars via shared per-scale hidden of size 15 + gate + prediction stats) within budget.",
+    "selected_card_ids": [
+      "C03",
+      "C08",
+      "C02"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "795167547858f9666e1d0394f1b3b9d02df6e743a88c4f0bf5a967cf513ee342"
+}

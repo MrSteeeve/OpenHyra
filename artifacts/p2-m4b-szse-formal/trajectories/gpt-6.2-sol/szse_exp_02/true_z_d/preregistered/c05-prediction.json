@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The 256-event sign ACF sum (-0.362) is close to its finite-window null (-0.353), whereas session ACF sum (1.494) and variance ratio (2.168) show persistence at longer horizons. The sign-memory residual does not establish whether B0 over- or underestimates that persistence. For fixed-order response, a more direct clue is that a median trade consumes only 2.65% of touch depth and just 1.96% of quoted events move the midprice: queue pressure can change without a quote move. B0 already maintains full quote availability with no exhaustion, but its impact MAE is 0.264 tick. That motivates changing how the heads read queue pressure rather than changing the recurrence.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a bounded, low-rank bilinear residual between the recurrent context and the current ten-level profile of bid-minus-ask depth imbalance. Unlike a static imbalance feature, this lets the same queue profile modify the heads differently depending on recent history, including after the fixed external order. The residual is odd under reversal of the imbalance profile at fixed recurrent context, without enforcing symmetry on the whole model. Preregistered prediction: on at least six common valid days, dResponse <= -0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. The response gain should weaken as trade-to-touch depth rises: when trades often clear the touch, discrete queue removal and the depth behind it may matter more than pressure within the current quotes.",
+    "selected_card_ids": [
+      "C07"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "62107bb0687da2320bce3b3d117d461d92947f0384331618e8470a5d6a69a22e"
+}

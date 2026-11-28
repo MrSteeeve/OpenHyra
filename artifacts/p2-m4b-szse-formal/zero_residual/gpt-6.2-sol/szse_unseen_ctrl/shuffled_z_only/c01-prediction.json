@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The short-window sign ACF sum (-0.346) is almost exactly its finite-window null (-0.344), but the full-session ACF sum (1.94) and variance ratio (2.44) show persistent directional flow. Median trades consume only 0.64% of best-queue depth, midprice shifts occur at roughly 0.39% of events, and ten-level depth imbalance has a substantial window-level bias (0.235). This favors distinguishing fresh touch pressure from standing asymmetry rather than treating every observation of an imbalanced book as new pressure. Parent residuals were not supplied, so overreaction is a hypothesis, not a diagnosis.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Reserve one recurrent scalar for a slow forecast of observed touch imbalance. Route the deviation from that forecast directly to the heads and into the recurrent gates, while retaining the raw book path so persistent asymmetry remains available. A fixed external order that changes displayed touch depth can then produce a distinct transient signal without requiring a quote move. This may fail if the parent already separates these signals, or hurt if standing imbalance itself is the dominant predictor of lasting response. Before evaluation, predict paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. Fewer than six valid days cannot confirm this response prediction.",
+    "selected_card_ids": [
+      "C08",
+      "C07"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "c224c604bc178048b2be860f9ac604694f5569a11ef4026c4512449d56a63f91"
+}

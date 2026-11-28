@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-level order-flow is strongly persistent (session_sign_acf_sum_1_32 median 1.16, session_flow_vr_32_4 ~1.99) while within 256-event windows it looks near the finite-window null (sign_acf_sum_1_32 -0.29 near -0.34 null; flow_vr_32_4 0.48 = null). This is the classic finite-window demeaning attenuation of a long-memory sign process: real multi-decade metaorder splitting lives at session scale but is invisible after per-window centering. The parent GRU sees only instantaneous 75 probe features with no explicit multi-scale signed-flow memory, so it cannot represent lag^(-alpha) persistence. midprice_shift_rate 0.23 and trade_to_top1_depth 0.63 indicate depletion/repair dynamics at the touch, and book_imbalance_bias 0.17 hints that imbalance carries drift. The exploitable structure is multiscale signed-flow memory (C03) clocked by depth so that slow modes persist across windows.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Aggressive-trade sign carries lag^(-alpha) autocorrelation captured by a bank of geometric retention filters r_m in (0.5,0.995) on depth-normalized signed flow; feeding these slow modes (plus a transient depletion mode with decay) into the recurrent state lets the price/level heads follow persistent drift and respond to a fixed external order the way the session data require. Expected ineffective/harmful when session persistence is low (session_sign_acf_sum_1_32 near 0, session_flow_vr_32_4 near 1) because stale slow modes then just add noise to event and size rates.",
+    "selected_card_ids": [
+      "C03",
+      "C01",
+      "C02"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [
+      "C03",
+      "C02"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "146967abea12193994bb18a54c638e95b4520ea90d96368dfaf7a43a681c8408"
+}

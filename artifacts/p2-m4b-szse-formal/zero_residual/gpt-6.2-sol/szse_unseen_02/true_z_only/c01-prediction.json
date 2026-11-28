@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Full-session sign autocorrelation sum (2.43) and flow variance ratio (2.68) show persistent directional flow. The window medians (-0.246 and 0.521) are also above their finite-window nulls, but short windows obscure the strength of persistence. Median trades consume only 5.5% of best-quote depth, and only 4.7% of quoted events move the midprice. This favors distinguishing predictable flow from new pressure rather than treating every continuation as a fresh displacement signal. No parent residuals were supplied, so overreaction is a hypothesis, not an observed error.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the 60-unit GRU with a 56-unit GRU and four explicit flow traces. Predict a bounded previous-event code from the pre-update traces, then feed the prediction error separately into the GRU. Update the traces only on non-own events so the fixed external order can enter the response path without being written directly into the background-flow estimate. Expose both the traces and recurrent features to the inherited heads so predictable flow remains available for likelihood. Before evaluation, predict dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. The gain should shrink or reverse when session flow persistence is weak or when predictable continuation itself drives most quote displacement.",
+    "selected_card_ids": [
+      "C08",
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "dbe5495f313bfe8e8443b0d5f50e6c10a99391c0053b5e02748b9889452ecd5f"
+}

@@ -1,0 +1,196 @@
+{
+  "bootstrap_draws": 2000,
+  "candidate_source_token_cap": 1050,
+  "exploration_pool": {
+    "anonymous_ids": {
+      "000661.SZ": "szse_exp_04",
+      "000725.SZ": "szse_exp_01",
+      "002024.SZ": "szse_exp_02",
+      "002304.SZ": "szse_exp_03"
+    },
+    "arms": [
+      "d_only",
+      "true_z_d",
+      "shuffled_z_d"
+    ],
+    "rounds": 5,
+    "shuffled_z_bijection": {
+      "szse_exp_01": "szse_exp_03",
+      "szse_exp_02": "szse_exp_04",
+      "szse_exp_03": "szse_exp_01",
+      "szse_exp_04": "szse_exp_02"
+    }
+  },
+  "handshake_calls_per_model": 1,
+  "locked_m4_manifest_sha256": "13e20a3337eb63a10048ef4a1be833bd98b9311a703b07e9ec335aa0d4f6dd59",
+  "loop2_szse_transplant_pairs": {
+    "szse_memory": [
+      "szse_exp_02",
+      "szse_exp_01"
+    ],
+    "szse_thinness": [
+      "szse_exp_02",
+      "szse_exp_04"
+    ]
+  },
+  "models": {
+    "deepseek-flash": {
+      "exploration_calls": 60,
+      "extra_body": {
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "formal_call_cap": 74,
+      "max_output_tokens": 8192,
+      "model": "deepseek-flash",
+      "prior_exam_calls": 14,
+      "provider": "openai-compatible",
+      "strict_model_match": true,
+      "temperature": null
+    },
+    "gpt-6.2-sol": {
+      "exploration_calls": 60,
+      "extra_body": {
+        "reasoning_effort": "low"
+      },
+      "formal_call_cap": 74,
+      "max_output_tokens": 8192,
+      "model": "gpt-6.2-sol",
+      "prior_exam_calls": 14,
+      "provider": "openai-compatible",
+      "strict_model_match": true,
+      "temperature": null
+    }
+  },
+  "openhyra_commit": "d4e70398e4bb985528bd8d48b75f1445587fdef0",
+  "paired_days_minimum": 6,
+  "preregistered_card_alignment": {
+    "szse_exp_01": [
+      "C03",
+      "C08",
+      "C07"
+    ],
+    "szse_exp_02": [
+      "C02",
+      "C03",
+      "C07",
+      "C08",
+      "C09"
+    ],
+    "szse_exp_03": [
+      "C04",
+      "C05",
+      "C06",
+      "C01"
+    ],
+    "szse_exp_04": [
+      "C04",
+      "C05",
+      "C01",
+      "C10"
+    ],
+    "szse_unseen_01": [
+      "C03",
+      "C08",
+      "C07"
+    ],
+    "szse_unseen_02": [
+      "C03",
+      "C08",
+      "C07"
+    ],
+    "szse_unseen_03": [
+      "C01",
+      "C02",
+      "C04",
+      "C05",
+      "C09"
+    ],
+    "szse_unseen_04": [
+      "C04",
+      "C05",
+      "C06",
+      "C01"
+    ],
+    "szse_unseen_05": [
+      "C04",
+      "C05",
+      "C01",
+      "C10"
+    ],
+    "szse_unseen_06": [
+      "C03",
+      "C08",
+      "C06",
+      "C10"
+    ],
+    "szse_unseen_ctrl": [
+      "C01",
+      "C04",
+      "C05",
+      "C02",
+      "C10"
+    ]
+  },
+  "prompt_token_cap": 4500,
+  "registry_sha256": "22c2762f24510f000955fbc25c62fac99ca20c61e0dea975ec256ee05f0f57c7",
+  "schema": "szse-m4b-dual-model-formal-v1",
+  "seed_model_sha256": "548c520efb63cccff9567a22efdd4224ff3a5d126e6aba86d2eb0abd4dd47d35",
+  "stochopia_commit": "569b4226387ad2eb0ef3be679fe6b33c153c3ca6",
+  "target_metrics_allowed": [
+    "val_nll_total",
+    "dt_nll",
+    "event_nll",
+    "level_nll",
+    "size_nll",
+    "zero_wait_rate_error",
+    "interarrival_cv2_rel_error",
+    "exhausted_replicate_rate",
+    "sign_acf_abs_error",
+    "stylized_impact_mae",
+    "free_abs_drift_ticks"
+  ],
+  "total_formal_call_cap": 148,
+  "unseen_prior_exam_pool": {
+    "arms": [
+      "true_z_only",
+      "shuffled_z_only"
+    ],
+    "clean_anonymous_ids": {
+      "000001.SZ": "szse_unseen_01",
+      "000651.SZ": "szse_unseen_02",
+      "000858.SZ": "szse_unseen_06",
+      "002230.SZ": "szse_unseen_03",
+      "002475.SZ": "szse_unseen_04",
+      "002821.SZ": "szse_unseen_05"
+    },
+    "low_qrec_control_anonymous_id": {
+      "300001.SZ": "szse_unseen_ctrl"
+    },
+    "rounds": 1,
+    "shuffled_z_bijection": {
+      "szse_unseen_01": "szse_unseen_05",
+      "szse_unseen_02": "szse_unseen_04",
+      "szse_unseen_03": "szse_unseen_06",
+      "szse_unseen_04": "szse_unseen_02",
+      "szse_unseen_05": "szse_unseen_01",
+      "szse_unseen_06": "szse_unseen_03",
+      "szse_unseen_ctrl": "szse_unseen_01"
+    },
+    "zero_residual_rule": "Single-shot design from Market Data Profile Z and B0 source without dev residuals; failed proposals recorded and fallback to B0 in full-panel ITT denominator."
+  },
+  "z_boundary_metrics_allowed": [
+    "sign_acf_sum_1_32",
+    "flow_vr_32_4",
+    "trade_to_top1_depth",
+    "midprice_shift_rate",
+    "cancel_to_limit_ratio",
+    "zero_wait_prob",
+    "interarrival_cv2",
+    "book_imbalance_bias",
+    "flow_sign_bias",
+    "session_sign_acf_sum_1_32",
+    "session_flow_vr_32_4"
+  ]
+}

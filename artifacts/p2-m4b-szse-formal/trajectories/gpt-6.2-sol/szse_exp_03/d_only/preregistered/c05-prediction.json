@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Regime statistics are withheld. The sign ACF absolute error (0.0871) and lag-64 memory gap (0.0612) show a flow-memory mismatch, while the fixed-order response MAE is 1.8316 ticks across 12 valid days and free-rollout absolute drift is 10.61 ticks. These residuals motivate testing whether the parent repeatedly updates on predictable flow, but they do not establish that it overreacts. Exhaustion is already 14.24%, so improved response must not come at the expense of quote viability.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Keep B0's encoder, GRU, and legal heads, but add a gated innovation to the GRU input: project the difference between the bounded previous-event vector and its prediction from the pre-update hidden state. Keep the raw feature path so the model can still condition on actual flow. This should help if predictable continuation causes redundant state updates; it may do nothing when flow is unpredictable or hurt when expected continuation carries genuine price information. Before evaluation, I predict paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. Fewer than six common valid days leave the response prediction unverified.",
+    "selected_card_ids": [
+      "C08"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "5f099e1ae9c92bb13bfe83cf8fc83d7d8aaa2c2e4f8e972a2af20734327b806d"
+}

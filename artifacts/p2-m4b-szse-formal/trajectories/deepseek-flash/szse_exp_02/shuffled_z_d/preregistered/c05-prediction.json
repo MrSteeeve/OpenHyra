@@ -1,0 +1,19 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-level signed-flow persistence is strong (session_sign_acf_sum_1_32 median 1.687, session_flow_vr_32_4 median 2.357 >> 1) while 256-window persistence is attenuated (sign_acf_sum_1_32 -0.219 near finite-sample null, flow_vr_32_4 0.611 near 0.544 null). This is the classic metaorder-splitting signature: multi-lag directional memory that survives at long horizons but is destroyed by short-window demeaning. Parent has memory_gap_64=0.094 and sign_acf_abs_error=0.082, i.e. it under-represents slow sign autocorrelation; the GRU state mixes fast book features with slow sign persistence under a single hidden budget, so impact_response MAE (0.264) and free drift (0.911 ticks) suffer. A multiscale geometric-retention sign memory in a small auxiliary subspace, updated causally before readout, should let the recurrent state carry slow directional context without overriding level/quote legality.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Augment the GRU hidden with a fixed-bank geometric retention of signed order-flow (channels with r in {0.6,0.85,0.97}, volume-clocked), added as a bounded additive shift to the context readout. Mechanistically, sum_m w_m r_m^lag reproduces the slow lag^-alpha decay seen at session scale, giving the price/event heads persistent directional state that survives across events. It should be ineffective or harmful when raw per-window autocorrelation is near zero or negative (weaker_when sign_acf_sum_1_32 lower), when flow is mean-reverting (weaker_when flow_vr_32_4 lower), and when trades are tiny relative to depth so signed flow carries no directional content (weaker_when trade_to_top1_depth lower).",
+    "selected_card_ids": [
+      "C03",
+      "C01",
+      "C02"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "c03"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "8a2a3f495f32e4d1150fb830b4ff007b79b4c947e20b24c8676c293c1fb98aa9"
+}

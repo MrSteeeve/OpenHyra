@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Residuals show substantial flow-memory misfit (sign_acf_abs_error=0.082, memory_gap_64=0.092) and timing/arrival misfit (interarrival_cv2_rel_error=1.13) with near-perfect quote viability (exhausted=0, quotes=1). The parent's GRU consumes raw features but has no explicit innovation/deconvolution of predictable flow: expected continuation is absorbed into state without separating innovation, consistent with C08. The model likely overreacts to expected imbalance, keeping level_nll (1.685) and event_nll (1.606) elevated. A gated innovation injection should improve level/event likelihood while preserving quote validity.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Compute a causal EWMA of signed depth-normalized touch flow as expected continuation, and inject the innovation nu_t = flow_t - phi_hat_t through a zero-initialized linear map gated by innovation magnitude into the 60-d context. Under Bouchaud-Farmer-Lillo, transient price response tracks innovations rather than raw flow. Ineffective/harmful when flow is nearly unpredictable (nu ~ raw flow, degenerating to parent), when state already removes predictable flow, or when depth is near-constant (log-depth normalization keeps OFI well-conditioned).",
+    "selected_card_ids": [
+      "C08",
+      "C01",
+      "C07"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "1d888fe2630904fe85532748b18dd8811b8ae7b0a2fb345770bfb79f3f70644f"
+}

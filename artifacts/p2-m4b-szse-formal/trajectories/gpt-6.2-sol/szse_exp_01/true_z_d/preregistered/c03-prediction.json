@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Half-day trade signs are persistent (ACF sum 3.64; variance ratio 3.29), but the 256-event estimates sit near or below their finite-window nulls. This favors a memory that can distinguish a local surprise from an ongoing directional run, not a blanket assumption of persistence within every window. Trades are tiny relative to touch depth (median ratio 0.000445), the median window has no midprice moves, and B0 already has full quote availability and zero exhaustion. The opportunity is response calibration rather than quote repair: B0 has a 64-lag memory gap of 0.0920 and impact MAE of 0.24027 tick. Neither prior edit improved the paired response metric.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace six of the GRU state channels with three pairs of exponential traces of observed touch imbalance and a learned projection of the previous event. Feed the GRU both the updated traces and the deviations from the pre-update traces, so it can condition the response to an identical external order on both background pressure and recent surprise. The traces are event-clocked and do not assume the previous-event projection is a calibrated forecast. If session persistence is weak or reverses faster than the traces decay, stale pressure should reduce or reverse the gain. Before evaluation, predict paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. Predict a smaller response gain in sessions with lower session flow variance ratios.",
+    "selected_card_ids": [
+      "C03",
+      "C08"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "85e3b6db409a8f97dffd07dc154d727d1861123dfd7b74dd5cbd95a414bcb7e0"
+}

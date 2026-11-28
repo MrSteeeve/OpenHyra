@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multi-lag directional persistence coexists with per-trade sign anticorrelation in short windows: session_sign_acf_sum_1_32=1.171 and session_flow_vr_32_4=1.888 (well above 1.0 null) versus sign_acf_sum_1_32=-0.299 (near finite-window null -0.282) and flow_vr_32_4=0.504 (below null 0.609). This is the classic signature of persistent metaorder sign structure sampled at trade scale: long-memory sign persistence concentrated at coarser/session scale but attenuated by 256-window demeaning and short-horizon alternating micro-signature. Additionally midprice_shift_rate is small (0.13, IQR 0.063) with book_imbalance_bias high (0.277) and low cancel_to_limit_ratio (0.098), i.e. a slow-moving, imbalanced book where pressure accumulates across lags rather than arriving as single moves. The parent GRU over 32 projected features lacks a dedicated slow geometric retention of signed flow, so it can only approximate long-lag persistence with its single hidden state and tends to overreact to individual expected events (matching the negative short-lag ACF versus positive session ACF).",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a multiscale geometric sign-memory (C03) with several bounded retention scales r_m in (0.5,0.995) clocked by bounded volume/normalized depth, and read out its low-pass component as an innovation vs expected continuation (C08) so expected flow does not accumulate as permanent displacement. Depth-normalized OFI (C01) feeds the price head so equal net flow at different depths moves quotes differently. Mechanism: memory m_t = sum_m w_m * (r_m^{dt-clock}) * s_prev + current signed flow; the price/level heads consume the residual (m_t - predicted continuation) rather than raw per-event flow, reducing overreaction to expected signs while preserving multi-lag persistence. Harmful/ineffective when directional persistence is weak (session_sign_acf_sum_1_32 near 0, session_flow_vr_32_4 near 1.0), or when flow is unpredictable so residual equals raw flow and adds noise; also weak when depth is near constant (trade_to_top1_depth small, midprice_shift_rate low) so normalization adds variance.",
+    "selected_card_ids": [
+      "C03",
+      "C08",
+      "C01"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "445a4f506969ca28f22ac5ed657656762d5a12bdb960d4346866b7158f0b7170"
+}

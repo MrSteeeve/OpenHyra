@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The parent exhausts 32.3% of replicates despite 98.7% quote availability, so high aggregate availability does not rule out failures along individual paths. Its response MAE is 4.257 ticks, and the c02 transient branch improved response by 0.734 ticks at essentially unchanged likelihood. The rejected c03 edit slightly improved likelihood but worsened response by 0.313 ticks. This motivates testing how the transient state clears after a shock, rather than adding another memory route. Regime statistics are withheld, so replenishment is a hypothesis, not an observed regime property.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Keep the parent's event forcing and slow baseline, but replace fixed transient carry with channelwise carry conditioned on current touch depth. Each channel reads a learned convex mixture of bid and ask log-depth. Low depth preserves more of the prior transient; high depth clears it faster, without increasing the current event's injection weight. This should help if restored touch liquidity marks the end of temporary impact. It should be weaker when trade size relative to top-level depth is lower, and can hurt when deep quotes coexist with persistent impact or when depth is stable and uninformative. Preregistered prediction: on at least six common valid days, dResponse <= -0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. Fewer than six common days do not confirm the response prediction.",
+    "selected_card_ids": [
+      "C02",
+      "C04"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "1cae7ba0987a7f97ec1a516af99ad96fd33a88656bb11d1cac7650bdbc93064c"
+}

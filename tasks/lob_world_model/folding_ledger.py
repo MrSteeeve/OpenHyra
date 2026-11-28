@@ -15,6 +15,7 @@ from typing import Any
 NLL = "val_nll_total"
 EXHAUST = "exhausted_replicate_rate"
 CF = "counterfactual_impact_mae"
+STYLIZED_CF = "stylized_impact_mae"
 ACF = "sign_acf_abs_error"
 MEM = "memory_gap_64"
 _ALIASES = {ACF: (ACF, "direction_acf_mae"), MEM: (MEM, "G_mem(64)", "G_mem_64")}
@@ -85,7 +86,8 @@ def _delta(parent: Mapping[str, Any], candidate: Mapping[str, Any], paired: Mapp
 
 
 def promotion_decision(parent: Mapping[str, Any], candidate: Mapping[str, Any],
-                       paired_deltas: Mapping[str, Any] | None = None) -> tuple[str, str | None]:
+                       paired_deltas: Mapping[str, Any] | None = None,
+                       *, impact_metric: str = CF) -> tuple[str, str | None]:
     """Return (PROMOTED | STEPPING_STONE | REJECTED, promotion_reason) after contract validity.
 
     Deltas are candidate minus parent. Paired estimates count only with six
@@ -99,8 +101,8 @@ def promotion_decision(parent: Mapping[str, Any], candidate: Mapping[str, Any],
     """
     nll = _delta(parent, candidate, paired_deltas, NLL)
     exhaust = _delta(parent, candidate, paired_deltas, EXHAUST)
-    cf = _delta(parent, candidate, paired_deltas, CF)
-    cf_point = _metric(paired_deltas, CF) if paired_deltas is not None else None
+    cf = _delta(parent, candidate, paired_deltas, impact_metric)
+    cf_point = _metric(paired_deltas, impact_metric) if paired_deltas is not None else None
     if nll is None or nll > .025 or _metric(candidate, NLL) is None:
         return "REJECTED", None
     if exhaust is not None and nll <= .005 and exhaust <= .05:
@@ -146,8 +148,9 @@ def _component(value: str) -> str:
 # --- Durable full evidence and compact projection ---
 
 class FoldingLedger:
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, *, impact_metric: str = CF) -> None:
         self.root = Path(root)
+        self.impact_metric = impact_metric
         self.root.mkdir(parents=True, exist_ok=True)
         self.path = self.root / "ledger.jsonl"
         self.records: list[dict[str, Any]] = []
@@ -191,10 +194,10 @@ class FoldingLedger:
                 if row.get("source") and row["outcome"] not in _UNEVALUATED}
 
     @staticmethod
-    def _line(row: Mapping[str, Any]) -> str:
+    def _line(row: Mapping[str, Any], impact_metric: str = CF) -> str:
         deltas = row.get("deltas") or {}
         values = []
-        for metric in (NLL, "dt_nll", CF, EXHAUST, MEM):
+        for metric in (NLL, "dt_nll", impact_metric, EXHAUST, MEM):
             delta = _metric(deltas, metric, require_support=True)
             values.append("NA" if delta is None else f"{delta:+.4g}")
         capacity = f"{row.get('parameters', 'NA')}/{row.get('state_scalars', 'NA')}"
@@ -215,14 +218,14 @@ class FoldingLedger:
                    -(_metric(deltas, ACF, require_support=True) or 0) / .025)
 
     @staticmethod
-    def _taboo(row: Mapping[str, Any]) -> bool:
+    def _taboo(row: Mapping[str, Any], impact_metric: str = CF) -> bool:
         if row["outcome"] in _FAILURES:
             return True
         if row["outcome"] != "REJECTED":
             return False
         deltas = row.get("deltas") or {}
         return any((_metric(deltas, name, require_support=True) or 0) > bound for name, bound in
-                   ((NLL, .005), (EXHAUST, .05), (CF, .010)))
+                   ((NLL, .005), (EXHAUST, .05), (impact_metric, .010)))
 
     def render(self, parent_id: str, unfold_ids: Sequence[str] = (), *, max_tokens: int,
                token_count: Callable[[str], int]) -> str:
@@ -246,7 +249,7 @@ class FoldingLedger:
         headings = ["[L0 lineage: id | parent | outcome | params/state | ΔNLL | Δdt | ΔCF | Δexhaust | ΔG64 | edit]",
                     "[Branch taboos]", "[Stepping stones]", "[Requested nodes]"]
         sections: list[list[str]] = [[] for _ in headings]
-        taboos = [row for row in rows if row.get("parent_id") in ancestors and self._taboo(row)]
+        taboos = [row for row in rows if row.get("parent_id") in ancestors and self._taboo(row, self.impact_metric)]
         latest_failure = next((row for row in reversed(taboos) if row["outcome"] in _FAILURES), None)
         reason = "" if latest_failure is None else latest_failure.get("gate_error") or gate_error(latest_failure)
         compact = "" if latest_failure is None else (
@@ -276,21 +279,22 @@ class FoldingLedger:
             return True
 
         if latest_failure is not None:
-            if not offer(1, self._line(latest_failure)) and not offer(1, compact):
+            if not offer(1, self._line(latest_failure, self.impact_metric)) and not offer(1, compact):
                 return fallback()
         for row in reversed(taboos[-5:]):
             if row is not latest_failure:
-                offer(1, self._line(row))
+                offer(1, self._line(row, self.impact_metric))
         for row in reversed(rows):
-            offer(0, self._line(row))
+            offer(0, self._line(row, self.impact_metric))
         stones = sorted((row for row in rows if row["outcome"] == "STEPPING_STONE"),
                         key=lambda row: (-self._stone_score(row), row["cand_id"]))
         for row in stones[:3]:
-            offer(2, self._line(row))
+            offer(2, self._line(row, self.impact_metric))
         for cand_id in dict.fromkeys(unfold_ids[:2]):
             if cand_id in by_id and by_id[cand_id]["outcome"] != "SEED":
                 row = by_id[cand_id]
                 paired = row.get("deltas") or {}
-                details = {key: _metric(paired, key, require_support=True) for key in (NLL, "dt_nll", CF, EXHAUST, ACF, MEM)}
-                offer(3, self._line(row) + "\nPaired estimates: " + _json(details))
+                details = {key: _metric(paired, key, require_support=True)
+                           for key in (NLL, "dt_nll", self.impact_metric, EXHAUST, ACF, MEM)}
+                offer(3, self._line(row, self.impact_metric) + "\nPaired estimates: " + _json(details))
         return text()

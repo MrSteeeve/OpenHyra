@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Windowed sign ACF is close to its finite-window null (-0.299 vs -0.282), and the windowed flow variance ratio is below its null (0.504 vs 0.609). Continuous sessions nevertheless show positive sign persistence (ACF sum 1.171, variance ratio 1.888). Thus the window statistics alone are not evidence against a slow continuation signal. The median trade consumes only 18% of touch depth, so persistent flow need not imply immediate queue clearance. Residuals are unavailable; excess modeled impact is a hypothesis, not an observed defect.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the monolithic GRU transition with a split transition: four exponential traces forecast a bounded learned projection of the preceding event, and a fast GRU receives the forecast error alongside its unchanged book/event encoding. The heads also see the traces directly, so predictable continuation can inform likelihood without having to enter the fast state as a fresh surprise. Pre-registered prediction: on at least six common valid days, dResponse <= -0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. With fewer than six days, the response prediction is untested; apply the stated viability rule separately. The gain should weaken with lower session sign persistence and could reverse if predictable flow itself carries lasting price information.",
+    "selected_card_ids": [
+      "C08",
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "cb5edb948f98b4b6f1c876d6634d77acad38c94c0f7324c3ba5dbc73e5b3bd82"
+}

@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent residuals show the strongest deficits in flow memory (sign_acf_abs_error=0.0817, memory_gap_64=0.0920) and timing (interarrival_cv2_rel_error=1.13) while book/quote viability is perfect (exhaust=0, available_quote_fraction=1). The GRU compresses all 20 book elements + event into a single hidden vector with no explicit per-level queue state, so it cannot register the level-indexed depletion/repair pattern that drives bursts and sign autocorrelation. level_nll=1.685 and size_nll=2.188 indicate per-level queue information is not being resolved, consistent with C04's diagnosis: event intensity should depend nonlinearly on Q(side, level) and on distance-from-touch.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Event and time intensity are governed by depth at the touch and per-level queue shapes (queue-reactive). Injecting a bounded per-level log-depth feature vector (10 per side) as side-symmetric, level-indexed context, plus a self-exciting wait-time scalar, should improve event/dt likelihood by giving the head queue-depletion information the GRU currently averages away. Ineffective/harmful when queues are flat across levels (stable liquidity, near-constant depth) so the extra features carry noise, or when depletion/repair is rare (empty-touch zero_wait_prob near zero).",
+    "selected_card_ids": [
+      "C04",
+      "C06",
+      "C01"
+    ],
+    "target_metric": "event_nll",
+    "unfold_ids": [
+      "c01",
+      "c04"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "cancel_to_limit_ratio"
+  },
+  "source_sha256": "3cd9d4233c6dddbc9a2bfcfd50b14c7732268ff7527cb86998e7a8c00137bba1"
+}

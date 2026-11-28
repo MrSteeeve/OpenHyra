@@ -51,10 +51,16 @@ def _draws(n_days: int) -> np.ndarray:
 
 
 def _child_panel(daily: Sequence[Json]) -> np.ndarray:
-    values = [row["c2_child_ticks"] if row["c2_child_ticks"] is not None else [None] * 4 for row in daily]
+    non_null = next((row["c2_child_ticks"] for row in daily if row.get("c2_child_ticks") is not None), None)
+    n_children = len(non_null) if non_null is not None else 4
+    if n_children < 3:
+        raise ValueError("C2 requires at least three registered child marks per independent day")
+    values = [row["c2_child_ticks"] if row.get("c2_child_ticks") is not None else [None] * n_children for row in daily]
+    if any(len(v) != n_children for v in values):
+        raise ValueError("C2 child mark vectors must share a fixed registered length across days")
     panel = np.asarray(values, dtype=float)
-    if panel.shape != (len(daily), 4):
-        raise ValueError("C2 requires exactly four registered child marks per independent day")
+    if panel.shape != (len(daily), n_children):
+        raise ValueError("C2 child panel must align with registered days and child schedule")
     return panel
 
 

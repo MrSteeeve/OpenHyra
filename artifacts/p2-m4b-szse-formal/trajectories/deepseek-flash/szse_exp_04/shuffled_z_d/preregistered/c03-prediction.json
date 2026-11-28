@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multi-lag directional persistence (session_sign_acf_sum_1_32=1.49, session_flow_vr_32_4=2.17) yet the 256-window flow metrics sit near the finite-window mean-reversion null (sign_acf_sum_1_32=-0.36 vs null -0.35; flow_vr=0.37 vs null 0.44) — splitting/metaorder memory exists at session scale but is attenuated/anti-correlated at short lags, so a single fixed-timescale GRU retention misrepresents it. Residuals confirm the consequence: memory_gap_64=0.074 and sign_acf_abs_error=0.079 (memory mis-timed), while exhaustion=0.34 and stylized_impact_mae=4.99 with post_stop_relaxation_delta=-4.08 indicate transient impact that decays after a burst stops. A single recurrent hop cannot hold both a fast transient (depletion/repair, trade_to_top1_depth=0.027, midprice_shift_rate=0.02) and a slow persistent drift, so NLL and impact response both suffer.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Split the recurrent memory into a slow permanent baseline p_t = rho*p_{t-1} + g*v_t (rho high, e.g. sigmoid(2)=0.88) and a fast transient q_t = exp(-gamma*dt)*q_{t-1} + u_t driven by the depth-normalized signed event, and read out context = tanh(W[p_t + q_t; features']). This lets post-trade response decay between events (transient) without erasing the persistent sign autocorrelation (permanent). It should be harmful when persistence is truly weak or symmetric (|sign_acf_sum| small), when flow is unpredictable (flow_vr_32_4 near 0.44 null), or when there is little depletion so the transient channel just injects noise.",
+    "selected_card_ids": [
+      "C02",
+      "C03",
+      "C08"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "c02",
+      "c01"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "6e92d5c334059840bcca58297279517d56f1618c6acedba55c786edc78faf7b9"
+}

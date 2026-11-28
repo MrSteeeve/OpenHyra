@@ -1,0 +1,18 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multi-lag sign persistence: session_sign_acf_sum_1_32 median 3.64, session_flow_vr_32_4 3.29 (>>1 null), but per-256-window sign_acf_sum_1_32 is -0.43 near finite-window null and flow_vr_32_4 0.21 below null 0.28 — meaning directional memory lives at scales longer than a 256-event window and is being attenuated by demeaning. Midprice_shift_rate=0 with zero midprice moves yet free_abs_drift_ticks=10.6 and post_stop_relaxation_delta=-1.0 (visible_minus_blind_auc=3.29), so the parent GRU must carry signed flow across long horizons inside its 60-d GRU state but with one fixed timescale, so it under-fits the multi-decade autocorrelation tail. sign_acf_abs_error=0.087 and memory_gap_64=0.061 confirm residual persistence is unmodelled at long lags.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the parent's single-timescale recurrent memory with a bank of geometric retention modes (multiple r_m in (0.5,0.995)) clocked by a bounded volume surrogate, summed with learned weights so sign autocorrelation C(lag) ~ lag^(-alpha) can be approximated over many lags in a 60-scalar state. Prediction innovation filter (C08) removes the drift component of expected continuation so free_abs_drift is kept bounded after long flow bursts. Ineffective/harmful when sign_acf is near its null (independent signs) or when volume clock is uninformative, since slow modes keep stale history and hurt event/timing fit.",
+    "selected_card_ids": [
+      "C03",
+      "C08"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "c01"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "8e296ef78da692a3ac8a8a757ce06161838df6e4881214ebd512d55664cdf4be"
+}

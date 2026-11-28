@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session sign ACF sum (1.69) and flow variance ratio (2.36) indicate persistent directional flow; the window medians (-0.219 and 0.611) are only modestly above their finite-window nulls and do not establish mean reversion. Meanwhile, a median trade consumes half the touch depth, the mid moves on 22% of quoted events, and 34% of parent rollout replicates exhaust despite 98.6% quote availability. This motivates separating local queue turnover from persistent flow rather than making the entire hidden state forget faster.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Keep a 38-channel global GRU and replace the rest of the parent state with 20 side-specific queue traces plus two previous touch prices. Before each gated queue update, shift each side's traces by its observed touch displacement so historical pressure follows the resting price rather than the relative level. The readout receives both transported memory and its current queue-conditioned update, allowing the heads to distinguish inherited pressure from fresh depletion or repair. This should help less when touch moves are rare, and can hurt when gaps invalidate the unit-tick alignment or queue histories become stale. Pre-registered prediction: on at least six common valid days, paired dResponse <= -0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. With fewer than six days, do not claim response improvement and apply only the stated viability-recovery rule.",
+    "selected_card_ids": [
+      "C05",
+      "C04"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "midprice_shift_rate"
+  },
+  "source_sha256": "044c689aa4e0f4983454a34583162be5ec119d4fb5d98bc1adc25e88885c2b48"
+}

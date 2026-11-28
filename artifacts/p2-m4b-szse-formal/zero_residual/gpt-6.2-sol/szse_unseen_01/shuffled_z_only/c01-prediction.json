@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Short-window flow statistics are close to their finite-window nulls (variance ratio 0.476 versus 0.475; sign ACF sum -0.294 versus -0.338), but continuous sessions show persistence on both measures (1.989 and 1.165). The short windows therefore do not establish that flow is memoryless. Median trade size is 62.5% of consumed touch depth and midprice shifts occur on 23.1% of quoted events, so current liquidity should remain available when interpreting persistent flow. Parent residuals are unavailable; this is a structural hypothesis, not a diagnosed parent error.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the monolithic GRU with a 48-coordinate GRU coupled to a 12-coordinate bank of diagonal exponential filters of the observed previous event. Feed the updated bank to both the GRU and the inherited heads, so the model can distinguish an isolated order from continuation of a recent flow regime while conditioning on current depth. Before evaluation, I predict paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. Fewer than six common valid days cannot confirm the response prediction. The separation should help less when session flow persistence is weak, and stale modes or reduced GRU capacity could hurt after abrupt flow reversals.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "0d66a4b19ece915529523d00047ad4297207a5cbc3ba09cb6f481c0776296246"
+}

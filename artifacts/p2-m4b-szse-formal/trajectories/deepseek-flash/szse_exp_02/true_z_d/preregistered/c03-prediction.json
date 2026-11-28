@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong, persistent multi-lag order-flow memory at the session scale (session_sign_acf_sum_1_32=1.49, session_flow_vr_32_4=2.17, both far above their large-sample nulls of 0/1), plus positive windowed persistence (flow_vr_32_4 median 0.37 vs finite-window null 0.44, near-null sign_acf with large IQR). The parent GRU has only a 60-d scalar state with a single decay scale, and its flow_memory residuals confirm under-modeling: sign_acf_abs_error=0.082 and memory_gap_64=0.094. Simultaneously there is strong book_imbalance_bias (0.26) and flow_sign_bias (0.22) with high midprice_shift_rate (0.02) and low trade_to_top1_depth (0.027), meaning the touch is thin but quotes move often — a multi-scale flow-memory signal should carry most of the price/level response, while C02's transient recovery fits the post-stop-relaxation delta (0.076).",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Persistence of signed flow spans many lags (session ACF sum ~1.5, VR ~2.2), so replacing the single-scale GRU hidden state with a bank of geometrically-retained signed-flow modes (r_m in (0.5,0.995), volume-clock normalized) provides the level/price heads with the multi-lag information they currently miss; a small additive transient depletion term with positive decay captures post-stop relaxation. Harmful when persistence is weak (windowed flow_vr_32_4 near 0.44 null) since slow modes then inject stale history that hurts event/timing fit, or when depth is near constant (depth-normalized flow becomes pure noise).",
+    "selected_card_ids": [
+      "C03",
+      "C02",
+      "C05"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "c01",
+      "c02"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "dfdcd629a3570651c0530de2211807ca38cc219bcea45c70fa6660db031ef844"
+}

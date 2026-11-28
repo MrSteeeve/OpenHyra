@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-scale signed flow is strongly persistent (session_sign_acf_sum_1_32 median 1.28, session_flow_vr_32_4 median 2.00 vs null 1.0) while 256-window sign_acf_sum saturates at the finite-window null (-0.30) and flow_vr_32_4 is slightly below null (0.50) — i.e., persistence lives at horizons longer than the parent GRU's effective memory. Residual memory_gap_64=0.092 and sign_acf_abs_error=0.082 confirm the parent under-retains long-lag directional signal, and impact MAE 0.240 with positive post-stop relaxation indicates the price response decays too abruptly (no transient tail after trades stop). GRU over 60 hidden units at ~24k params is capacity-limited for multi-decade splitting structure.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Metaorder splitting creates sign autocorrelation across decades of lags; approximating it with a bank of geometric retention modes (r_m in (0.9..0.99)) clocked by normalized trade volume, mixed additively into the 60-d context, should absorb residual long-lag memory into the recurrent state and improve the size/event heads via persistent directional context, while a slow transient price readout (C02) reduces post-stop impact error. Harmful when session persistence is weak (session_flow_vr_32_4 near 1.0) — slow modes keep stale directional history and degrade event fit — or when the volume clock is noisy.",
+    "selected_card_ids": [
+      "C03",
+      "C02"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "b1dcd9fe809dfbaeb0b6dc967904d36587a043c4403e7f61568235fd6edd78db"
+}

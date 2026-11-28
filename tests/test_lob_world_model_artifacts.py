@@ -29,7 +29,7 @@ def test_frozen_synthetic_receipts_match_every_file() -> None:
     for name in (
         "p2-m2-synthetic", "p2-m3-isomorphic-control",
         "p2-m31-calibrated-control", "p2-m32-open-catalog-control",
-        "p2-m4a-szse-stratification",
+        "p2-m4a-szse-stratification", "p2-m4b-szse-formal",
     ):
         folder = ROOT / name
         for line in (folder / "SHA256SUMS").read_text().splitlines():

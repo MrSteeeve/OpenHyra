@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Regime statistics are withheld, so the residuals motivate the change without establishing a market regime. The parent has nonzero post-stop relaxation discrepancy (0.0598958) and fixed-order response MAE of 0.24027 tick across 12 valid days, despite zero exhaustion, full quote availability, and zero free-path drift. This points to testing response dynamics rather than quote recovery. The rejected c01 trial improved the reported counterfactual metric by only 0.004481, short of the 0.010-tick response threshold.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the single GRU transition with a slow gated baseline and a separate event-clock exponential trace. The trace integrates bounded, signed innovations computed from the current encoding and the prior baseline, and contributes additively to context. When new innovations vanish, the trace decays without resetting the baseline. This should help if fixed-order response errors reflect temporary queue pressure that the parent retains too long or forgets too quickly. It may hurt if response is mostly permanent or recovery follows elapsed time rather than event count. Pre-registered prediction: paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05.",
+    "selected_card_ids": [
+      "C02"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "85b031e9a17b645d2490b058a9958d4538afcddd9064419bf6335c3c8d6c0611"
+}

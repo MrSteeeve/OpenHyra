@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-level sign autocorrelation is strongly positive (median 1.94, IQR 0.81) and session flow variance ratio >2.4, while 256-window flow_vr_32_4 is below its null (0.395 vs 0.457) and sign_acf_sum_1_32 sits near the finite-window null (-0.346 vs -0.344). This is the signature of persistent metaorder splitting at long horizons that is destroyed by short-window demeaning: the GRU parent (B0) sees only raw per-step features and a single recurrent state, so it can recover long-range sign memory only slowly and with attenuation. Book imbalance bias (0.235) and low midprice_shift_rate (0.0039) indicate quote dynamics are sluggish relative to flow, and trade_to_top1_depth (0.0064) is tiny: trades rarely clear the top queue, so multi-level queue reactions accumulate without immediate price updates. The mechanism to exploit is multi-timescale memory of signed flow keyed into the recurrent state (C03), combined with queue-reactive gating (C04) so replenishment/depletion at depth modulates how much of that memory enters the heads.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "A bank of geometric retention filters (r_m in (0.5,0.995)) over depth-normalized signed flow and queue-change (OFI) inputs, written into a subset of the GRU state, lets the model represent long-horizon sign persistence without waiting many steps for the GRU to build it. Depth normalization keeps the OFI scale stable across the near-constant-but-tiny trade_to_top1_depth; a queue-reactive multiplicative gate (sigmoid of log-depth at best level) lets the head modulate response when top queues are thin or being replenished. The improvement should weaken when session_sign_acf_sum_1_32 is lower (flow becomes unpredictable, slow filters carry stale history) and when trade_to_top1_depth is higher (trades clear queues, response is dominated by impact not memory).",
+    "selected_card_ids": [
+      "C03",
+      "C04",
+      "C01"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "89d79741ca5c84ef800995862d7a7ddcbc7902ab0a23196e87a7b75a65a490b2"
+}

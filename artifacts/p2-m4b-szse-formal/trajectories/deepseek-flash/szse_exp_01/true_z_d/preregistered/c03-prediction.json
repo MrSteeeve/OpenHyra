@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multi-lag order-flow persistence at session scale (session_sign_acf_sum_1_32=3.64, session_flow_vr_32_4=3.29) contrasts with attenuated within-window sign ACF (-0.43 vs null -0.41) and low flow_vr_32_4 (0.21 vs null 0.28). Combined with midprice_shift_rate=0 and book_imbalance_bias=0.15, the book is largely stationary at the best quote with persistent metaorder-split signed flow plus a persistent depth imbalance. Residual memory_gap_64=0.092 and sign_acf_abs_error=0.082 indicate the parent GRU fails to carry the multi-lag sign structure into the price/impact head; drift stability is fine (free_abs_drift_ticks=0) but c2_bootstrap_pass_rate=0.59 and moderately high stylized_impact_mae=0.240 suggest response magnitude is mis-scaled. A multiscale geometric memory over signed event flow, applied on the shared state, should let the layer head and event head see persistent direction while not disturbing stationary timing.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Signed flow has slow geometric autocorrelation (persisting over tens of events within a session). Feeding a fixed multiscale EMA basis of signed event flow into the recurrent state (C03) via an innovation-style residual gate (C08) should capture this long-memory without overreacting to expected continuation; slow modes also act as a transient replenishment signal (C02). It should be ineffective or harmful when sign_acf_sum_1_32 is near its null (no persistence) or cancel_to_limit_ratio is very high (queue repair swamps signal), and when midprice rarely moves (it already doesn't, so improvements show mainly in impact/response and level imbalance, not exhaustion).",
+    "selected_card_ids": [
+      "C03",
+      "C08",
+      "C02"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "f916dcdbb71a55421c52c4d85d4285677975a2037f7ebc54d650bbeaeaed872c"
+}

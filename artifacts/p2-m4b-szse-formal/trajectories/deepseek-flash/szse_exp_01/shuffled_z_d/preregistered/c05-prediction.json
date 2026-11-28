@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-level sign ACF sum is strongly positive (median 1.279, null 0.0) and session flow variance ratio is ~2.0, while the 256-window demeaned sign_acf_sum is negative and matches the finite-window null (-0.301 vs -0.298). This contrast indicates genuine multi-lag directional persistence and mean-reverting local windows: aggressive flow signs are positively autocorrelated across long lags (order splitting, C03/C06), but within short windows sign appears anti-persistent mostly due to demeaning. The parent's GRU over raw_features (no explicit sign/flow memory scaled by wait) cannot capture the long-memory component; memory_gap_64=0.092 and sign_acf_abs_error=0.082 show residual flow memory miss. Also midprice_shift_rate=0.196 and impact_mae=0.240 suggest level heads misregister level states under quote moves (C05 advection). Primary exploitable structure: multiscale sign memory compressed into recurrent state to reduce sign_acf error and event/level NLL; secondary: level-coordinate advection when best quote moves.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Attach a small bank of geometric-decay sign memories r_m in (0.5,0.995), updated causally by the signed event indicator and clocked by relative wait/volume, concatenated into a compact memory vector appended to the GRU input through a fresh Linear. This restores long-lag sign persistence (session ACF ~ positive) while keeping short-window behavior. It should be ineffective or harmful when session_sign_acf_sum is near zero, session_flow_vr is ~1, or interarrival is near-Poisson (weak persistence => slow modes keep stale history doubling NLL of event head). Also a secondary tiny advection: shift per-side level state by observed best-quote displacement, but only as a light-weight read into the level head.",
+    "selected_card_ids": [
+      "C03",
+      "C05",
+      "C06"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "a40def86b8da1f672a7a2aad602d0d3392e177fedf29b0d90857a82721257f5e"
+}

@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-scale sign ACF (1.63) and session flow variance ratio (2.08) show strong multi-decade order-flow persistence, while the 256-event windowed sign_acf_sum_1_32 median (-0.274) sits at its finite-window null (-0.323) and flow_vr_32_4 (0.516) sits at its null (0.515) — persistence is real but lives at horizons longer than a fixed 256-event window and is destroyed by window demeaning. midprice_shift_rate is only 0.094 with small IQR, so best quotes rarely move and cross-level registration errors are minor; cancel_to_limit_ratio is small (0.044) with heavy right tail, and trade_to_top1_depth median 0.13 with IQR 0.137 indicates most trades consume only a fraction of touch depth, so queue depletion is episodic. This is exactly the regime where a fixed geometric memory bank driven by volume clock (C03) captures long-horizon sign persistence that a raw GRU over 60 hidden units cannot retain, because the GRU forgets past the recent event and window normalization erases the long-memory component the session VR exposes.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Order splitting produces C(lag) ~ lag^{-alpha} with alpha small; a sum of geometric retention scales w_m r_m^lag clocked by normalized volume preserves this multi-lag sign memory in recurrent state, feeding the event and zero-wait heads. Ineffective or harmful when persistence is weak (independent signs: flow_vr near 1, session_sign_acf near 0), because slow modes retain stale sign history that contaminates legal quote and event legality; also harmful when interarrivals are near-Poisson (interarrival_cv2 ~ 1) so the volume clock carries no extra excitation signal.",
+    "selected_card_ids": [
+      "C03",
+      "C06",
+      "C02"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "b9b88028a9852e953ed547c92f512ea733f39b323b3fad08a59cf24829fad83f"
+}

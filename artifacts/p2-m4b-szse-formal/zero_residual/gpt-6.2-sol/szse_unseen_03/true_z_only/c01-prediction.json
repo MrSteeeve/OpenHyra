@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Half-day sign ACF sum (1.22 versus a null of 0) and flow variance ratio (1.93 versus 1) show persistence that the short-window statistics largely hide: both short-window medians are near their finite-window nulls. Median trades consume only 13% of touch depth, and only 7.5% of quoted events move the midprice. This motivates separating persistent directional context from the surprise of an individual trade rather than treating every continuation as fresh pressure. Parent residuals are unavailable, so overreaction is a hypothesis, not an observed error.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace six GRU coordinates with three signed-flow estimates at distinct event-clock retentions and three learned innovation traces. Forecast the already-observed previous event's signed flow from the pre-update estimates, then route its prediction error into the traces. The heads retain access to directional context as well as surprise, so expected flow need not be discarded. Preregistered prediction: on at least six common valid days, dResponse <= -0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. With fewer valid days the response prediction is unverified, not a zero effect. The gain should weaken with lower session persistence; the filter could hurt if the parent already separates surprise or if predictable trades genuinely drive most of the response.",
+    "selected_card_ids": [
+      "C08",
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "61d148c98b7f2e879edfcd3a7c0fdc4e20b49c2cadeab7735611a35dd1ddd7f5"
+}

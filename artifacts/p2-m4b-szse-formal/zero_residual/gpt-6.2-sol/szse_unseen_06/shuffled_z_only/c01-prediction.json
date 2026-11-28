@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The 256-event sign ACF sum (-0.325) and flow variance ratio (0.436) are close to their finite-window nulls (-0.340 and 0.466), not strong evidence of mean reversion. Across half-day sessions, both measures show persistence (1.221 and 1.931). Meanwhile, the median trade consumes only 13.2% of the best queue and only 7.45% of quoted events move the midprice. This favors tracking persistent background flow separately from the response to a fixed external order. No parent residuals were supplied, so a parent memory deficit is a hypothesis, not an observation.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace six GRU state coordinates with a causal filter bank: smooth a learned projection of the preceding event at three fixed retention scales, then give the remaining GRU coordinates both the slow baseline and the preceding-event surprise relative to the pre-update baseline. This gives the heads access to persistent flow without requiring the GRU to store it implicitly or treat expected continuation as fresh pressure. Before seeing results, I predict paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. With fewer common days the response prediction is untested, not zero. The bank should help less when session persistence is weaker and may hurt when flow reverses faster than its slow modes can adapt.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "b8065b40c25887f3de3a6341575376830d639f68c651610c25206a0dc73470fc"
+}

@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent residuals show three coupled weaknesses: (a) timing structure is badly mis-fit (dt_nll=2.226, interarrival_cv2_rel_error=1.13) — the GRU treats one-tick increments with a single fixed memory, so it cannot separate short vs long inter-arrival modes; (b) flow memory is under-represented (sign_acf_abs_error=0.082, memory_gap_64=0.092) while free drift is already zero (free_abs_drift_ticks=0) — suggesting state is dominated by a fast recurrent mode that erases slow sign-persistence; (c) impact response is the worst metric (stylized_impact_mae=0.240, post_stop_relaxation_delta=0.060) and visible_minus_blind_auc=0.048, i.e. the model barely distinguishes own vs external flow, consistent with a single GRU cell mixing all flow without depth-normalization. This is a classical symptoms triple of a single-compartment recurrent state: no multiscale memory for arrivals, no depth-normalized impact for price, and no route selectivity when sparse quote changes invalidate part of state.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the single GRU hidden with a bank of M=5 geometric retention channels with rates r in {0.5,0.7,0.85,0.93,0.97} on a depth-normalized signed flow signal, and feed the multiscale summary alongside a C01 depth-normalized order-flow-imbalance scalar directly into the price-level head via a learned gate. Sign autocorrelation C(lag)~lag^-alpha should then be captured at several lags, reducing sign_acf_abs_error and dt_nll (slow modes carry the long-wait signal). It should be ineffective/harmful when persistence is weak (VR(32,4) near 1, low session_sign_acf) — then slow modes carry stale noise and hurt event fit; and when depth is near-constant (trade_to_top1_depth very low variance), the depth-normalized OFI adds noise, so the gate must be able to zero it.",
+    "selected_card_ids": [
+      "C03",
+      "C01",
+      "C10"
+    ],
+    "target_metric": "size_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "204ebf878d9f45bc70cf82ec32c28f56e86adbb8d17b7191574141f915f62335"
+}

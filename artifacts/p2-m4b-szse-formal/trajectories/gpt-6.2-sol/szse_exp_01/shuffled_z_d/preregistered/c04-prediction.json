@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The window sign-ACF sum (-0.302) is close to its finite-window null (-0.298), but the session sum (1.279) and session flow variance ratio (2.001 vs. a null of 1) show persistent flow at session scale. The parent has a 0.0920 memory gap at lag 64 and a 0.24027-tick impact MAE, despite full quote availability and no exhausted replicates. The prior multiscale-memory trial narrowed the memory gap but worsened likelihood beyond the guardrail, so improving flow memory alone is not a sufficient target.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Keep the parent GRU and add a gated innovation branch to its input: project the difference between the bounded previous-event vector and a learned baseline computed from the incoming recurrent state. That state has not yet ingested the current step's event vector. The original input remains intact, so predictable continuation can still inform likelihood without having to drive the same recurrent update as unexpected flow. The baseline is trained end to end, not assumed to be a calibrated forecast. Pre-registered prediction: on at least six common valid days, dResponse <= -0.010 tick, dNLL <= +0.005, and dExhaust <= +0.05. The response gain should weaken when session flow persistence is lower, and the branch may hurt if the parent already separates expected flow from surprise.",
+    "selected_card_ids": [
+      "C08"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "e32b32c9f0480a877da1be6108b08f8d216188c73a4d0d2014f6414f44d111dc"
+}

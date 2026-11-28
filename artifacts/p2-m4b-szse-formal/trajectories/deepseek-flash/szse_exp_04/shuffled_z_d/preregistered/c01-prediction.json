@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multi-scale directional persistence coexists with near-zero short-window sign ACF (session_sign_acf_sum_1_32=1.49, session_flow_vr_32_4=2.17 vs windowed sign_acf_sum_1_32=-0.36 null) and bursty arrivals (interarrival_cv2=1.03) while rollouts frequently exhaust (0.34) and impact response is poorly calibrated (stylized_impact_mae=4.99, post_stop_relaxation_delta=-4.08). The parent GRU with a single scalar-gated 60-d state cannot selectively retain long-lag sign memory while erasing locally invalidated content, so flow_memory gap (0.0745) and event_nll stay high. This matches C03 (slow geometric memory plus fast update) and C10 (selective keyed erase to preserve routes) as complementary structure: sparse quote revisions invalidate local state, but persistent metaorder-driven sign memory must remain reachable.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add an explicit multiscale sign-memory bank r_m in (0.5,0.995) driven by the depth-normalized signed flow (C01) that survives alongside the GRU, and route the GRU recurrent update through a keyed rank-1 selective erase (C10: S <- S_prev*(I - beta*k*k^T) + beta*v*k^T with L2-normalized k, beta in (0,1)) so locally invalidated state can be overwritten without wiping slow modes. Should be ineffective or mildly harmful when sign_acf_sum_1_32 approaches its null (weak persistence: slow modes hold stale history) or when flow_vr_32_4 is near the null (no multi-lag memory to exploit); also weaker when cancel_to_limit_ratio is low (few local invalidations to justify routing).",
+    "selected_card_ids": [
+      "C03",
+      "C10",
+      "C01"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "d3db1eb5c780ae0a6664df1d4cacc933856917852d6dd9163203260f4d144456"
+}

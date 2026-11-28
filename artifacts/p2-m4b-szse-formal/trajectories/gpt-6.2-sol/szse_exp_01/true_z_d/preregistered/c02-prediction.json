@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Full-session trade signs are persistent (ACF sum 3.64, variance ratio 3.29), even though the 256-event statistics are near or below their finite-window nulls. The parent still has a 64-lag memory gap of 0.092. Meanwhile, the median trade consumes only 0.0445% of touch depth, median midprice movement is zero, and rollouts already retain all quotes. This favors testing whether predictable continuation is being confused with a fresh liquidity shock, rather than adding queue-recovery machinery.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the single GRU with a 16-channel continuation state and a 44-channel response state. The response GRU receives the current encoded observation minus a gated forecast from the previous continuation state; the continuation GRU sees the unfiltered observation, and both states reach the heads. The subtraction can reduce repeated response to predictable flow without hiding that flow from the model. It should help less when session persistence is weak and can hurt if the forecast subtracts book information that still matters for response. Before evaluation, I predict paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05.",
+    "selected_card_ids": [
+      "C08",
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "2c714734f00aff13660137e61d0f1004e54cc81b43fb3853ff348261b25c79af"
+}

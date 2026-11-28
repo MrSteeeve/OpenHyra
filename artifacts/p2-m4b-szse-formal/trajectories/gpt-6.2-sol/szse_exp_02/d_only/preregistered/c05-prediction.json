@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Regime statistics are withheld, so neither strong empirical sign persistence nor impact overreaction is established. The parent still has a 0.09403 lag-64 memory gap and 0.08192 sign-ACF error; its multiscale traces improved response MAE by 0.01022 tick but barely changed the lag-64 gap. With all 12 response days valid and 0.999786 quote availability, response calibration is a more useful target than viability recovery.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Keep the parent's raw multiscale flow traces, but replace the GRU input with a gated correction proportional to the difference between realized flow and flow predicted from the pre-update traces. This lets the fast state distinguish a surprise from predictable continuation without discarding continuation information at the heads. It may do nothing if the GRU already makes that distinction, or hurt if predictable continuation carries genuine incremental price impact. Pre-registered prediction: on at least six common valid days, paired response MAE falls by at least 0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05.",
+    "selected_card_ids": [
+      "C08",
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "e7f2eeba696ee9895dff11327be60f2be63000ed1032fd76738b864fb94562be"
+}

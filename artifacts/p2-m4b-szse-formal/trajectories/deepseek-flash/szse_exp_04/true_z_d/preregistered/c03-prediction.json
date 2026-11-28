@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multi-lag directional persistence in the data profile: session_sign_acf_sum_1_32 median 1.687 (null 0.0) and session_flow_vr_32_4 median 2.357 (null 1.0) indicate long-horizon metaorder splitting that spans many event lags. Yet the parent GRU residuals show flow_memory sign_acf_abs_error=0.0789 and memory_gap_64=0.0745: the single 60-d GRU hidden state collapses multi-scale sign memory into one leaky mode, so it under-represents slow sign persistence at long lags while still passing short-lag autocorrelation. Additionally interarrival_cv2=1.207 with dt_nll=2.246 and interarrival_cv2_rel_error=0.198 shows arrival clustering the GRU does not explicitly clock. The misregistration between a fast event stream and slow flow memory is the exploitable structure: a multi-scale geometric sign-memory bank keyed off normalized event volume should sharpen flow memory and reduce total NLL.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Approximate the signed-flow autocorrelation as a sum over geometric retention scales r_m in (0.5,0.995) applied to signed event indicators, clocked by bounded volume v/mean_v, and project those memories plus a small multichannel self-excitation term into a residual branch added to the GRU hidden state before the head projection. This lets slow sign persistence survive across lags without overwriting the GRU's fast event representation. The change should be ineffective or harmful when persistence is weak (low session_sign_acf_sum_1_32 / flow_vr_32_4 near null): then slow modes hold stale history, adding noise to step_context and raising level_nll and event_nll.",
+    "selected_card_ids": [
+      "C03",
+      "C06"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "d8a140535f29822f88ed5d67a4cd40fb129a88b90114dc9063be42c582530f72"
+}

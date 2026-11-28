@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The midprice moves on 19.6% of quoted events even though the median aggressive trade consumes only 35.3% of best depth. A quote move can therefore change which queue occupies a level without making all recent book history obsolete. B0 has 1.8316-tick response MAE and 14.24% exhaustion; the rejected queue-reactive and OFI edits improved likelihood but worsened both response and exhaustion. Full-session flow is persistent (ACF sum 1.279, variance ratio 2.001), despite near-null or below-null short-window statistics, so quote changes should not reset all history.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the unaligned GRU carry with a split carry: transport one latent scalar per queue by exact same-side tick equality before the GRU update, zero-fill unmatched prices, and preserve a separate global carry. This should help the model distinguish queues that survive a quote move from newly visible queues when responding to the fixed external order. It should help less when quotes rarely move, and can hurt if relative rank matters more than price identity or if the smaller recurrent carry loses useful history. Pre-registered prediction: on at least six common valid days, paired response MAE decreases by at least 0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. Fewer common days leave the response prediction unconfirmed.",
+    "selected_card_ids": [
+      "C05"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "midprice_shift_rate"
+  },
+  "source_sha256": "5978e8672987cfdf8c0bb4db2aace91f1239bb1e60b3e4c67666b29d4086d3f4"
+}

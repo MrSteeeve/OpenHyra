@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-scale sign autocorrelation (1.94) and variance ratio (2.44) are far above large-sample nulls (~0, ~1), while 256-window sum ACF (-0.346) sits at its finite-window null and VR_32_4 (0.395) sits below its null (0.457). This is textbook aggregation-attenuation: strong multi-decade metaorder persistence is present in continuous time but is destroyed by per-window demeaning and short-sample estimators. The parent GRU's single hidden state (60) confounds event identity with retention timescale, so it cannot represent a power-law-like C(lag) ~ lag^-alpha memory. midprice_shift_rate is tiny (0.0039), so price-coordinate advection is low-value; zero_wait_prob is low (0.0195) but interarrival_cv2=1.05 is nearly Poisson, so a self-exciting intensity gain (C06) is marginal. Cancels are modest (0.14), so queue-reactive conditioning (C04) is not the dominant residual. The dominant exploitable structure is multiscale sign memory (C03), ideally clocked by normalized volume so decays scale with activity rather than wall-clock.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the GRU's monolithic hidden state with a multiscale exponential memory bank over the signed event value: r_t^(m) = rho_m(dt_t) * r_t-1^(m) + w_m * sign_t, with rho_m = exp(-softplus(beta_m) * dt_t / (1+vol_clock)) and learned per-scale readouts. This produces a long-memory directional persistence matching C(lag) ~ lag^-alpha, feeding a per-event signed memory into the 60-d context used by price, event and size heads. Innovation filtering (C08) is used to prevent the memory bank from double-counting the immediate event (predicted-then-corrected residue). A self-exciting intensity scalar (C06) is added as a single bounded state used by the time head. Ineffective when the book has little directional persistence (weak session_sign_acf and VR near 1), and harmful when dt is coarse and rho_m cannot be identified, or when depth is nearly constant (C01 interaction lost).",
+    "selected_card_ids": [
+      "C03",
+      "C06",
+      "C08"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "c21c8d6d1161e10b64d2e7352b736dd6052121ef3b92d3d7c9fc5a3409d27983"
+}

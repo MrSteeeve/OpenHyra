@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-level sign ACF sum (1.69, IQR 1.70) and session flow_vr (2.36, IQR 1.07) are far above the independent-sign null (0 and 1.0), while within-window sign_acf_sum_1_32 sits near the finite-window null (-0.22 vs null -0.31) and flow_vr_32_4 (0.61) is only slightly above its finite null (0.54). This indicates strong multi-lag directional persistence that spans many lags but is spread across the session, not concentrated at short within-window lags. The parent GRU state (60 scalars, single scale) under-serves this: sign_acf_abs_error=0.079 and memory_gap_64=0.074 are the largest memory residuals, and flow_vr_32_4 lower than null-consistent persistence suggests the parent attenuates short-lag flow. A multi-scale geometric retention of signed flow would capture the long-lag persistence that single-scale GRU forget gate misses.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Order splitting produces sign autocorrelation decaying as a power law over many lags. A sum of geometric retention scales r_m in (0.5, 0.995) of the signed trade flow, fed additively to the 60-d context and used to gate recurrent updates, should reduce flow-memory residuals (sign_acf_abs_error, memory_gap_64) and thereby improve event/level/size NLL, because the GRU will no longer need to dedicate its single forget gate to long-horizon memory. It should be ineffective or harmful when signs are near-independent (session_sign_acf_sum_1_32 near 0) or when short-window variance ratio flow_vr_32_4 is at/below null (weak within-window persistence), since slow retentions hold stale history.",
+    "selected_card_ids": [
+      "C03",
+      "C02",
+      "C08"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "56ba8286d78c1b9b57aa05dedbb364fcc287129880822a0a41f9413ac97b24a0"
+}

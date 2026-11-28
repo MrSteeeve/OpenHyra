@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent residuals show the largest deficits in slow order-flow memory: sign_acf_abs_error=0.082 and memory_gap_64=0.094, while dt_nll=2.346 and interarrival_cv2_rel_error=0.278 indicate timing is misfit. Impact response is also off (stylized_impact_mae=0.264, post_stop_relaxation_delta=0.0756). A single GRU over raw features has no explicit per-lag retention channel, so persistent signed flow decays too fast; the autoregressive hidden state mixes everything, hurting both the event head and the impact/price response. The data profile lacks a clean per-scale retention summary and the drift is small (0.911) but nonzero.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Decompose the hidden state into a bank of geometric retention channels r_m in (0.5,0.995) fed a bounded volume-clocked signed-flow signal, additive with the GRU output and to the shared context head. This restores long-memory sign autocorrelation and gives transient-vs-permanent impact structure; innovation filtering (C08) prevents the channel from over-reacting to expected continuation. Harmful when sign persistence is weak (flow_sign_bias near 0, sign_acf_sum_1_32 near 0) — slow modes then act as stale history and inflate event_nll.",
+    "selected_card_ids": [
+      "C03",
+      "C02",
+      "C08"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "7a52b39eeec4e40eb004ffd3219a87153949c4d69f4c52ff95814591c962c046"
+}

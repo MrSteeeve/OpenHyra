@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The short-window sign ACF sum (-0.274 versus a finite-window null of -0.323) and flow variance ratio (0.516 versus 0.515) show little excess persistence at that window length. Continuous sessions show substantially more: the ACF sum is 1.626 and the variance ratio is 2.081 versus nulls of 0 and 1. Median trades consume only 0.129 of touch depth, so persistent directional flow need not translate into immediate queue depletion. Residuals are unavailable; the direction of the parent's impact error is unknown.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace eight of the parent's 60 GRU coordinates with four fast-to-slow pairs of signed-flow traces. Each pair updates observed flow as m_t = r*m_prev + (1-r)*flow and enters the next GRU update and the current heads. The trace write is masked on own orders so the fixed intervention is not directly written into background flow memory; the GRU still sees the intervention and the observed book. Preregistered prediction on at least six common valid paired days: dResponse <= -0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. Fewer than six days cannot confirm this response prediction. The gain should weaken in sessions with lower flow variance ratios; if persistence is weak or direction reverses rapidly, slow traces can be stale and the smaller GRU can hurt likelihood.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "77bdc902f9444761d19f402c9da727a35540ca5d4ad4becf91d2997ef8e92dd6"
+}

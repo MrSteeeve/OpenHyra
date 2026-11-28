@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent is a single 60-unit GRU over 75 flat features; residuals show a large exhaustion rate (0.340) with strong quote availability (0.986) and a negative post-stop relaxation delta (-4.08) plus large impact MAE (4.99). This is the classic signature of a single scalar forget gate erasing too much state: exhausted rollouts mean the recurrent hidden has lost queue depth/impact information, so after trades stop the modeled response fails to relax and impact error is large. Sign memory error (0.079) and memory_gap_64 (0.074) indicate the GRU is also over-smoothing directional state, consistent with undifferentiated erase.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the GRU's scalar erase with a matrix-state LOB memory S_t in R^{10x6}: rank-one keyed erase S <- S(I - beta k k^T) + beta v k^T with L2-normalized key k derived from the touch (best-level depth/flow) and a floored residual (1 - beta) preserving orthogonal routes. Only the direction that newly changed (the keyed touch state) is rewritten; persistent depth across other levels survives, so rollout quotes stay valid (fewer exhaustions) and post-stop response can relax through the transient readout (C02). Should be ineffective/harmful when quote changes are broad and global (all directions should reset) or when touch state is pure noise and memory should be uniformly overwritten; also weaker when book is nearly static (memory not helpful).",
+    "selected_card_ids": [
+      "C10",
+      "C02",
+      "C01"
+    ],
+    "target_metric": "exhausted_replicate_rate",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "midprice_shift_rate"
+  },
+  "source_sha256": "b130039f0dc11f5162c0e85f7f49ec8c4b1628478d17d8d429500b87f4f8cee2"
+}

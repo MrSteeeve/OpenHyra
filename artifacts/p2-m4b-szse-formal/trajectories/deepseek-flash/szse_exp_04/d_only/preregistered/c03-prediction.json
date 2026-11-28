@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Residuals show a large post-stop relaxation mismatch (post_stop_relaxation_delta=-4.08) and high impact MAE (4.99) despite good availability of quotes (0.986). The parent GRU treats each step's raw 75 features through a 60-dim recurrence with no explicit decomposition into persistent vs transient queue displacement, so pressure from recent signed flow keeps decaying too slowly after stops and impact response over-shoots. Timing clustering (cv2 rel error ~0.20) and exhaustion rate (0.34) indicate short-lived quote depletion that the GRU cannot localize to single levels; a level-indexed transient depletion term with decay should improve impact response and reduce exhaust.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a transient depletion channel q_t per side/level with exponential decay exp(-gamma*dt) plus an input-driven injection u(e_t,depth_normalized flow), read out additively alongside a persistent baseline. This separates permanent vs transient queue response so post-stop relaxation decays without erasing persistent discovery. Should weaken when cancellation-to-limit is low and midprice rarely shifts (transient term is noise), or when queue depths are nearly constant making depth-normalized flow uninformative.",
+    "selected_card_ids": [
+      "C02",
+      "C01",
+      "C04"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [
+      "c02",
+      "c01"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "cancel_to_limit_ratio"
+  },
+  "source_sha256": "784729c0884510f29c60a33a595d97a553855d8339c664da3c221b5c09151914"
+}

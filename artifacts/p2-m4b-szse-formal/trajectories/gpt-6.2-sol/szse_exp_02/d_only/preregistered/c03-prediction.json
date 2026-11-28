@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Regime statistics are withheld. The parent has a 0.0940918 lag-64 memory gap and 0.0822496 sign-ACF error, suggesting a flow-memory mismatch without establishing its sign. Fixed-order response MAE is 0.264061 tick across 12 valid days. Zero exhaustion and full quote availability favor testing response accuracy rather than viability recovery.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace six of the parent's 60 GRU coordinates with a three-timescale bank of two signed flow traces. A shared bounded drive from the previous event enters each timescale, and the traces are read alongside the remaining GRU state. Before evaluation, predict paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. Slow traces should help less when observed flow persistence is weak and may hurt when the parent already retains too much history.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "2b16ac8396a9c55410d9868ed7408a5cec346fa3e09a0425367c1e15f8721b33"
+}

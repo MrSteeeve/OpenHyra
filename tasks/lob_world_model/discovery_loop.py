@@ -19,7 +19,7 @@ from .contracts import Messages, Transport
 
 Json = dict[str, Any]
 Arm = Literal['no_llm', 'greedy_score_llm', 'residual_d_llm', 'full_zd_llm',
-              'd_only', 'true_z_d', 'shuffled_z_d']
+              'd_only', 'true_z_d', 'shuffled_z_d', 'true_z_only', 'shuffled_z_only']
 PROMPT_CAP = 4500
 SOURCE_TOKEN_CAP = 1050
 # Exact estimator definitions and null benchmarks only; no empirical thresholds.
@@ -42,6 +42,18 @@ Z_REFERENCE = {
                        'about sqrt(2/(pi*n)) for independent signs'),
 }
 Z_KEYS = tuple(Z_REFERENCE)
+MARKET_SESSION_Z_REFERENCE = {
+    'session_sign_acf_sum_1_32': (
+        'full continuous half-day session (thousands of trades) sum of trade-sign autocorrelations over lags 1..32; '
+        'large-sample null 0.0 for independent signs; >0 = multi-decade metaorder splitting persistence '
+        '(free of 256-window demeaning attenuation)'
+    ),
+    'session_flow_vr_32_4': (
+        'full continuous half-day session per-trade variance ratio of 32- vs 4-trade signed-flow sums; '
+        'large-sample null 1.0 for uncorrelated signs; >1 = long-horizon order-flow persistence'
+    ),
+}
+MARKET_SESSION_Z_KEYS = tuple(MARKET_SESSION_Z_REFERENCE)
 D_GROUPS = (
     ('nll_overview', ('val_nll_total', 'event_nll', 'level_nll', 'size_nll')),
     ('timing_clustering', ('dt_nll', 'zero_wait_rate_error', 'interarrival_cv2_rel_error')),
@@ -50,10 +62,24 @@ D_GROUPS = (
     ('impact_response', ('counterfactual_impact_mae', 'post_stop_relaxation_delta')),
     ('drift_stability', ('free_abs_drift_ticks', 'c2_bootstrap_pass_rate')),
 )
+D_GROUPS_MARKET = (
+    ('nll_overview', ('val_nll_total', 'event_nll', 'level_nll', 'size_nll')),
+    ('timing_clustering', ('dt_nll', 'zero_wait_rate_error', 'interarrival_cv2_rel_error')),
+    ('rollout_viability', ('exhausted_replicate_rate', 'available_quote_fraction')),
+    ('flow_memory', ('sign_acf_abs_error', 'memory_gap_64')),
+    ('impact_response', ('stylized_impact_mae', 'post_stop_relaxation_delta', 'visible_minus_blind_auc')),
+    ('drift_stability', ('free_abs_drift_ticks', 'c2_bootstrap_pass_rate')),
+)
 D_KEYS = tuple(key for _, keys in D_GROUPS for key in keys)
+D_KEYS_MARKET = tuple(key for _, keys in D_GROUPS_MARKET for key in keys)
 GREEDY_KEYS = ('val_nll_total', 'counterfactual_impact_mae')
 CF = 'counterfactual_impact_mae'
+CF_MARKET = 'stylized_impact_mae'
 OMITTED = 'Regime statistics omitted in this control condition; rely on model residuals and structural boundaries.'
+ZERO_RESIDUAL_D = (
+    'Omitted in zero-residual prior generalization test: '
+    'design architecture directly from Market Data Profile Z and structural principles.'
+)
 
 SEED_SOURCE = '''from torch import nn
 from stochopia.neural.probe_features import ProbeBase, input_projection
@@ -96,12 +122,28 @@ weaker_when_z_metric: sign_acf_sum_1_32 | flow_vr_32_4 | trade_to_top1_depth | m
 weaker_when_z_direction: lower | higher (when weaker_when_z_metric is lower or higher, the expected improvement on target_metric should weaken toward zero or worsen);
 unfold_ids: optional, up to two ledger IDs to expand.'''
 
+OBJECTIVE_MARKET = '''[5. Objective & Output Schema]
+Deltas: candidate minus parent on paired days. Guardrails always: dNLL<=+0.005, dExhaust<=+0.05.
+Response measured on >=6 common valid days: promote if dResponse<=-0.010 tick, or |dResponse|<0.010 with dExhaust<=-0.10 or dNLL<=-0.008 (objective_improvement).
+With <6 common valid response days: promote only if dExhaust<=-0.10 and surviving point dResponse<=+0.50 tick when present (viability_recovery). NA means unavailable, never zero.
+Reply with one JSON fenced block, then one complete Python fenced block. JSON keys:
+data_regime_diagnosis: structure in the data profile or residuals worth exploiting, with evidence;
+selected_card_ids: related catalog IDs (C01..C10), primary first, at most three; [] for an open structure outside the catalog;
+regime_hypothesis: the mathematical mechanism, and the data conditions where it should be ineffective or harmful;
+target_metric: val_nll_total | dt_nll | event_nll | level_nll | size_nll | zero_wait_rate_error | interarrival_cv2_rel_error | exhausted_replicate_rate | sign_acf_abs_error | stylized_impact_mae | free_abs_drift_ticks;
+expected_direction: decrease | increase;
+weaker_when_z_metric: sign_acf_sum_1_32 | flow_vr_32_4 | trade_to_top1_depth | midprice_shift_rate | cancel_to_limit_ratio | zero_wait_prob | interarrival_cv2 | book_imbalance_bias | flow_sign_bias | session_sign_acf_sum_1_32 | session_flow_vr_32_4;
+weaker_when_z_direction: lower | higher (when weaker_when_z_metric is lower or higher, the expected improvement on target_metric should weaken toward zero or worsen);
+unfold_ids: optional, up to two ledger IDs to expand.'''
+
 
 @dataclass(frozen=True)
 class View:
     arm: Arm
     env_id: str
     z: Mapping[str, Any] | None
+    market: bool = False
+    zero_residual: bool = False
 
     @property
     def greedy(self) -> bool:
@@ -110,6 +152,10 @@ class View:
     @property
     def use_cards(self) -> bool:
         return not self.greedy and self.arm != 'no_llm'
+
+    @property
+    def impact_metric(self) -> str:
+        return CF_MARKET if self.market else CF
 
 
 def source_hash(source: str) -> str:
@@ -178,20 +224,29 @@ def _z_text(z: Mapping[str, Any] | None, *, n_trades: float | None = None) -> st
     for key in Z_KEYS:
         summary = z[key]
         lines.append(f'{key} | {_level_text(summary["median"])} | {_level_text(summary["intraday_iqr"])} | {ref_map[key]}')
+    for key, ref in MARKET_SESSION_Z_REFERENCE.items():
+        if key in z and isinstance(z[key], Mapping):
+            summary = z[key]
+            lines.append(f'{key} | {_level_text(summary["median"])} | {_level_text(summary["intraday_iqr"])} | {ref}')
     return '\n'.join(lines)
 
 
 def _d_text(view: View, result: Json) -> str:
+    if view.zero_residual:
+        return ZERO_RESIDUAL_D
     levels = result['aggregate']
     if view.greedy:
-        return '\n'.join(f'{key}: {_level_text(levels.get(key))}' for key in GREEDY_KEYS)
-    support = result.get('support', {}).get(CF, {})
+        greedy_keys = ('val_nll_total', view.impact_metric)
+        return '\n'.join(f'{key}: {_level_text(levels.get(key))}' for key in greedy_keys)
+    impact_key = view.impact_metric
+    support = result.get('support', {}).get(impact_key, {})
+    groups = D_GROUPS_MARKET if view.market else D_GROUPS
     lines = []
-    for group, keys in D_GROUPS:
+    for group, keys in groups:
         values = []
         for key in keys:
             value = f'{key}={_level_text(levels.get(key))}'
-            if key == CF and 'paired_days' in support:
+            if key == impact_key and 'paired_days' in support:
                 value += f' ({support["paired_days"]}/{support["registered_days"]} valid days)'
             values.append(value)
         lines.append(f'{group}: ' + ', '.join(values))
@@ -202,16 +257,25 @@ def _sections(view: View, parent_id: str, source: str, result: Json,
               cards: Sequence[PriorCard]) -> tuple[str, str]:
     """Data first; the three isomorphic arms differ only inside section 1."""
     cards_text = '\n\n'.join(card.render() for card in cards) or 'None.'
+    objective = OBJECTIVE_MARKET if view.market else OBJECTIVE
+    if view.zero_residual:
+        head = (f'Anonymous environment: {view.env_id}\n'
+                f'[1. Market Data Profile Z]\n{_z_text(view.z)}\n\n'
+                f'[2. Prior Mechanism Catalog (C01-C10, Open Reference)]\n{cards_text}\n\n'
+                f'[3. Core Parent Residuals D]\n{_d_text(view, result)}')
+        tail = (f'\n\n[4. Base Template Source Code]\n{parent_id} | params={result["params"]} state={result["state"]}\n'
+                f'```python\n{source.rstrip()}\n```\n\n{objective}')
+        return head, tail
     head = (f'Anonymous environment: {view.env_id}\n'
             f'[1. Market Data Profile Z]\n{_z_text(view.z)}\n\n'
             f'[2. Prior Mechanism Catalog (C01-C10, Open Reference)]\n{cards_text}\n\n'
             f'[3. Core Parent Residuals D & Trial Ledger]\n{_d_text(view, result)}\n')
     tail = (f'\n\n[4. Current Parent Source Code]\n{parent_id} | params={result["params"]} state={result["state"]}\n'
-            f'```python\n{source.rstrip()}\n```\n\n{OBJECTIVE}')
+            f'```python\n{source.rstrip()}\n```\n\n{objective}')
     return head, tail
 
 
-def _greedy_history(ledger: FoldingLedger) -> str:
+def _greedy_history(ledger: FoldingLedger, impact_metric: str = CF) -> str:
     lines = []
     for row in ledger.records:
         delta = row.get('deltas', {})
@@ -220,15 +284,23 @@ def _greedy_history(ledger: FoldingLedger) -> str:
             return item.get('estimate') if isinstance(item, dict) else item
         lines.append(f'{row["cand_id"]} {row["outcome"]}: '
                      f'dNLL={_level_text(estimate("val_nll_total"))}, '
-                     f'dCF={_level_text(estimate("counterfactual_impact_mae"))}')
+                     f'dCF={_level_text(estimate(impact_metric))}')
     return '\n'.join(lines)
 
 
 def build_messages(view: View, parent_id: str, source: str, result: Json,
-                   cards: Sequence[PriorCard], ledger: FoldingLedger,
+                   cards: Sequence[PriorCard], ledger: FoldingLedger | None,
                    unfold_ids: Sequence[str], count: Callable[[Messages], int]) -> tuple[Messages, int]:
     """Show the complete parent, D, Z and catalog; fold only the optional ledger history."""
     head, tail = _sections(view, parent_id, source, result, cards)
+    if view.zero_residual:
+        messages: Messages = [{'role': 'system', 'content': SYSTEM},
+                              {'role': 'user', 'content': head + tail}]
+        total = count(messages)
+        if total > PROMPT_CAP:
+            raise ValueError('zero-residual prompt exceeds prompt budget')
+        return messages, total
+    assert ledger is not None
     def packets(history: str) -> Messages:
         return [{'role': 'system', 'content': SYSTEM},
                 {'role': 'user', 'content': head + '\nTrial ledger:\n' + history + tail}]
@@ -236,7 +308,7 @@ def build_messages(view: View, parent_id: str, source: str, result: Json,
     if minimum > PROMPT_CAP:
         raise ValueError('complete parent and required context exceed prompt budget')
     if view.greedy:
-        history = _greedy_history(ledger)
+        history = _greedy_history(ledger, view.impact_metric)
         if count(packets(history)) > PROMPT_CAP:
             history = ''
     else:
@@ -293,7 +365,7 @@ class DiscoveryLoop:
         self.transport, self.guard, self.rounds = transport, guard, rounds
         self.should_stop, self.replicate_id = should_stop, replicate_id
         self.call_prefix = call_prefix if call_prefix is not None else f'{view.env_id}/{view.arm}'
-        self.ledger = FoldingLedger(root)
+        self.ledger = FoldingLedger(root, impact_metric=view.impact_metric)
         if not self.ledger.records:
             self.ledger.append({'cand_id': 'B0', 'parent_id': '', 'outcome': 'SEED',
                                 'source': SEED_SOURCE, 'levels': seed_result['aggregate'],
@@ -343,7 +415,7 @@ class DiscoveryLoop:
                     record['usage'] = {'input_tokens': reply.input_tokens, 'output_tokens': reply.output_tokens}
                     if reply.error:
                         raise ValueError(reply.error)
-                    proposal = parse_proposal(reply.text)
+                    proposal = parse_proposal(reply.text, market=self.view.market)
                 record['source'] = proposal.source
                 prediction = asdict(proposal.prediction)
                 record['prediction'] = prediction
@@ -380,7 +452,8 @@ class DiscoveryLoop:
                             record['deltas'] = paired
                             record['prediction_verdict'] = prediction_verdict(prediction, paired)
                             record['outcome'], record['promotion_reason'] = promotion_decision(
-                                parent['aggregate'], candidate['aggregate'], paired)
+                                parent['aggregate'], candidate['aggregate'], paired,
+                                impact_metric=self.view.impact_metric)
             except BudgetExceededError as exc:
                 record['outcome'] = 'INTERRUPTED_CALL'
                 record['error'] = str(exc)

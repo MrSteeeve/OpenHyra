@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Windowed sign ACF (-0.274 versus a finite-window null of -0.323) and variance ratio (0.516 versus 0.515) are near their nulls, but full-session ACF sum (1.626) and variance ratio (2.081) show directional persistence. Median trades consume only 12.9% of touch depth, and only 9.4% of quoted events move the midpoint. This favors testing whether persistent flow conditions the response to an external order without assuming that a typical trade clears the touch. No parent residuals were supplied.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace four of the parent's 60 GRU coordinates with a four-pole causal filter of a learned previous-event score. Feed the filter into the remaining GRU alongside current book features, and expose it directly to the inherited heads. The separate decay scales let the model distinguish a recent event from a sustained flow regime when predicting the response to the fixed order. Where full-session flow persistence is weaker, slow traces should contribute less and can hurt by carrying stale direction across regime changes. Registered prediction: on at least six common valid response days, dResponse <= -0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. Fewer than six days leave the response prediction unconfirmed; apply the stated viability-recovery rule separately.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "58b17a7cad69787c82dec25eabd8228e69076d2b92c7bcbbab598a3884a36418"
+}

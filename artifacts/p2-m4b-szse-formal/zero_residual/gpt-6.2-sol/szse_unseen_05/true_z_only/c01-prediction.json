@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The 256-event sign ACF sum (-0.294) and flow variance ratio (0.476) are close to their finite-window nulls (-0.338 and 0.475), but the half-day statistics (1.165 and 1.989) show persistent directional flow. Short-window estimates therefore do not justify treating flow as memoryless. A median trade consumes 62.5% of best-queue depth and 23.1% of quoted events move the midpoint, so the response to a fixed order should still depend on the current book. No parent residuals were supplied; this is a structural hypothesis, not a claim that the parent overreacts.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace six GRU state coordinates with three pairs of causal exponential traces of a learned previous-event embedding. Feed the traces both to the remaining GRU and directly to the inherited heads, so the model can distinguish recent flow from persistent background flow while conditioning on the current book. Preregistered prediction: on at least six common valid days, paired stylized impact MAE falls by at least 0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. With fewer valid days, the response prediction is unconfirmed; only the specified viability-recovery rule applies. When session persistence is weaker, or flow reverses faster than the slow trace decays, stale history and reduced GRU capacity can erase the gain or hurt likelihood.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "c4e4533b3275c0e4ee8ad63878bdcba7fa16207a818f36d1e07786d1025eafb9"
+}

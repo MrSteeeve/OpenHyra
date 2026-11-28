@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-level sign_acf_sum_1_32=3.64 (null 0) and session_flow_vr_32_4=3.29 (null 1.0) show strong multi-lag directional persistence in aggressive flow, yet the 256-window sign_acf_sum_1_32 is attenuated to -0.43 (near the -0.41 finite-window null) and per-window flow_vr_32_4=0.21 vs 0.28 null — short-window demeaned flow looks near-independent while long-horizon persistence is large. The parent GRU (32->60) sees only raw 75-feature snapshot plus a single 60-d scalar carry; memory_gap_64=0.0611 (positive residual) and sign_acf_abs_error=0.0871 confirm the recurrent state is too shallow to retain lag-1..32 sign persistence, and dt_nll=2.366 / cv2_rel_error=0.398 indicate it also fails to condition on bursty arrival state. DT memory must span many event lags without spending extra state scalars.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the GRU's implicit memory with an explicit geometric-multiscale causal sum: r_m in (0.5,0.995) over the signed aggressive flow phi(e_t) (plus depth-normalized net queue change), fed as extra channels into a linear readout that produces the 60-d context. This realizes C03 multiscale order-flow memory inside the SAME 60-scalar state budget by appending the m retention accumulators as part of the [B,60] state and using them via a small linear head on top of the encoder — so lag-1..32 sign autocorrelation and long-horizon persistence are represented causally. When per-window persistence is genuinely absent (short-window z sign_acf near null, low flow_vr, high midprice_shift_rate with random quotes) the extra geometric channels are near-independent noise; we therefore gate them with a learned scalar (sigmoid, bias -2 per C08 innovation principle) so they do not harm when flow is unpredictable. Harmful if true response is purely transient/recovering (post-stop relaxation) because slow r_m retains stale sign; mitigates via r_m<0.995 and independent additive gates (C02-style, not competitive softmax).",
+    "selected_card_ids": [
+      "C03",
+      "C08"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "29b96a20ff31cc2a5a16ec7edfcf3f44a964babee0166bf16df1d3ed6fdc162f"
+}

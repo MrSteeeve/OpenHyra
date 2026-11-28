@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multi-decade order-flow persistence (session_sign_acf_sum_1_32=1.80, session_flow_vr_32_4=2.35) coexists with modest per-window persistence (sign_acf_sum_1_32=-0.29 near finite null, flow_vr_32_4=0.49 near null), indicating that directional signal lives at long lags and is attenuated/confounded within 256-event windows. Midprice_shift_rate=0.086 with book_imbalance_bias=0.256 and cancel_to_limit_ratio=0.14: state misregisters when the best quote moves (coordinate shift) and depth asymmetry is persistent. The parent GRU sees raw features but has no explicit level-coordinate advection or multiscale memory, so it likely overreacts to raw imbalance innovations and cannot preserve stretching persistence under quote moves.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Jointly (i) advect level-aligned state by observed best-quote displacement dk so level states stay registered across quote moves, (ii) carry geometric multiscale sign memory to capture long-lag persistence, and (iii) filter expected-continuation innovations so permanent displacement is not double-counted. Should be ineffective/harmful when midprice rarely moves (midprice_shift_rate near 0) or when flow is unpredictable (session flow_vr_32_4 near 1), in which case advection adds noise and slow modes keep stale history.",
+    "selected_card_ids": [
+      "C05",
+      "C03",
+      "C08"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "C05",
+      "C03"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "midprice_shift_rate"
+  },
+  "source_sha256": "ab6a0e7504bf9fcc5807fda7ce9113bc7f2ce2898483e454b4f42a45ca583e37"
+}

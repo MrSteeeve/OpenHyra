@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Regime statistics are withheld. The parent has 4.08032 ticks of impact MAE across 12 valid days, a post-stop relaxation delta of -4.01649, and 29.86% rollout exhaustion. The c04 depth-conditioned carry improved both response and exhaustion, whereas c03 improved likelihood but worsened both. This favors testing how transient memory is retained when the touch changes, rather than adding more flow-memory scales. The residuals do not establish how often the touch moves.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the 12 pooled transient channels with six price-aligned slots per side, retaining the 48-channel GRU. Before updating, gather transient state from the previous slot at the same absolute price; zero-fill newly exposed slots and then inject the causal event signal with local depth attenuation. This tests whether the parent incorrectly carries depletion memory into replacement queues. It should help less when quote moves are rare and could hurt when the response is tied to the moving touch rather than to resting prices. Pre-registered prediction: on at least six common valid days, paired impact MAE will fall by at least 0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05.",
+    "selected_card_ids": [
+      "C05",
+      "C02"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "midprice_shift_rate"
+  },
+  "source_sha256": "f9cd30a172594edc6c1744d57c32d836aaf20e5a362767e5079088e16cee24f5"
+}

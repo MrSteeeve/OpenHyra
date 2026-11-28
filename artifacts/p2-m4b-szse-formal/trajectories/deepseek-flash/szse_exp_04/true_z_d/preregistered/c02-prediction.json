@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-scale flow shows strong multi-lag persistence (session_sign_acf_sum_1_32 median 1.687, session_flow_vr_32_4 median 2.357 >> null 1.0), while per-window sign_acf_sum_1_32 (-0.219) sits near the finite-window null (-0.310) and flow_vr is near 1-null, indicating that the persistence is long-horizon (order splitting) rather than short-window. Residuals confirm the parent under-captures this: memory_gap_64=0.0745 with sign_acf_abs_error=0.0789, and interarrival_cv2_rel_error=0.198 with high zero_wait_rate error, i.e. bursty clustered arrivals. Consistently, dt_nll is the largest head (2.246) and exhausted_replicate_rate is 0.340 while available_quote_fraction stays high (0.986): local queues trade out faster than the GRU's single scalar state can carry. Implication: add slow multiscale signed-flow memory to the recurrent context so directional pressure and burst timing survive over tens of events, improving event/level NLL and rollout viability.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Appending K geometric-retention EMAs of signed event flow (r_m in (0.5,0.995)) as extra context channels gives the heads a slow persistent directional mode; a matching bounded self-exciting intensity term lambda_t = mu + A*lambda_prev*exp(-beta*dt) + B*|e_prev| feeds a gain on the timing/event heads. Should reduce dt_nll and event_nll while retaining quotes. Ineffective/harmful when short-window sign_acf is near the finite-window null (independent signs) or activity is constant-rate (low interarrival_cv2/low flow_vr): slow modes then keep stale history and inject noise.",
+    "selected_card_ids": [
+      "C03",
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "fd520ed16c144c241b76ab32e7d3b75355993d7e1ab8ff7046a4d45224fa78b2"
+}

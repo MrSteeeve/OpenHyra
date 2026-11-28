@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-scale persistence dominates: session_sign_acf_sum_1_32=1.171 (large-sample null 0) and session_flow_vr_32_4=1.888 (null 1.0), while the 256-window versions are attenuated toward their negative finite-window nulls (sign_acf_sum_1_32=-0.299 vs null -0.282, flow_vr_32_4=0.504 vs null 0.609). This gap shows genuine multi-lag metaorder splitting that window-level demeaning hides, so a single GRU with one fixed retention cannot hold multiple persistence scales. Concurrently zero_wait_prob is small (0.0195) and interarrival_cv2=1.168>1, indicating mild burstiness with a non-negligible zero-wait mass. The parent keeps one 60-dim hidden state updated by raw features, so both slow (multi-decade) persistence and fast queue/event dynamics compete for one memory, and the price/size heads read a state that has no explicit multi-scale flow memory.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Order-splitting produces sign autocorrelation decaying as lag^(-alpha) with several retention timescales; approximating this by a small bank of geometric retention cells (r_m in (0.6,0.99)) driven by a volume-clocked signed flow input provides a causal multi-scale memory that the single GRU cannot represent. Feeding these cells (and a self-exciting intensity estimate for arrival burstiness) into the 60-dim context should improve NLL and response accuracy because event/price heads can separate slow metaorder drift from fast local liquidity shocks. The mechanism is harmful when persistence is weak or the volume clock is near-constant (cells then just inject stale correlated features and inflate event NLL), and it is ineffective when zero_wait dominates (arrival memory becomes underdetermined).",
+    "selected_card_ids": [
+      "C03",
+      "C06",
+      "C02"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "8124fa2c2115b4f2ddb565cc440285cff502fd80b6209fbf318201fcc6980095"
+}

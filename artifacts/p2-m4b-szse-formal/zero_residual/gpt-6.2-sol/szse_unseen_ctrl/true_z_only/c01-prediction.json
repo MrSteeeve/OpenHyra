@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Window-level sign statistics are close to their finite-window nulls (ACF sum -0.292 vs -0.344; variance ratio 0.487 vs 0.457), but half-day statistics show persistence (1.796 and 2.348 vs nulls 0 and 1). Trades typically consume only 0.206 of touch depth, and only 8.6% of quoted events move the midpoint. This favors separating persistent flow context from the marginal queue shock of a fixed order. Parent residuals are unavailable, so overreaction is a hypothesis, not an observation.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the first eight GRU state coordinates with a bank of bounded flow predictors at four retention scales. The remaining GRU coordinates receive the pre-update forecast and an innovation: subtract predicted continuation for background events, but retain the full flow input for the fixed external order when is_own is set. Instantaneous book features still enter directly. Before evaluation, predict paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. With fewer than six days the response prediction is unconfirmed, and promotion requires the specified viability-recovery rule. The change should help less when session persistence is weak, and could hurt if the parent already discounts predictable flow or if continuation itself conveys new price information.",
+    "selected_card_ids": [
+      "C08",
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "89a0a93740dc8eca73ed15f8bde5d22f4bc6e26a434c3b9ceb6da6f27b409be9"
+}

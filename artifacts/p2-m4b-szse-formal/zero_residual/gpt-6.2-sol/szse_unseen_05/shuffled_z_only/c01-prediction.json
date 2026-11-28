@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The 256-event sign ACF sum (-0.346) is nearly identical to its finite-window null (-0.344), but the continuous-session ACF sum (1.94) and variance ratio (2.44) show directional persistence at longer horizons. The median trade consumes only 0.64% of best-quote depth, and only 0.39% of quoted events move the midprice. That favors tracking persistent flow separately from the recurrent state that reacts to local book changes. Residuals are unavailable, so this is a structural hypothesis, not a measured parent failure.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace six GRU coordinates with a parallel bank of event-clock exponential filters driven by a learned scalar projection of the previous event. Feed the filter bank to both the GRU and the heads, so the model can condition its response to the fixed order on pre-existing flow without having to store that flow in the same coordinates as local book dynamics. The bank may carry stale signals when session persistence is weak or flow reverses abruptly. Before evaluation, I predict dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. Fewer than six common valid days leave this response prediction unverified.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "f85be05e94d642b4a1a203cc64a6962e0190aac250611e46c180f39c8d8a2ba1"
+}

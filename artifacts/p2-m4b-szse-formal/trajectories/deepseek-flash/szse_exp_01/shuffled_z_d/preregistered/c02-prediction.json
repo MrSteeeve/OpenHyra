@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multi-lag directional persistence at session scale (session_sign_acf_sum_1_32=1.28, session_flow_vr_32_4=2.0) while the 256-window metrics are near their negative finite-window nulls (sign_acf_sum_1_32=-0.30 vs null -0.298, flow_vr_32_4=0.50 vs null 0.57), i.e. genuine long-horizon sign persistence is attenuated by short windows. Residuals show the parent misses flow memory (sign_acf_abs_error=0.082, memory_gap_64=0.092) and has inflated timing dispersion (interarrival_cv2_rel_error=1.13). The parent GRU operates on per-event features with a single scalar forget recurrence, so it has no multi-scale retention of trade sign; a geometric multi-timescale sign memory injected into the context should reduce total NLL primarily through the level/event heads driven by flow-sign persistence.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Approximate sign autocorrelation C(lag)~lag^-alpha by a small bank of geometric retention scales r_m in (0.5,0.995): s_m,t = r_m*s_m,t-1 + (1-r_m)*g_t where g_t is a bounded signed flow proxy from previous_event/is_own, producing a multi-scale memory vector that is concatenated into the 60-dim context (via a linear map within the parameter budget). This is effective when multi-lag sign persistence exists (session_sign_acf high, flow_vr>1); harmful when persistence is weak (short-window flow_vr near null), stale slow modes add noise, or when trade sizes are large (trade_to_top1_depth high) so flow is dominated by single mechanical impacts rather than splitting.",
+    "selected_card_ids": [
+      "C03",
+      "C08"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "7319c903a3a92cef22168e4fc828491259870761e5497823d7bb7900a68273ee"
+}

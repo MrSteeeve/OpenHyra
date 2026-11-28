@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multi-lag sign persistence exists at session scale (session_sign_acf_sum_1_32 median 2.43, session_flow_vr_32_4 median 2.68, both far above independent-flow nulls), yet 256-window metrics show survival after demeaning: sign_acf_sum_1_32 median -0.246 sits well above the finite-window null of about -0.346/-0.442 and flow_vr_32_4 median 0.521 sits above the 0.448 null. This is the signature of order splitting whose directional memory spans many lags (metaorder horizon longer than the local window). Meanwhile cancel_to_limit_ratio is small (0.050) and midprice_shift_rate is low (0.047), so best-quote moves are sparse and the book is largely stationary between events. The parent GRU has only a single fast retention (one hidden decay), so directional mode content decays on a single scale and cannot carry metaorder-level splits or the sub-window persistence that survives demeaning. A single exponential kernel cannot represent a lag^(-alpha) sign-autocorrelation tail; residuals should be largest on dt/style heads following persistent flows.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the single GRU cell with a bank of geometric-decay memory modes (retentions r_m in (0.5,0.995), 5 modes) driven by the previous signed event, each normalized to unit scale (1-r_m), concatenated with the GRU output to form the 60-d context. Split explicitly: multi-scale sums sum_m w_m * r_m^lag of signed events approximate the C(lag) ~ lag^(-alpha) splitting kernel, matching the large positive session autocorrelation and above-null windowed VR. This should be ineffective/harmful when signs are nearly independent (session_sign_acf_sum_1_32 near 0, session_flow_vr_32_4 near 1), where slow modes inject stale directional bias that hurts dt/event heads; also when book/quote activity dominates (high midprice_shift_rate, high cancel_to_limit_ratio) since quote-reactivity rather than splitting drives price.",
+    "selected_card_ids": [
+      "C03",
+      "C08",
+      "C10"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "4cc245ff758dd0a0ef8ba1a8bc23ff5efedc5afcbf77d6ac11ec26b1c3e5f450"
+}

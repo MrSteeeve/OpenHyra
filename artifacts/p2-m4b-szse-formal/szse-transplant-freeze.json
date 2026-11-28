@@ -1,0 +1,247 @@
+{
+  "api_calls": 0,
+  "claims": [
+    {
+      "claim_id": "gpt-6.2-sol-szse_exp_01-true_z_d-c03",
+      "data_regime_diagnosis": "Half-day trade signs are persistent (ACF sum 3.64; variance ratio 3.29), but the 256-event estimates sit near or below their finite-window nulls. This favors a memory that can distinguish a local surprise from an ongoing directional run, not a blanket assumption of persistence within every window. Trades are tiny relative to touch depth (median ratio 0.000445), the median window has no midprice moves, and B0 already has full quote availability and zero exhaustion. The opportunity is response calibration rather than quote repair: B0 has a 64-lag memory gap of 0.0920 and impact MAE of 0.24027 tick. Neither prior edit improved the paired response metric.",
+      "expected_direction": "decrease",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "origin_arms": [
+        "true_z_d"
+      ],
+      "origin_envs": [
+        "szse_exp_01"
+      ],
+      "origins": [
+        "gpt-6.2-sol/szse_exp_01/true_z_d/c03"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_01"
+      ],
+      "pair_name": "szse_memory",
+      "promotion_reasons": [
+        "objective_improvement"
+      ],
+      "regime_hypothesis": "Replace six of the GRU state channels with three pairs of exponential traces of observed touch imbalance and a learned projection of the previous event. Feed the GRU both the updated traces and the deviations from the pre-update traces, so it can condition the response to an identical external order on both background pressure and recent surprise. The traces are event-clocked and do not assume the previous-event projection is a calibrated forecast. If session persistence is weak or reverses faster than the traces decay, stale pressure should reduce or reverse the gain. Before evaluation, predict paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. Predict a smaller response gain in sessions with lower session flow variance ratios.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C03",
+        "C08"
+      ],
+      "source_sha256": "85e3b6db409a8f97dffd07dc154d727d1861123dfd7b74dd5cbd95a414bcb7e0",
+      "target_metric": "stylized_impact_mae",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "session_flow_vr_32_4"
+    },
+    {
+      "claim_id": "gpt-6.2-sol-szse_exp_02-d_only-c03",
+      "data_regime_diagnosis": "Regime statistics are withheld. The parent has a 0.0940918 lag-64 memory gap and 0.0822496 sign-ACF error, suggesting a flow-memory mismatch without establishing its sign. Fixed-order response MAE is 0.264061 tick across 12 valid days. Zero exhaustion and full quote availability favor testing response accuracy rather than viability recovery.",
+      "expected_direction": "decrease",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "origin_arms": [
+        "d_only"
+      ],
+      "origin_envs": [
+        "szse_exp_02"
+      ],
+      "origins": [
+        "gpt-6.2-sol/szse_exp_02/d_only/c03"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_01"
+      ],
+      "pair_name": "szse_memory",
+      "promotion_reasons": [
+        "objective_improvement"
+      ],
+      "regime_hypothesis": "Replace six of the parent's 60 GRU coordinates with a three-timescale bank of two signed flow traces. A shared bounded drive from the previous event enters each timescale, and the traces are read alongside the remaining GRU state. Before evaluation, predict paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. Slow traces should help less when observed flow persistence is weak and may hurt when the parent already retains too much history.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C03"
+      ],
+      "source_sha256": "2b16ac8396a9c55410d9868ed7408a5cec346fa3e09a0425367c1e15f8721b33",
+      "target_metric": "stylized_impact_mae",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "sign_acf_sum_1_32"
+    },
+    {
+      "claim_id": "gpt-6.2-sol-szse_exp_04-true_z_d-c02",
+      "data_regime_diagnosis": "Half-day sign ACF sum (1.69) and flow variance ratio (2.36) show persistence that is largely obscured in short windows: the window medians (-0.219 and 0.611) sit only modestly above their finite-window nulls (-0.310 and 0.544). The parent has a 0.0745 memory gap at lag 64, 4.99 ticks of impact MAE, and 34.0% rollout exhaustion. These residuals motivate separating persistent background from recent changes, but do not establish that missing memory causes either impact error or exhaustion.",
+      "expected_direction": "decrease",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "origin_arms": [
+        "true_z_d"
+      ],
+      "origin_envs": [
+        "szse_exp_04"
+      ],
+      "origins": [
+        "gpt-6.2-sol/szse_exp_04/true_z_d/c02"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_01"
+      ],
+      "pair_name": "szse_memory",
+      "promotion_reasons": [
+        "objective_improvement"
+      ],
+      "regime_hypothesis": "Replace 12 of the parent's 60 GRU coordinates with three four-channel exponential traces of a learned causal input projection. Feed the GRU the fast-minus-medium and medium-minus-slow contrasts plus the slow baseline, so it can distinguish a recent change from sustained pressure. The traces use event time, so repeated observations at zero recorded wait still update them. Pre-registered prediction: on at least six common valid paired days, impact MAE falls by at least 0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. Expect a smaller gain on days with lower session flow variance ratios; in rapidly reversing flow, the slow trace can preserve stale pressure and worsen response.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C03",
+        "C02"
+      ],
+      "source_sha256": "10c365530b131b44d5222c5e4951784269bf414084a1852b34f4fca2fde09b41",
+      "target_metric": "stylized_impact_mae",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "session_flow_vr_32_4"
+    },
+    {
+      "claim_id": "gpt-6.2-sol-szse_exp_01-d_only-c02",
+      "data_regime_diagnosis": "Regime statistics are withheld, so the residuals motivate the change without establishing a market regime. The parent has nonzero post-stop relaxation discrepancy (0.0598958) and fixed-order response MAE of 0.24027 tick across 12 valid days, despite zero exhaustion, full quote availability, and zero free-path drift. This points to testing response dynamics rather than quote recovery. The rejected c01 trial improved the reported counterfactual metric by only 0.004481, short of the 0.010-tick response threshold.",
+      "expected_direction": "decrease",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "origin_arms": [
+        "d_only"
+      ],
+      "origin_envs": [
+        "szse_exp_01"
+      ],
+      "origins": [
+        "gpt-6.2-sol/szse_exp_01/d_only/c02"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_04"
+      ],
+      "pair_name": "szse_thinness",
+      "promotion_reasons": [
+        "objective_improvement"
+      ],
+      "regime_hypothesis": "Replace the single GRU transition with a slow gated baseline and a separate event-clock exponential trace. The trace integrates bounded, signed innovations computed from the current encoding and the prior baseline, and contributes additively to context. When new innovations vanish, the trace decays without resetting the baseline. This should help if fixed-order response errors reflect temporary queue pressure that the parent retains too long or forgets too quickly. It may hurt if response is mostly permanent or recovery follows elapsed time rather than event count. Pre-registered prediction: paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C02"
+      ],
+      "source_sha256": "85b031e9a17b645d2490b058a9958d4538afcddd9064419bf6335c3c8d6c0611",
+      "target_metric": "stylized_impact_mae",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "trade_to_top1_depth"
+    },
+    {
+      "claim_id": "gpt-6.2-sol-szse_exp_04-d_only-c04",
+      "data_regime_diagnosis": "The parent exhausts 32.3% of replicates despite 98.7% quote availability, so high aggregate availability does not rule out failures along individual paths. Its response MAE is 4.257 ticks, and the c02 transient branch improved response by 0.734 ticks at essentially unchanged likelihood. The rejected c03 edit slightly improved likelihood but worsened response by 0.313 ticks. This motivates testing how the transient state clears after a shock, rather than adding another memory route. Regime statistics are withheld, so replenishment is a hypothesis, not an observed regime property.",
+      "expected_direction": "decrease",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "origin_arms": [
+        "d_only"
+      ],
+      "origin_envs": [
+        "szse_exp_04"
+      ],
+      "origins": [
+        "gpt-6.2-sol/szse_exp_04/d_only/c04"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_04"
+      ],
+      "pair_name": "szse_thinness",
+      "promotion_reasons": [
+        "objective_improvement"
+      ],
+      "regime_hypothesis": "Keep the parent's event forcing and slow baseline, but replace fixed transient carry with channelwise carry conditioned on current touch depth. Each channel reads a learned convex mixture of bid and ask log-depth. Low depth preserves more of the prior transient; high depth clears it faster, without increasing the current event's injection weight. This should help if restored touch liquidity marks the end of temporary impact. It should be weaker when trade size relative to top-level depth is lower, and can hurt when deep quotes coexist with persistent impact or when depth is stable and uninformative. Preregistered prediction: on at least six common valid days, dResponse <= -0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. Fewer than six common days do not confirm the response prediction.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C02",
+        "C04"
+      ],
+      "source_sha256": "1cae7ba0987a7f97ec1a516af99ad96fd33a88656bb11d1cac7650bdbc93064c",
+      "target_metric": "stylized_impact_mae",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "trade_to_top1_depth"
+    },
+    {
+      "claim_id": "gpt-6.2-sol-szse_exp_04-shuffled_z_d-c05",
+      "data_regime_diagnosis": "Session sign ACF sum (1.494) and flow variance ratio (2.168) support retaining slow flow memory; the 256-event ACF sum (-0.362) is close to its finite-window null (-0.353), not evidence against session persistence. The median trade consumes only 2.65% of touch depth and the mid moves on 1.96% of quoted events, so displayed queues can change substantially without a price move. The parent has 4.571 ticks of impact MAE, a -3.008 post-stop relaxation delta, and 35.4% rollout exhaustion. These motivate testing whether observed queue recovery is a better signal for clearing transient response memory than elapsed event count alone; they do not establish the cause of the residuals.",
+      "expected_direction": "decrease",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "origin_arms": [
+        "shuffled_z_d"
+      ],
+      "origin_envs": [
+        "szse_exp_04"
+      ],
+      "origins": [
+        "gpt-6.2-sol/szse_exp_04/shuffled_z_d/c05"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_04"
+      ],
+      "pair_name": "szse_thinness",
+      "promotion_reasons": [
+        "objective_improvement"
+      ],
+      "regime_hypothesis": "Use positive same-price touch-depth changes to accelerate forgetting in the fast trace only. For each side, compute the positive difference in log1p depth when its best tick is unchanged; use the larger side's bounded recovery signal g to replace fast retention r with r*exp(-g). Keep the new-flow injection and both slow traces unchanged, so recovery clears old transient memory without amplifying the latest event. Before evaluation, predict paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. The gain should weaken as midprice_shift_rate rises: same-price comparisons become less informative about recovery after quote moves. The change could also hurt if added depth accompanies persistent repricing rather than transient repair.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C02",
+        "C04"
+      ],
+      "source_sha256": "760c108a94c9dac4bd2755cfc202cdff355345fb4a592957d382331a3683152b",
+      "target_metric": "stylized_impact_mae",
+      "weaker_when_z_direction": "higher",
+      "weaker_when_z_metric": "midprice_shift_rate"
+    }
+  ],
+  "pairs": {
+    "szse_memory": {
+      "anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_01"
+      ],
+      "candidate_digests": [
+        "10c365530b131b44d5222c5e4951784269bf414084a1852b34f4fca2fde09b41",
+        "2b16ac8396a9c55410d9868ed7408a5cec346fa3e09a0425367c1e15f8721b33",
+        "85e3b6db409a8f97dffd07dc154d727d1861123dfd7b74dd5cbd95a414bcb7e0"
+      ],
+      "symbols": [
+        "002024.SZ",
+        "000725.SZ"
+      ]
+    },
+    "szse_thinness": {
+      "anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_04"
+      ],
+      "candidate_digests": [
+        "1cae7ba0987a7f97ec1a516af99ad96fd33a88656bb11d1cac7650bdbc93064c",
+        "760c108a94c9dac4bd2755cfc202cdff355345fb4a592957d382331a3683152b",
+        "85b031e9a17b645d2490b058a9958d4538afcddd9064419bf6335c3c8d6c0611"
+      ],
+      "symbols": [
+        "002024.SZ",
+        "000661.SZ"
+      ]
+    }
+  },
+  "reference_sha256": "548c520efb63cccff9567a22efdd4224ff3a5d126e6aba86d2eb0abd4dd47d35",
+  "schema": "szse-m4b-loop2-transplant-v1"
+}

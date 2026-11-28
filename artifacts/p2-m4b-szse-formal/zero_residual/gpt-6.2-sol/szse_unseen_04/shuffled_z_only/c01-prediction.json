@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The 256-event sign ACF sum and variance ratio (-0.246 and 0.521) are only modestly above their finite-window nulls (-0.346 and 0.448). The half-day values (2.428 and 2.679) show much clearer persistence relative to their nulls (0 and 1). Small trades relative to touch depth (0.055) and infrequent midprice moves (0.047) suggest that persistent flow need not translate into a quote move at each event. No residuals were supplied, so overreaction to predictable flow is a hypothesis, not an observed failure.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace eight GRU coordinates with four pairs of causal fast and slow traces of a learned previous-event embedding. Compare the current embedding with the traces before updating them, and feed that innovation to the GRU. Retain the updated traces in the head context so the model can still use predictable continuation for likelihood. Pre-result prediction: on at least six common valid days, paired dResponse <= -0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. Fewer than six common valid days do not confirm this response prediction. The change should help less when session flow is weakly persistent, and may hurt when persistent flow carries genuine price information that the innovation path discounts.",
+    "selected_card_ids": [
+      "C08",
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "f327d7845437058a16abee39c59c4fba8d2126bfb35307ec1b182451d28131e9"
+}

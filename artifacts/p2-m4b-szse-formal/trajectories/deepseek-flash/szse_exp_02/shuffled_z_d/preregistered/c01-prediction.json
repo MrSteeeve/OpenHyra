@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multi-lag directional persistence in the full session (session_sign_acf_sum_1_32=1.69, session_flow_vr_32_4=2.36) shows metaorder splitting, but the 256-window aggregate is mean-reverting (sign_acf_sum_1_32=-0.22 vs null -0.31; flow_vr_32_4=0.61 ~ null 0.54) — i.e. persistence lives at scales longer than the window and is being washed out by within-window demeaning. Residuals agree: memory_gap_64=0.094 and sign_acf_abs_error=0.082, stylized_impact_mae=0.264 with post_stop_relaxation_delta=0.076. The GRU has a single fixed timescale, so it cannot simultaneously hold a slow persistent sign mode and reset on transients. Fix: additive multiscale geometric memory channels inside step_context, clocked by signed flow, giving slow-retention channels that decay rather than being erased.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Sum_m w_m * r_m * h_{t-1,m} + input_proj(sign-flow) with r_m in (0.6, 0.99) as a small bank of geometric retention channels supplies lag^(-alpha)-like autocorrelation to the context. When per-window sign AC is near/nearer null (weak window persistence), slow channels hold stale history and add noise; when flow is unpredictable but session AC is large the channels should still help; when zero_wait_prob is high and interarrival_cv2 is low (Poisson-like, no clustering) the multiscale gain vanishes.",
+    "selected_card_ids": [
+      "C03",
+      "C02",
+      "C08"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "4ae69d224edc34d53a713322161990c5be5b237fb7fd6d94f210599c43877e3e"
+}

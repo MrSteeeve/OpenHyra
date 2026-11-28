@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The windowed sign ACF sum (-0.362) is close to its finite-window null (-0.353), but the full-session ACF sum (1.494) and flow variance ratio (2.168) reveal persistence that short windows obscure. B0 has a 0.0941 memory gap at 64 and a 0.2641-tick response MAE despite full quote availability and zero exhaustion. With median trades consuming only 2.65% of best depth and midprice shifts on 1.96% of quoted events, the priority is distinguishing a fixed order's response from background flow, not rescuing depleted rollouts.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace six GRU coordinates with three two-channel exponential traces of a learned previous-event embedding. Feed the fast GRU the embedding minus a learned mixture of pre-update traces, alongside the unchanged book/event encoder, and expose the updated traces separately to the heads. This gives the model distinct inputs for persistent flow and event surprise without assuming that all predictable flow should be suppressed. Before evaluation, predict paired response MAE improves by at least 0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. The gain should weaken where session persistence is lower; stale traces may hurt after abrupt flow reversals.",
+    "selected_card_ids": [
+      "C03",
+      "C08"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "b0f1d81691358624f97ff6238ef8ee7bb405e2937b25ff24e37a6d60e1f6db64"
+}

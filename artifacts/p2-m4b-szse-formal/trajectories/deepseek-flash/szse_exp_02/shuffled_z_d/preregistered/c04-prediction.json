@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Persistent multi-scale order-flow memory: session_sign_acf_sum_1_32=1.687 and session_flow_vr_32_4=2.357 (>1 null) vs within-window sign_acf_sum_1_32=-0.219 (near the -0.31 finite-window null) show directional persistence survives demeaning but the 256-event windows hide it. Parent GRU has sign_acf_abs_error=0.082 and memory_gap_64=0.094, i.e. it fails to carry long-range signed flow. Residuals also show impact MAE 0.264 and post-stop relaxation 0.0755, consistent with a decaying signed-flow memory not being read out. midprice_shift_rate=0.22 and trade_to_top1_depth=0.5 mean quote/level state churns, so a dense erase is undesirable; a keyed sparse write with retained routes (C10-style floor) matches sparse quote invalidation while keeping the signed memory (C03) alive.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a small multi-scale signed-flow memory to the recurrent state plus a keyed partial-erase (rank-1 S*(I-beta k k^T)) driven by the last signed event and best-level imbalance, so direction persistence accumulates across the 60-dim state instead of being squeezed through a scalar GRU update. Read-out adds a signed memory projection in place of the raw hidden in the update. Should help when sign_acf and flow_vr are high (persistent flow); harmful or neutral when sign_acf_sum_1_32 approaches the null (~ -0.31) and flow_vr_32_4 is near 0.544, i.e. near-independent signs where extra routes just add variance.",
+    "selected_card_ids": [
+      "C03",
+      "C10",
+      "C02"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "8b5e2875b099c6027378dcd6daaefa95f2548d446fbe6a27e4051631e217965f"
+}

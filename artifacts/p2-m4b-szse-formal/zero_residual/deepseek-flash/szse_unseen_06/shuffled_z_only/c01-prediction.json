@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The regime is dominated by strong multi-lag directional persistence that survives windowing: session_sign_acf_sum_1_32 median 1.22 (null 0) and session_flow_vr_32_4 1.93 (null 1), while within-window sign_acf_sum_1_32 sits near the finite-window null (-0.32) and flow_vr_32_4 near its null (0.44). This gap means the aggregate autocorrelation is real but is carried by slow, long-memory modes that a single GRU hidden state (state=60) attenuates; the GRU also lacks a coordinate-aligned queue state so midprice shifts (0.0745) and moderate depth consumption (trade_to_top1_depth 0.13, cancel_to_limit_ratio 0.056) are not convolved with the flow persistence. The candidate inserts the missing substantive operator: a value-routed selective erase (C10) applied to a geometric multiscale flow memory (C03), gated by depth-normalized imbalance (C01), so persistent order-splitting survives level erasure while stale local modes are forgotten.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Persistent signed flow is carried through several geometric retention scales r_m in (0.5,0.995) with rates clocked by depth-normalized signed net queue change I = (Qb-Qa)/(Qb+Qa+eps) and trade sign. A rank-1 selective erase S_t = S_prev*(I - beta*k k^T) + beta*v k^T (k L2-normalized, beta=sigmoid, other routes floored) rewrites only the keyed direction of the multiscale state, preserving the long-memory modes that carry the measured session ACF while letting each event invalidate the locally keyed mode. The readout is a bounded linear map of S (<=60 scalars) concatenated with the raw event features into the 60-context head inputs. Ineffective or harmful when (a) the persistence collapses to the finite-window null (sign_acf_sum_1_32 near -0.34), (b) best-quote moves become very rare (midprice_shift_rate near 0) so erase keys degenerate, or (c) depths are nearly constant making depth-normalized imbalance noise-dominated.",
+    "selected_card_ids": [
+      "C10",
+      "C03",
+      "C01"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "362cfaeb4e0df53e802b07cce6ea750f0438a7895b2ab3bad14704f92a276138"
+}

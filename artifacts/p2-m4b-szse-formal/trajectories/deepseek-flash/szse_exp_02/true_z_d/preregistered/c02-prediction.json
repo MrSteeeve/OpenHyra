@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-scale sign autocorrelation (1.494) and flow variance ratio (2.168) are far above the large-sample null, while the 256-event ACF sum (-0.362) sits near its finite-window null (-0.353) and the model's memory_gap_64 (0.094) and sign_acf_abs_error (0.082) show it under-represents multi-lag flow persistence. The free-path drift (0.911 ticks) plus visible_minus_blind_auc (0.110) means the GRU compresses history into a single 60-d opaque vector and cannot advect level-wise queue memory or retain signed order-flow sign across many lags, so event/dir heads miss persistence that the data actually contains at long horizons. Interarrival cv2 rel error 0.278 further indicates the recurrent summary is too smooth in time.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Augmenting the GRU summary with an explicit multiscale causal signed-flow memory (geometric retention r_m in (0.5,0.995) over per-event signed flow, plus a slow ACF carrier) and level-shifted queue state via price-coordinate advection will let the model capture long-horizon sign persistence that the pooled GRU state washes out; this should reduce val_nll_total through better event/level heads. It is harmful when flow persistence is genuinely weak (short windows) because stale slow modes inject noise; guard by volume-bounded clock and small slow-mode weight.",
+    "selected_card_ids": [
+      "C03",
+      "C05",
+      "C02"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "7cae843b326473a28f80eeeedd38c0334d5067f501a7dc53420830bbd402a814"
+}

@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Residual profile shows the dominant gap is temporal/impact memory, not level or size calibration: interarrival_cv2_rel_error=0.398 and dt_nll=2.366 indicate the GRU's single pooled hidden conflates burst timing with directional flow; sign_acf_abs_error=0.087 with memory_gap_64=0.061 shows persistence over lags is underfit; stylized_impact_mae=1.832 and post_stop_relaxation_delta=-0.997 (transient undershoot, no recovery) suggest raw signed flow is being mapped monotonically to price instead of through a decaying transient buffer. exhausted_replicate_rate=0.142 is the viability weak spot.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Split the recurrent context into (a) a persistent drift channel and (b) a transient impact buffer q_t = exp(-gamma*dt)*q_prev + u(signed flow), with a separate innovation filter on expected flow so continuation isn't over-attributed. Additive gates prevent the transient from erasing drift. Should help where interarrival is bursty and impacts relax; harmful/neutral where flow is unpredictable (no memory) or where transients are actually permanent (drift removal evidence absent), and under constant-depth flat books where q stays near zero.",
+    "selected_card_ids": [
+      "C02",
+      "C08",
+      "C03"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "flow_vr_32_4"
+  },
+  "source_sha256": "f08b7427296d3010b18dcbdb29e28f10bd2286b11f9f5c30dfe414a282a6011e"
+}

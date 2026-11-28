@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "With Z withheld, the strongest actionable evidence for the response objective is the lag-64 memory gap of 0.120102, which widened by 0.0281 after c02. The parent averages a fast trace and a uniformly damped slow update, but has no explicit bank of retention scales. The ACF error of 0.0799873 supports testing that limitation, though neither residual establishes the sign of the memory bias. Impact MAE is 0.239341 across 12 valid days; zero exhaustion and full quote availability argue against a liquidity-repair intervention.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the single fast trace with a geometric bank of causal event-clock filters and learn an additive readout over their states. This lets pressure from the fixed external order decay over several horizons while preserving the parent's separate slow baseline. If flow persistence is weak or response is nearly single-scale, longer filters can carry stale pressure and worsen response. Before evaluation, predict dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005, dExhaust <= +0.05, and a smaller lag-64 memory gap as a secondary mechanism check.",
+    "selected_card_ids": [
+      "C03",
+      "C02"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "5b3e68b712d433fbba002543c01c91c17aedbfc26dacd7fdd12b1a073a5bc195"
+}

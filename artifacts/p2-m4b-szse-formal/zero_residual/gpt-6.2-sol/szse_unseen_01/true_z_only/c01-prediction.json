@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Windowed sign ACF is almost exactly at its finite-window null (-0.346 versus -0.344), so it is not evidence of mean reversion. Half-day sign ACF sum (1.94) and flow variance ratio (2.44) instead show persistent directional flow. The median trade consumes only 0.64% of best depth and midprice shifts occur in 0.39% of quoted events, so persistent flow need not translate into persistent quote displacement. No parent residuals were supplied; a response error is a hypothesis, not an observed failure.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the monolithic recurrent operator with a 48-channel GRU and a rank-factorized 3-by-4 event trace: three stable retention scales filter four learned previous-event channels, and a bounded touch-depth gate modulates their readout without erasing memory. This lets the heads distinguish persistent flow from its immediate effect on a book with different queue depth. Before evaluation, predict paired dResponse <= -0.010 tick on at least six common valid days, with dNLL <= +0.005 and dExhaust <= +0.05. Fewer valid days leave the response prediction untested, not confirmed. The gain should shrink or reverse when session flow persistence is weak, when touch depth carries little information about response, or when the parent already captures both.",
+    "selected_card_ids": [
+      "C03",
+      "C04"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "f43b08aecaaf72a079b45f1971d6310baf4dfa6f1fdb6d690d7e152031e0ddb6"
+}

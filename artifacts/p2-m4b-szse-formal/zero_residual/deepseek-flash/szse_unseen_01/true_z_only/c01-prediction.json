@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-scale sign ACF (1.94) and flow VR (2.44) are far above the 256-window values (-0.35, 0.40) and above their large-sample nulls, indicating that persistent directional memory and depletion/repair live at horizons longer than a 256-window demeaning can see. Per-window flow VR (0.40) below the finite-window null (0.46) mixed with high cancel/limit (0.14) and tiny trade-to-depth (0.006) says the immediate event flow is locally mean-reverting and queue-replenishing, while the slow mode is persistent. Midprice shift rate is small (0.004) with book imbalance bias 0.24: quotes are sticky and depth is asymmetric, so a level-indexed queue state that survives across many events and advects when the best quote moves should capture response better than a pure GRU that resets directional memory each window. Residuals of the parent GRU (state 60, no explicit level indexing) are expected to under-fit: (a) multi-lag sign persistence carried in slow geometric modes, (b) level-dependent replenishment near the touch.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the GRU hidden state with a [B,2,10] side-level queue state advected by the observed best-quote displacement (C05), augmented by a small set of geometric retention modes over event sign (C03) totalling <=20 scalars, and gated by depth-normalized replenishment (C01). step_context: shift level state by clipped dk, add depth-weighted signed event flow into the touched level, decay by a learned gate; multi-scale modes r_m in (0.5,0.995) updated with bounded volume clock; context = flatten(side-level state) plus retention modes plus prior event features projected to 60. This should help when midprice shift rate is low but persistent (session sign ACF high) and cancel/limit is moderate; harmful when the GRU prior already fits sequential structure, when midprice shift rate is high (advection consumes state), or when sign ACF is near null (retention modes inject stale history).",
+    "selected_card_ids": [
+      "C05",
+      "C03",
+      "C01"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "fb27687347b6b7795e9b763f21e7eea66ce2d5d3c735bfb56bc9b1bb37a3dae4"
+}

@@ -119,14 +119,19 @@ class MarketEvaluator:
     def __init__(
         self, market_root: Path, symbol: str, *, evaluation_timeout_s: float = 1_800.0,
         cache_root: Path | None = None, authorized_test_dates: tuple[int, ...] | None = None,
-        expected_dev_days: int = 12, expected_test_days: int = 12,
+        expected_train_days: int | None = None, expected_dev_days: int | None = None,
+        expected_test_days: int | None = None, locked_manifest_path: Path | None = None,
         device: str = "cpu", num_replicates: int = 1, metric_schema_version: str = LEGACY_METRIC_SCHEMA,
         rollout_batch_windows: int = 2, max_state_dim: int | None = None,
     ) -> None:
-        if (expected_dev_days, expected_test_days) not in ((12, 12), (24, 20)):
-            raise ValueError("expected a registered 12/12 or 24/20 development/test split")
         self.root = market_root.expanduser().resolve()
         manifest = json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))
+        is_m4 = manifest.get("schema") == "stochopia-p2-m4-v1" or locked_manifest_path is not None
+        exp_train = expected_train_days if expected_train_days is not None else (16 if is_m4 else 36)
+        exp_dev = expected_dev_days if expected_dev_days is not None else 12
+        exp_test = expected_test_days if expected_test_days is not None else (20 if is_m4 else 12)
+        if (exp_train, exp_dev, exp_test) not in ((36, 12, 12), (36, 24, 20), (16, 12, 20)):
+            raise ValueError("expected a registered 36/12/12, 36/24/20, or 16/12/20 market date split")
         self.train_dates = tuple(manifest["train_dates"])
         self.dev_dates = tuple(manifest["dev_dates"])
         test_dates = tuple(manifest["test_dates"])
@@ -135,31 +140,47 @@ class MarketEvaluator:
         validate_dates(self.train_dates, "train_dates")
         validate_dates(self.dev_dates, "dev_dates")
         validate_dates(test_dates, "test_dates")
-        if (len(self.train_dates) != 36 or len(self.dev_dates) != expected_dev_days
+        if (len(self.train_dates) != exp_train or len(self.dev_dates) != exp_dev
                 or self.train_dates[-1] >= self.dev_dates[0]
-                or len(test_dates) != expected_test_days or self.dev_dates[-1] >= test_dates[0]):
+                or len(test_dates) != exp_test or self.dev_dates[-1] >= test_dates[0]):
             raise ValueError(
-                f"market development requires a disjoint registered 36/{expected_dev_days}/{expected_test_days} date split"
+                f"market development requires a disjoint registered {exp_train}/{exp_dev}/{exp_test} date split"
             )
         replacement_dates: tuple[int, ...] = ()
-        if expected_test_days == 20:
+        if exp_test == 20:
             replacement_dates = tuple(manifest.get("replacement_test_dates", ()))
             if any(type(date) is not int for date in replacement_dates):
                 raise ValueError("registered replacement test dates must be integers")
             validate_dates(replacement_dates, "replacement_test_dates")
-            if len(replacement_dates) != 10 or test_dates[-1] >= replacement_dates[0]:
-                raise ValueError("replacement test dates must be ten subsequent registered dates")
-        if symbol not in manifest["symbols"] or symbol not in ("000001.SZ", "300001.SZ"):
+            exp_repl = 8 if exp_train == 16 else 10
+            if len(replacement_dates) != exp_repl or test_dates[-1] >= replacement_dates[0]:
+                raise ValueError(f"replacement test dates must be {exp_repl} subsequent registered dates")
+        registered_symbols = manifest.get("symbols", [])
+        if (not isinstance(symbol, str) or not symbol.endswith(".SZ")
+                or not isinstance(registered_symbols, list) or symbol not in registered_symbols):
             raise ValueError("symbol must be one of the registered instruments")
+        if locked_manifest_path is not None:
+            locked = json.loads(locked_manifest_path.expanduser().resolve().read_text(encoding="utf-8"))
+            if (symbol not in locked.get("pools", {}).get("all_locked_symbols", ())
+                    or tuple(locked["calendar"]["train_dates"]) != self.train_dates
+                    or tuple(locked["calendar"]["dev_dates"]) != self.dev_dates
+                    or tuple(locked["calendar"]["planned_holdout_test_dates"]) != test_dates
+                    or tuple(locked["calendar"]["replacement_test_dates"]) != replacement_dates):
+                raise ValueError("market_root manifest differs from sealed locked_m4_manifest.json")
+            if authorized_test_dates is not None:
+                expected_eff = tuple(locked["stocks"][symbol]["effective_holdout_test_dates"])
+                if tuple(authorized_test_dates) != expected_eff:
+                    raise ValueError("authorized_test_dates differ from sealed effective_holdout_test_dates")
         if not isfinite(evaluation_timeout_s) or evaluation_timeout_s <= 0:
             raise ValueError("evaluation timeout must be finite and positive")
         if authorized_test_dates is not None:
             authorized_test_dates = tuple(authorized_test_dates)
-            if (len(authorized_test_dates) != expected_test_days
+            if (len(authorized_test_dates) != exp_test
                     or any(type(date) is not int for date in authorized_test_dates)
                     or not set(authorized_test_dates).issubset((*test_dates, *replacement_dates))):
                 raise ValueError("frozen test dates must equal the registered test split or its authorized replacements")
             validate_dates(authorized_test_dates, "authorized_test_dates")
+        self.expected_test_days = exp_test
         self.symbol = symbol
         self.authorized_test_dates = authorized_test_dates
         self.evaluation_timeout_s = evaluation_timeout_s
@@ -323,7 +344,7 @@ class MarketEvaluator:
         if self.cache_root is None:
             raise ValueError("profile cache requires a cache root")
         cache = self.cache_root / request.split / str(request.rollout_seed) / key
-        if len(self.dev_dates) == 24:
+        if len(self.dev_dates) == 24 or (self.expected_test_days == 20 and request.split == "test"):
             # A registered holdout replacement can change this panel without
             # changing the fitted weights, candidate source or rollout seed.
             cache /= "-".join(map(str, request.eval_dates))

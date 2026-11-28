@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent residual profile shows the waiting-time/event heads still carry the largest errors (dt_nll=2.246, event_nll=1.645) with severely under-modeled burstiness (interarrival_cv2_rel_error=0.198) and weak flow persistence fit (sign_acf_abs_error=0.079, memory_gap_64=0.0745), while quote legality is fine (available_quote_fraction=0.986) but rollouts exhaust 34% of the time and post-stop impact relaxes poorly (-4.08). The GRU state mixes waiting-time and event intensity into one isotropic 60-dim hidden, so it cannot represent multichannel self-excitation with distinct per-type decay. Diagnosis: the event/time heads need a per-type nonnegative intensity state that decays with dt and re-excites on observed events, separate from the cheap-flow state.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the flat GRU carry with a small multichannel self-exciting intensity block: for K event-type channels, lambda_t = mu + A*(lambda_prev*exp(-beta*dt_prev)) + B*phi(e_prev), bounded positive, subcritical, causal. Feed a log-intensity transform alongside the GRU context so event and wait heads can modulate with burstiness. Should help when arrivals are bursty beyond constant rate; ineffective/harmful when interarrival is near-Poisson (cv2 near 1 with low abs error) or when dt is dominated by zero waits so beta*dt is trivially small and adds noise.",
+    "selected_card_ids": [
+      "C06",
+      "C03",
+      "C02"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "181c813370d6291be8f43bcf38a6223e2bc1407e430d2afb557b91dd728860e1"
+}
