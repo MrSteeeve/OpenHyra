@@ -63,7 +63,7 @@ def _build_b4_t256_batch(sample_slice: Path | None, device: Any) -> Any:
 
 
 def main(
-    candidate: Path, completion: Path, max_state_dim: int = 128,
+    candidate: Path, completion: Path, max_state_dim: int | None = None,
     sample_slice: Path | None = None, max_batch_seconds: float | None = None,
 ) -> None:
     from time import perf_counter
@@ -117,7 +117,7 @@ def main(
 
 
 if __name__ == "__main__":
-    max_state_dim = int(sys.argv[3]) if len(sys.argv) > 3 else 128
+    max_state_dim = int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3] != "-" else None
     slice_arg = None if len(sys.argv) <= 4 or sys.argv[4] == "-" else Path(sys.argv[4])
     budget_arg = float(sys.argv[5]) if len(sys.argv) > 5 else None
     main(Path(sys.argv[1]), Path(sys.argv[2]), max_state_dim, slice_arg, budget_arg)

@@ -30,10 +30,10 @@ class CandidateGate:
     """
 
     def __init__(
-        self, *, timeout_s: float = 20.0, max_state_dim: int = 128,
+        self, *, timeout_s: float = 20.0, max_state_dim: int | None = None,
         sample_slice_path: Path | None = None, max_batch_seconds: float | None = None,
     ) -> None:
-        if type(max_state_dim) is not int or max_state_dim < 1:
+        if max_state_dim is not None and (type(max_state_dim) is not int or max_state_dim < 1):
             raise ValueError("max_state_dim must be a positive integer")
         self.timeout_s = timeout_s
         self.max_state_dim = max_state_dim
@@ -48,7 +48,7 @@ class CandidateGate:
             candidate.write_text(source, encoding="utf-8")
             completion = root / "checked"
             cmd = [sys.executable, "-s", "-B", str(worker), str(candidate), str(completion),
-                   str(self.max_state_dim)]
+                   str(self.max_state_dim) if self.max_state_dim is not None else "-"]
             if self.sample_slice_path is not None or self.max_batch_seconds is not None:
                 budget = 2.5 if self.max_batch_seconds is None else float(self.max_batch_seconds)
                 staged_arg = "-"

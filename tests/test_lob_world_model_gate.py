@@ -35,8 +35,9 @@ class CandidateLOBWorldModel(LOBWorldModel):
 """
 
 
-def test_gate_preserves_default_cap_and_supports_explicit_budget() -> None:
-    assert "max_state_dim" in (CandidateGate()(COMPOSITE) or "")
+def test_gate_default_unrestricted_state_and_explicit_legacy_budget() -> None:
+    assert CandidateGate()(COMPOSITE) is None
+    assert "max_state_dim" in (CandidateGate(max_state_dim=128)(COMPOSITE) or "")
     assert CandidateGate(max_state_dim=512)(COMPOSITE) is None
 
 
