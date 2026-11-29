@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Profile shows strong short-horizon directional persistence (sign_acf_sum_1_32 median -0.431 vs finite-window iid null -0.408, IQR shifted negative) but the parent's residuals show the largest flow-memory gap (sign_acf_abs_error=0.087, memory_gap_64=0.061) alongside a large timing misfit (interarrival_cv2_rel_error=0.398, zero_wait_rate_error=0.032). Trade-to-depth ratio is tiny (0.00044), cancel/limit=0.195, midprice_shift_rate=0: the book is essentially static at the top, so genuine signal lives in flow sign persistence and interarrival clustering, not in price-coordinate shifts or depth-normalized OFI at the touch. Parent state is fully allocated (60/60) and params are near cap (24244/28000), so the exploit must reshape existing recurrent dynamics rather than add capacity: the GRU at 32->60 already encodes persistence but has no explicit multi-scale retention of signed flow, which is exactly the fingerprint of the residual gap.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Metaorder-splitting creates finite-lag signed-flow autocorrelation (lags 1..32) that the plain GRU under-represents because its single hidden state lacks an explicit multi-time-scale decay basis. Injecting a small bank of geometric retention modes over causal signed flow into the GRU input (C03) with mild self-exciting intensity gating (C06) and a prediction-innovation filter (C08) lets the 60-dim state track short- and long-lag flow persistence without extra state. Should be ineffective/harmful when trade signs are near i.i.d. (flow_vr_32_4 ~ null 0.281, .5 ~1) or when midprice moves frequently so depth-normalized flow already conveys direction (midprice_shift_rate high); then the retention bank adds stale history and raises NLL.",
+    "selected_card_ids": [
+      "C03",
+      "C06",
+      "C08"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [
+      "c02",
+      "c01"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "flow_vr_32_4"
+  },
+  "source_sha256": "eb3cce8c4dd8ad623ba96df9f3c8a2a5d63d35b3a5e0acd885d0fd154ba327a3"
+}

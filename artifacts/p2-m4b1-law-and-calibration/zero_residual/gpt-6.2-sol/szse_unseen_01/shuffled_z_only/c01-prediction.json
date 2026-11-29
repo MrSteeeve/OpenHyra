@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The median trade consumes 62.5% of best-quote depth (pool Q75: 39.0%), and 23.1% of quoted events move the midprice (pool Q75: 20.2%). This points to a regime in which the depth immediately behind the touch may matter for both depletion and subsequent recovery. The lower cancellation-to-limit ratio does not identify what causes individual quote moves. Window-level sign statistics are close to their finite-window nulls; session-level persistence is positive but weaker than the pool median. Parent residuals are unavailable, so queue-recovery error is a hypothesis, not an observed failure.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a queue-reactive residual to the parent GRU input. For each side, a shared local encoder reads log depths at the first three levels, the fraction of those shares at the touch, and the first two price gaps. Multiply its bounded output by one minus the touch fraction, then project the concatenated bid and ask responses into the parent's 32-dimensional embedding. This lets the same touch depth produce different recurrent inputs depending on the depth and spacing behind it, without adding state or assuming that a midpoint move implies a particular queue was depleted. The operator should help less when trades are small relative to touch depth, and may hurt when displayed depth behind the touch is not informative about subsequent events. Before evaluation, predict paired candidate-minus-parent dNLL <= -0.008 and dExhaust <= +0.05, with dStylizedImpact <= +0.50 tick when available. A smaller NLL gain misses the registered target even if the candidate qualifies for promotion on another metric.",
+    "selected_card_ids": [
+      "C04"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "4709fac0a63c2590330f18a6f3b6587c916ab328ea0749c76c9210570b3e057c"
+}

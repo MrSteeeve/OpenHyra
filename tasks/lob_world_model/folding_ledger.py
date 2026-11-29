@@ -58,7 +58,7 @@ def gate_error(row: Mapping[str, Any]) -> str:
             reason = f"{fallback.split(':')[0]}: {lines[0]}" if lines else fallback
     reason = _TOKEN.sub("[credential omitted]", reason)
     reason = _PATH.sub(lambda match: "candidate.py" if "candidate.py" in match.group(0) else "[path omitted]", reason)
-    return " ".join(reason.replace("`", "").split())[:120]
+    return " ".join(reason.replace("`", "").split())[:240]
 
 
 # --- Symmetric decisions, based on paired estimates when provided ---
@@ -87,17 +87,19 @@ def _delta(parent: Mapping[str, Any], candidate: Mapping[str, Any], paired: Mapp
 
 def promotion_decision(parent: Mapping[str, Any], candidate: Mapping[str, Any],
                        paired_deltas: Mapping[str, Any] | None = None,
-                       *, impact_metric: str = CF) -> tuple[str, str | None]:
+                       *, impact_metric: str = CF,
+                       market_calibrated: bool = False) -> tuple[str, str | None]:
     """Return (PROMOTED | STEPPING_STONE | REJECTED, promotion_reason) after contract validity.
 
     Deltas are candidate minus parent. Paired estimates count only with six
     common valid days and a reported interval; nothing is imputed. Both
-    guardrails always apply. With adequate response support the response
-    criterion decides (objective_improvement); without it, only a >=0.10
-    exhaustion drop (with surviving point CF delta <= +0.50 tick when present)
-    may promote to restore closed-loop generation (viability_recovery).
-    Fixed decision thresholds, not significance tests. NLL in nats, CF in
-    ticks, exhaust in [0,1].
+    guardrails always apply. In synthetic/legacy mode, with adequate response
+    support the response criterion decides (objective_improvement). In
+    calibrated real-market mode (market_calibrated=True), Tier-1 model-free
+    generative/viability gains (dNLL <= -0.008 or dExhaust <= -0.10, with no
+    stylized impact blowup dStylizedCF_point <= +0.50) promote without forcing
+    overfit to a fixed square-root propagator slope, alongside Tier-2 stylized
+    response gains (dStylizedCF <= -0.010).
     """
     nll = _delta(parent, candidate, paired_deltas, NLL)
     exhaust = _delta(parent, candidate, paired_deltas, EXHAUST)
@@ -106,10 +108,17 @@ def promotion_decision(parent: Mapping[str, Any], candidate: Mapping[str, Any],
     if nll is None or nll > .025 or _metric(candidate, NLL) is None:
         return "REJECTED", None
     if exhaust is not None and nll <= .005 and exhaust <= .05:
-        if cf is not None and (cf <= -.010 or (abs(cf) < .010 and (exhaust <= -.10 or nll <= -.008))):
-            return "PROMOTED", "objective_improvement"
-        if cf is None and exhaust <= -.10 and (cf_point is None or cf_point <= .50):
-            return "PROMOTED", "viability_recovery"
+        if market_calibrated:
+            if (exhaust <= -.10 or nll <= -.008) and (cf_point is None or cf_point <= .50):
+                return "PROMOTED", ("viability_recovery" if cf is None and exhaust <= -.10
+                                    else "tier1_generative_stability")
+            if cf is not None and cf <= -.010:
+                return "PROMOTED", "tier2_stylized_response"
+        else:
+            if cf is not None and (cf <= -.010 or (abs(cf) < .010 and (exhaust <= -.10 or nll <= -.008))):
+                return "PROMOTED", "objective_improvement"
+            if cf is None and exhaust <= -.10 and (cf_point is None or cf_point <= .50):
+                return "PROMOTED", "viability_recovery"
     dt = _delta(parent, candidate, paired_deltas, "dt_nll")
     acf = _delta(parent, candidate, paired_deltas, ACF)
     base_acf = _metric(parent, ACF)

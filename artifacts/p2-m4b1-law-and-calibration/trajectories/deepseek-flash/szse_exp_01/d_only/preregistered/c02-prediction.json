@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent residuals show two structural gaps. (1) flow_memory: sign_acf_abs_error=0.0817 and memory_gap_64=0.0920 indicate the GRU-60 state under-retains multi-lag directional persistence at the 64-step horizon; c2_bootstrap_pass_rate=0.5895 (near-coin-flip) confirms unstable persistence capture. (2) timing_clustering: interarrival_cv2_rel_error=1.1297 and zero_wait_rate_error=0.0172 with dt_nll=2.226 — the largest head residual — plus post_stop_relaxation_delta=0.0599 and stylized_impact_mae=0.2403 show arrivals are under-dispersed/bursty relative to model and impact decays incompletely. These are adjacent: sparse, persistent directional flow co-occurs with bursty arrival timing, which a scalar recurrent state conflates. C10's selective matrix erase lets direction-keyed flow routes persist while obsolete levels are rewritten, preserving the lag-1..32 autocorrelation structure without expanding state beyond 60 scalars.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the single GRU-60 with a small matrix-valued level-recursive state S in R^{10x6} (60 scalars) updated by a selective erase/write operator S <- S*(I - beta k k^T) + beta v k^T, where k is an L2-normalized key derived from per-level raw_features (bid/ask levels concatenated 2x10 mapped to 6 keyed routes via a shared linear), beta=sigmoid(g_bias) with bias init -2 so writes are sparse, and v is a value projection. Readout flattens S to [B,60] feeding the inherited heads, and mixed into the GRU context. This preserves directional history in non-keyed routes (multi-lag sign autocorrelation, memory_gap_64) while rewriting only the level whose quote actually changed (selective erase). It should be ineffective or harmful when: (a) flow is near symmetric/uncorrelated so all routes look obsolete (sign_acf_sum_1_32 low), (b) quote change rate is very high so nearly all direction keys are erased each step (midprice_shift_rate high, cancel_to_limit_ratio high) making the floor term dominate, (c) arrivals are near-Poisson with no clustering (interarrival_cv2 near 1) so selective memory adds noise rather than persistence.",
+    "selected_card_ids": [
+      "C10",
+      "C03",
+      "C06"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "ec712377c6ba92b6cecf56a49f16e121e9d9569c876f1bd19ad551bdbf0090e0"
+}

@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The parent's largest residual is NLL budget shared across event/level/size (1.63/1.98/2.03) combined with a very large sign_acf_abs_error (0.087) and memory_gap_64 (0.061), while drift is high (10.6 ticks free drift) and post_stop_relaxation is -0.997 (impact does not decay after trading stops). This pattern indicates the GRU's scalar state is smearing directional flow into a persistent signed bias without an innovation/erase mechanism: expected continuation accumulates into a permanent displacement (matching C08's harmful case) and stale directions survive after flow stops. Meanwhile exhausted_replicate_rate=0.142 and interarrival_cv2_rel_error=0.398 show burstiness/viability pressure at the touch, consistent with C10's diagnosis that scalar gates erase whole history (including useful non-keyed routes) when quotes change. The ratio of sign_acf error to memory_gap (0.087 vs 0.061) shows short-lag persistence is mis-fit more than long-lag, i.e. the state over-retains and under-innovates. This points to replacing raw state mixing with a selective keyed erase + innovation, at essentially zero extra parameters if we reuse the existing GRU width via a low-rank projection.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Introduce a low-rank selective delta-erase on the GRU hidden state: h_t = h_gru_t - beta * (k^T h_gru_t) k, where k is an L2-normalized learned function of the previous_flow and recent book-imbalance features, and beta=sigmoid(gate)<1 with a positive floor on the complementary direction. Additionally impose an innovation-style readout: the effective context = h_t - alpha * tanh(expected_continuation(h_{t-1})) so persistent flow doesn't accumulate into permanent drift. This should reduce free_abs_drift and post_stop relaxation (making responses decay after trades stop, C02/C08 boundary), lower sign_acf_abs_error (C03 short-lag correction), and improve event NLL by making the state more reactive to sparse quote changes (C10 boundary). It will be ineffective or harmful when flow is essentially random (k carries no directional signal – then erase is noise) and when quote changes are rare (midprice_shift_rate low, so keyed erase wastes state); also harmful if directional persistence is genuinely long-memory (high session_sign_acf_sum_1_32) where erase would destroy real signal.",
+    "selected_card_ids": [
+      "C10",
+      "C08",
+      "C03"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "midprice_shift_rate"
+  },
+  "source_sha256": "fdb785e2eca91dda7aef8251317fe5731aea41af773c85713d140a5890e0b5d3"
+}

@@ -1,0 +1,19 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Two robust signals in the residual table: (1) flow_memory is under-modeled — sign_acf_abs_error=0.0871 and memory_gap_64=0.0612, while the market profile shows sign_acf_sum_1_32=-0.3015 (vs null -0.298) and flow_vr_32_4=0.500 (below i.i.d. null 0.570) on 256-event windows, i.e. finite-lag mean reversion / negative short-lag signed-flow autocorrelation that the B0 GRU+encoder does not capture in [-1,1] residual structure; full-session numbers (session_sign_acf_sum_1_32=1.28, session_flow_vr_32_4=2.00) confirm multi-scale signed-flow organization persists but with sign flip; (2) impact_response is the strongest residual: stylized_impact_mae=1.8316 and post_stop_relaxation_delta=-0.9965 means the parent over-relaxes after trade stop; combined with free_abs_drift_ticks=10.607 the parent accumulates too much persistent displacement. c02's +67-line attempt to fold multiscale features directly into GRU input was rejected with dNLL=+0.00027, dCF=+0.1835, dExhaust=+0.0243 — i.e. adding raw multiscale features to the shared GRU distorts the context rather than correcting the residual. Diagnosis: the GRU hidden state should be *post-corrected* by a filtered innovation from an expected-flow prediction, so that expected continuation does not become permanent hidden-state displacement, exactly the C08 mechanism.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "h_t = A*h_prev + K_t*nu_t with nu_t = signed_flow_t - phi_hat(h_prev), where phi_hat is a small linear forecast of next realized signed flow from the previous GRU context, and K_t = sigmoid(gate) initialized at -2. This corrects the parent's failure modes: (a) the parent treats every observed signed trade as new evidence, so an expected-positive continuation is counted again and again, amplifying post-stop displacement (visible_minus_blind_auc=3.29, post_stop_relaxation_delta=-0.997); subtracting phi_hat removes the redundant expected component; (b) since short-lag sign_acf is slightly negative and flow_vr_32_4 < null, expected-flow forecast phi_hat is small but non-zero, and its residual becomes the unbiased source term that improves sign_acf_abs_error and memory_gap_64. Mechanism should be ineffective/harmful if (i) signed flow is nearly unpredictable (phi_hat ~ 0 is fine, gate closes) — small K keeps it inert; (ii) session_sign_acf_sum_1_32 is high (strong persistent memory) — subtracting an expected continuation removes the true slow component; (iii) cancel_to_limit_ratio or interarrival_cv2 drops (Poisson-ish clock), because the flow clock becomes unreliable, so gate stays closed anyway.",
+    "selected_card_ids": [
+      "C08",
+      "C03",
+      "C02"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [
+      "c02"
+    ],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "cf504f12224b7bfe1f989a35176e00176cf5bf814621c363a4f9a0523895bacd"
+}

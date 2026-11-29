@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The parent B0 is a pure GRU over a 32-d projection of the 75 raw features with no price-level or queue-depth structure in the recurrent state. Residuals point to two exploitable structures: (1) flow_memory errors (sign_acf_abs_error=0.082, memory_gap_64=0.092) and timing_clustering failure (interarrival_cv2_rel_error=1.13, dt_nll=2.23) indicate the 60-d GRU state forgets directional persistence beyond short lags and cannot represent the conditional intensity / burstiness of arrivals; (2) impact_response errors (stylized_impact_mae=0.240, post_stop_relaxation_delta=0.060) and visible_minus_blind_auc=0.048 show the model treats depth-normalized queue change as undifferentiated input rather than a depth-normalized OFI signal tied to a depth-scaled price/level response, so permanent vs. transient response is not separated. Event/level/size heads remain mediocre (1.61/1.69/2.19); rollout is viable (exhaust=0, quote frac=1) so capacity for structured state is well spent on flow-memory and impact-response deficiencies rather than on legality repair.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the single 60-d GRU hidden state with a hybrid state that keeps a compact sequential memory AND an explicit 10-level, side-aware, depth-normalized OFI + persistence accumulator. Concretely: (a) keep the GRU but reduce hidden? No—budget: keep GRU hidden=48 (state 48) plus a 12-scalar auxiliary block: 3 scalars depth-normalized signed net queue-change (OFI) exponentially smoothed across 3 retention scales r∈{0.5,0.9,0.99} (C03 multiscale persistence, 6 scalars) plus 3 scalars slow/transient impact coordinates updated additively with a positive decay gamma=softplus(theta) (C02, 3 scalars). The concatenated 60-d context feeds the same inherited heads. Reason: sign autocorrelation is under-fit (memory_gap_64 large) so multiscale persistence through short-mid lags (0.08–0.09 ACF error) should reduce NLL and dt error via better directional memory; depth-normalized OFI with a decayed transient component should reduce stylized impact MAE. The mechanism should be ineffective or harmful when depth is near constant (no depth variation → OFI carries no extra info), when rate is near Poisson (interarrival_cv2 ≈ 1, self-excitation adds stale memory), when imbalance is noise (wide spread dominates), or on days with strong free-path drift where smoothing imposes artificial persistence.",
+    "selected_card_ids": [
+      "C01",
+      "C03",
+      "C02"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "2b5a98cd4cbfa101bf45771b0bcd6e68c78d8eff38cac4ddaa2f8d64a544d3b4"
+}

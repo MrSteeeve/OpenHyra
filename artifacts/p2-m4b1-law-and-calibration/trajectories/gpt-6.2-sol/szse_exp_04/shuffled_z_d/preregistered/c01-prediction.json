@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Trades are small relative to the best queue (median size/depth 0.0265), and midprice shifts are rare (1.96%), yet 34.0% of parent rollout replicates exhaust. The 98.6% available-quote fraction suggests that exhaustion is a path-level failure despite high quote availability overall. This motivates testing whether the model misses replenishment in rare thin-queue states; the aggregate residuals do not establish that cause. Windowed trade-sign ACF is close to its finite-window null (-0.362 versus -0.353), despite positive session-scale persistence, so this trial targets local queue conditioning rather than adding slow flow memory.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a shared, side-specific queue-reactive residual to the GRU input. For each side, combine touch depth relative to levels 2–10, the touch share of displayed depth, and total displayed depth. Multiply the learned response by a bounded thin-touch gate, then project the ordered bid/ask responses into the existing encoder channels. This lets the recurrence distinguish local queue stress from a generally shallow side without adding recurrent state or changing the heads. Before evaluation, predict a paired dExhaust <= -0.10, with dNLL <= +0.005 and dStylizedImpact <= +0.50 tick when available. The effect should weaken at lower trade_to_top1_depth if those windows rarely approach depletion. It may disappear or reverse if cancellations dominate depletion and the depth gate overweights shallow queues that are not about to be consumed.",
+    "selected_card_ids": [
+      "C04"
+    ],
+    "target_metric": "exhausted_replicate_rate",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "face8d25266fe6096898bbdad55f3a549d2ec6290bca4d035adbac810f01c799"
+}

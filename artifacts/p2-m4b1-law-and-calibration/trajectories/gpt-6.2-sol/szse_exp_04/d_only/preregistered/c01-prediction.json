@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Regime statistics are withheld, so burstiness beyond a constant-rate process is not established. The parent has 19.8% relative error in interarrival CV² but only a 1.09 percentage-point absolute error in zero-wait rate. This motivates testing whether the model misses variation in arrival intensity across event histories rather than focusing solely on the point mass at zero. The 34.0% rollout exhaustion rate remains a separate viability concern.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace four of the parent's 60 recurrent coordinates with bounded, nonnegative traces of the previous event type. Each trace uses z_t = r*z_(t-1) + (1-r)*u_t, with 0<r<1 and zero initial state. A learned nonnegative mixing matrix with row sums below 0.5 exposes cross-type excitation to the GRU and the inherited heads. These are event-clock traces, not a continuous-time Hawkes fit: the hypothesis is that recent event composition predicts the next wait beyond what the parent learns. Before evaluation, predict paired dDT_NLL <= -0.008; a smaller gain or a regression falsifies this quantitative prediction. Expect weaker gains where interarrival CV² is lower, especially if arrivals are nearly independent at a constant rate. The change can hurt if waits depend on elapsed-time decay that an event clock cannot resolve, or if the traces displace more useful recurrent capacity. A timing gain alone does not qualify for promotion; apply the stated tier thresholds and guardrails.",
+    "selected_card_ids": [
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "da31f0b12687ee8d8f002aaa33059ad9a911ee02054dd837e5931eaf417ce086"
+}

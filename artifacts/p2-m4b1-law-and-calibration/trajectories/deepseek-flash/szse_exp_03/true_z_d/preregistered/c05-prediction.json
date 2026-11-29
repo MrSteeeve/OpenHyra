@@ -1,0 +1,19 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong finite-lag directional persistence at the session scale (session_sign_acf_sum_1_32 median 1.28 vs iid null 0; session_flow_vr_32_4 median 2.00 vs null 1.0) but short-window sign_acf_sum_1_32 (-0.3015) sits at the finite-window null and flow_vr_32_4 (0.500) is near/below the short-window null (0.570). This says: within a 256-event training window, trade-sign autocorrelation is dominated by the finite-window bias and the model sees little net persistence to exploit; residuals confirm flow memory is underfit (sign_acf_abs_error=0.087, memory_gap_64=0.061), while exhaustion (0.142) and post-stop relaxation (delta=-0.997) hint that the GRU state over-persists and cannot decay when flow stops. The book-driven profile is fairly benign (exhaust 0.142 with top1 depth ratio 0.35, cancel/limit 0.13, midprice shift 0.196): the failure is more about slow state decaying the wrong direction than about missing local depth. The gap: parent's tanh(Linear(raw69->32))->GRU has no explicit volume/multi-scale direction path and no transient-vs-permanent decomposition, so it cannot separate a durable signed-flow baseline from a decaying transient response.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Decompose the GRU-visible state into (a) a slow signed-flow baseline p_t = (1-gamma)*p_{t-1} + u_t and (b) a transient response q_t = exp(-softplus(theta))*q_{t-1} + v_t, both driven by the parent's existing 32-d tanh feature and previous_flow volume clock, and read them out additively into the 60-d context alongside the parent GRU output. With persistent session-level direction and decaying post-stop response (post_stop_relaxation_delta is negative, i.e. response decays after stop, not permanent), the additive transient term should improve flow memory and reduce free drift without erasing persistence. Ineffective/harmful when trade-sign autocorrelation is weak (sign_acf_sum_1_32 near the -0.30 null), when flow_vr_32_4 is low (mean reversion dominates persistence), when top1 depth ratio is high (single trade clears best, transient is noisy), and when cancel/limit ratio is high (quote churn dominates the flow path).",
+    "selected_card_ids": [
+      "C02",
+      "C03"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [
+      "c02",
+      "c03"
+    ],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "180009d26aa4548d74ef8f579b93a8224dd9933343f66c48180a55e7edac5de5"
+}

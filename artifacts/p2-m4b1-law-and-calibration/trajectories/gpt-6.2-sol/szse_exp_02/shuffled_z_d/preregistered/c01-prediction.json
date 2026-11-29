@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Directional flow is more persistent than the short-window null suggests: the median sign ACF sum is -0.219 versus a finite-window null of -0.310, and the 32:4 variance ratio is 0.611 versus 0.544. The half-day statistics (ACF sum 1.687 and variance ratio 2.357) reinforce the evidence for finite-scale persistence, not asymptotic long memory. B0 still has sign ACF absolute error of 0.0823 and a 64-lag memory gap of 0.0941. These errors do not establish the direction of B0's bias, but motivate making recent signed flow explicitly accessible at multiple scales. With zero observed exhaustion and full quote availability, this is a likelihood experiment, not a viability repair.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace 16 GRU state coordinates with a causal signed-flow lag bank. Four normalized geometric kernels over the current and preceding 16 observed previous-flow values feed both a 44-wide GRU and a direct readout to the inherited heads. This gives the model separate summaries of fresh and sustained directional pressure without asking the GRU to reconstruct both from its hidden state. The bank runs in quoted-event time, not aggressive-trade time, so its scales need not match the measured trade-lag scales. When trade-scale persistence is weak, or when trades are too sparse for the event-time bank to capture continuation, the bank may preserve stale flow and the narrower GRU may hurt fit. Pre-registered prediction: paired-day dNLL <= -0.008 under the stated guardrails, with the NLL gain weakening toward zero or reversing on days with lower median window flow_vr_32_4.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "flow_vr_32_4"
+  },
+  "source_sha256": "ed0b55fa597530a607ac578df4341662a5d97249c62877634a7d85ec10ea252c"
+}

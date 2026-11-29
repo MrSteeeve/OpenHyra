@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Trades are large relative to consumed touch depth (median 0.50 versus pool median 0.19), and midprice changes are frequent (0.220 versus 0.108). The parent sees current queue shape but has no explicit price-aligned comparison of successive touches. This matters when a new best quote replaces a depleted one: comparing sizes at the same rank would conflate a queue update with a change of price. Parent rollouts exhaust in 29.86% of replicates despite 98.82% average quote availability. The rejected c04 edit did not improve exhaustion, so this proposal tests a temporal queue-change signal rather than another static depth gate. Session sign persistence is real, but the window statistics are noisy and do not by themselves diagnose a missing slow-memory operator.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace four learned GRU state channels with exact previous-touch storage (two prices and two depths). Compute sidewise queue additions or removals at unchanged quotes and count the entering or departing touch queue when a quote improves or retreats. Normalize by combined current and previous touch depth, then expose both side contributions and their signed difference to the GRU and inherited heads. Pre-registered prediction: paired dExhaust <= -0.10 with dNLL <= +0.005 and dStylizedImpact <= +0.50 tick when available. A smaller exhaustion reduction does not confirm the predicted Tier 1 effect. The gain should weaken at lower trade-to-top1 depth, where touch depletion is less consequential. The operator may hurt if quote changes mostly reflect repricing unrelated to depletion or if the four displaced recurrent channels carried more useful history.",
+    "selected_card_ids": [
+      "C01"
+    ],
+    "target_metric": "exhausted_replicate_rate",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "a2062a3050ed12977564b7bc48475d795370f3e02693f6d02981c6eeecab5385"
+}

@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Persistent directional structure: sign_acf_sum_1_32 (-0.274 vs i.i.d. null -0.323, i.e. less negative = positive autocorrelation at finite lags) and flow_vr_32_4 (0.516 ~ at the finite-window null, but mid-band) together with the full-session session_sign_acf_sum_1_32 (1.63, null 0.0) and session_flow_vr_32_4 (2.08 vs null 1.0) indicate strong multi-scale directional persistence over event lags 1..32. Book imbalance bias (0.316) and flow_sign_bias (0.182) are elevated relative to the symmetric null, indicating persistent side imbalance. midprice_shift_rate is modest (0.094) with rare quote moves, so price-coordinate advection (C05) is likely low-yield here. Trade_to_top1_depth is modest (0.13) so aggressive trades rarely clear the top queue; cancel_to_limit_ratio 0.044 is low, so C04's depletion/repair signal is weak. The dominant exploitable structure is finite-lag directional persistence with volume-clocked scales.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Multi-scale directional persistence: maintain per-scale retention weights w_m on exponentially-decaying signed-flow memories at geometric scales (lags ~1,2,4,8,16,32) clocked by normalized volume, and feed the concatenated scale readouts as extra channels into the encoder, so the recurrent state explicitly carries directional memory that a single GRU hidden cannot concentrate. Depth-normalized OFI and an innovation filter reinforce fine-scale persistence without re-counting raw flow. Ineffective/harmful when autocorrelation is weak (sign_acf near finite-window null, flow_vr near 0.515) or book imbalance is symmetric, in which case the slow memory becomes stale history and degrades NLL.",
+    "selected_card_ids": [
+      "C03",
+      "C01",
+      "C08"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "C03",
+      "C01"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "b6ab7e20c765147dc4b289b81bf5b03424637575aa6fac2be0d31eb2fb54fda1"
+}

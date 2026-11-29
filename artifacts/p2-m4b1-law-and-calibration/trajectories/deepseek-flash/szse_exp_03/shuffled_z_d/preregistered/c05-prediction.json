@@ -1,0 +1,19 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent GRU carries a single 60-dim hidden state fed only from 75 raw features; residuals show timing structure is poorly captured (dt_nll=2.366, interarrival_cv2_rel_error=0.398) and impact post-stop relaxation is strongly negative (-0.997) with a large stylized_impact_mae of 1.83, while free drift is large (10.6 ticks). Meanwhile the window-level sign_acf_sum_1_32 (-0.43 vs null -0.408) and flow_vr (0.208 vs null 0.281) are near i.i.d. within short windows, but full-session persistence is strong (session_sign_acf_sum=3.64, session_vr=3.29) — i.e. the data has slow multi-scale directional persistence spread across long horizons that a single fast GRU hidden state cannot separate from short-horizon noise. This is exactly where a transient/permanent decomposition (C02) helps: a slow baseline memory separated from a fast decaying depletion used additively, so that post-trade relaxation can decay without erasing persistent directional discovery. Capacity is tight (3756 free params), so the operator change must be small and share the GRU context rather than expand state (which is already 60/60).",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the single GRU hidden state with a two-timescale latent: h_slow (persistent baseline driven by GRU) plus q = exp(-gamma*dt)*q_prev + u(e_t) (transient depletion from signed flow and event features, gamma=softplus(theta)>0), read out additively as context = h_slow + W_q*q. Persistent directional signal pools in h_slow (matching session-level acf/vr), while the transient component should decay after trade stops, improving dt and level/impact fits. The state budget stays at 60: allocate 50 dims to h_slow (GRU 32->50) and 10 dims to q (from raw features + previous flow). This should be ineffective or harmful when arrivals are Poisson-like (interarrival_cv2 ~ 1, zero_wait_prob ~ i.i.d.) and when signed flow is nearly balanced (flow_sign_bias small) — then the transient bank adds stale noise without decaying signal.",
+    "selected_card_ids": [
+      "C02",
+      "C03"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "c02",
+      "c03"
+    ],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "zero_wait_prob"
+  },
+  "source_sha256": "782ec92ea19735678b5e2ba42b806bca0ef9f7ad2e40fc982ea7c9eada2c289b"
+}

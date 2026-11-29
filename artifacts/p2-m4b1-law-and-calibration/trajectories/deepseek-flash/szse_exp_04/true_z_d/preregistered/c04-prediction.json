@@ -1,0 +1,19 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent flow_memory residuals (sign_acf_abs_error=0.079, memory_gap_64=0.074) and the profile's session_sign_acf_sum_1_32 median=1.687 (vs i.i.d. null 0) plus session_flow_vr_32_4 median=2.357 (vs null 1.0) show strong finite-lag directional persistence/metaorder splitting that a single 60-wide GRU with no explicit signed-flow memory cannot represent: the GRU's hidden state is entangled with book levels and event type, so it must spend capacity mixing level bookkeeping with a slow persistence channel. The fix is a separate, multi-scale signed-flow memory kept in a small slice of the recurrent state, additively read into the encoder input, so directional persistence is represented at multiple exponential retention scales (r_m in 0.75/0.9/0.97) with a volume clock, as C03 prescribes. This is directly measurable in StepObservation.previous_event (sign) and volume_clock, no future information.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "A multi-scale signed-flow EMA fed into the encoder input improves event/size likelihood by preserving finite-lag trade-sign autocorrelation in a state slice orthogonal to the GRU hidden; representation p_m.rec = r_m*p_m.rec + (1-r_m)*sign*vc with r_m in (0.5,0.995). Ineffective/harmful when sign_acf_sum_1_32 is near its i.i.d. null (weak persistence, stale EMA retains noise) and when book_imbalance_bias is high (queue state dominates and the extra channel just adds variance).",
+    "selected_card_ids": [
+      "C03",
+      "C08"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "c03",
+      "c02"
+    ],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "5280a8a5ba09d3200fd8e645b52ce13fa6a47ea77952fd4a7a171b79b96da224"
+}

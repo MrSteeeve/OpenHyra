@@ -1,0 +1,19 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent residuals show strong directional memory errors (sign_acf_abs_error=0.087, memory_gap_64=0.061) and a severe visible_minus_blind_auc=3.29 with post_stop_relaxation_delta=-0.997, i.e. the parent's mean-reverting GRU readout overweights expected continuation: after directional flow it keeps pushing price in the flow direction (free_abs_drift_ticks=10.6, far too much) and does not relax after flow stops. Level/size heads are also poor (level_nll=1.98, size_nll=2.03) while event_nll is relatively better (1.63), suggesting the shared 60-d GRU state encodes raw flow magnitude rather than the innovation of flow versus its predictable continuation. Exploiting this means subtracting a predicted continuation component from the recurrent input, so only the surprise (innovation) drives the state; this directly targets drift and post-stop relaxation while leaving event fit intact.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace raw-flow injection with a causal prediction-innovation filter: predict phi_hat from the previous GRU hidden state (linear map of 60 dims to the encoder's 32-d input space or to a small flow-prediction head), compute innovation nu = x - phi_hat, and feed nu (or x + gated nu) into the GRU instead of x. This is C08 in spirit: state absorbs only unexpected flow, so persistent (predictable) continuation is discounted and the model relaxes when flow stops, combating free_abs_drift_ticks and visible/blind overreaction. It should be ineffective or harmful when flow is unpredictable (weak autocorrelation, e.g. low flow_vr_32_4 / sign_acf_sum_1_32) because the innovation then equals the raw signal and adds an extra noise path, and when the extra Linear pushes params over 28000 or degrades step/sequence equivalence.",
+    "selected_card_ids": [
+      "C08",
+      "C02",
+      "C03"
+    ],
+    "target_metric": "free_abs_drift_ticks",
+    "unfold_ids": [
+      "c01"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "39da48121032197336e43c8b9d78965b4b29f5fd7c8a8a3e25caad441f62a3ec"
+}

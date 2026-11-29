@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Directional persistence is strong across continuous half-day sessions (sign ACF sum 3.64 and flow variance ratio 3.29, both above the pool Q75), but not within demeaned 256-event windows (ACF sum -0.431 versus a finite-window null of about -0.408; variance ratio 0.208 versus about 0.281). This is consistent with a directional component that survives across windows, not with uniformly persistent flow inside every window. Median trades consume only 0.0445% of best-quote depth and median midprice shift rate is zero, so persistent trade direction is not evidence for persistent price displacement. B0 still has sign ACF absolute error of 0.0871 and a 64-lag memory gap of 0.0612. The rejected C01 and C02 variants slightly improved NLL but each worsened exhaustion by more than 0.10.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace six unconstrained GRU state coordinates with six bounded directional traces, updated as m <- r*m + (1-r)*sign(previous_flow) when previous_flow is nonzero and held otherwise. Feed the traces to the remaining 54-wide GRU and expose them in the 60-wide context. The flow-update clock lets directional information survive intervening book events without prescribing a price response. Preregistered before evaluation: paired-day sign_acf_abs_error should fall by at least 0.005 versus B0, with a smaller gain on days with lower session_flow_vr_32_4. Stale traces or the loss of six flexible state coordinates can hurt when session flow is weakly persistent or reverses rapidly. The ACF result tests the mechanism, not promotion: the stated tier criteria and guardrails still apply.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "b5963d09656b4b796cd05fe8b7b3b80e5aff31b832452cc3df97ff971e62eaca"
+}

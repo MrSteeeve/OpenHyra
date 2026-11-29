@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session trade signs show stronger finite-lag persistence than the SZSE pool (ACF sum 3.64 vs 1.59; variance ratio 3.29 vs 2.26). The 256-event statistics do not show the same strength: the ACF sum is close to its finite-window null (-0.431 vs -0.408), and the variance ratio is below its finite-window null (0.208 vs 0.281). This favors testing a bank of decaying flow summaries rather than imposing one persistent direction. B0's sign-ACF absolute error of 0.0871 and 64-lag memory gap of 0.0612 motivate the test but do not establish that B0 underestimates persistence. The median trade consumes only 0.000445 of best depth and the median midprice-shift rate is zero, so directional predictability is not evidence of strong price impact.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Reserve four of B0's 60 recurrent scalars for causal signed-flow filters m_t = r*m_(t-1) + (1-r)*tanh(previous_flow(obs_t)), with event-clock retentions 0.82, 0.93, 0.975 and 0.99. Feed the bank into a 56-wide GRU and expose it directly to the unchanged heads. This gives the heads access to multiple finite horizons without forcing them to use slow flow as a price signal. Zero initialization means the filters only summarize observed history within a window; they cannot recover pre-window flow. The filters should help less when session persistence is low, and may hurt when flow reverses faster than the slow modes decay or the reduced GRU width costs more than the filters recover. Preregistered prediction: paired-day dEventNLL <= -0.010, with the event-head gain weakening toward zero or reversing on days with lower session sign-ACF sums. Judge promotion separately under the supplied tier thresholds and guardrails; an event-head win alone is not a promotion.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "event_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "a68b76d6aa4da18e3406cffe708ba4422c2ed3c86024b6fb909784ed580b1d6b"
+}

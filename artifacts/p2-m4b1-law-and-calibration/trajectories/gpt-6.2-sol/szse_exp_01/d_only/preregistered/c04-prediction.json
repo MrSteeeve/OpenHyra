@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Z is withheld, so there is no direct evidence for a particular arrival regime. B0's relative interarrival CV² error is 1.12965, while its absolute zero-wait rate error is 0.0172438. This motivates testing whether the model misses variation in arrival intensity beyond the zero-wait mass; neither residual establishes the sign of the error or proves self-excitation. Exhaustion and free drift are already zero, so neither offers room for improvement from this parent. The rejected directional-memory trial reduced the lag-64 gap but improved dt NLL by only 0.003308, motivating a timing-specific test rather than another directional trace.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Reserve 12 state coordinates for four learned nonnegative event drives at three decay rates. Update each trace as z_t = r_t*z_(t-1) + (1-r_t)*u_t, where retention decreases with the observed previous wait and has a positive update floor at zero wait. The traces are bounded and have no feedback into their own drives. Feed them directly to the inherited heads and to a 48-coordinate GRU. Before evaluation, predict paired dDt <= -0.008; a smaller gain falsifies the timing prediction even if another metric improves. Test promotion separately using the stated tier criteria and guardrails. The mechanism should help when recent event composition and elapsed waits predict subsequent arrival rates beyond the current book; it should weaken or hurt when arrivals are nearly memoryless or when high CV² comes from slow regime changes rather than local clustering.",
+    "selected_card_ids": [
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "cc2c0439a5c061c90b833b6ea67dcd912ce0de0de5031623e20086082fbf5640"
+}

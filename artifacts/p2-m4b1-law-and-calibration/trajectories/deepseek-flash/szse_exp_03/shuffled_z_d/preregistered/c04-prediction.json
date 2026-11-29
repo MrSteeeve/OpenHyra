@@ -1,0 +1,18 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Midprice shift rate is 0 in this window profile versus pool median 0.108, and trade_to_top1_depth is ~0.00044 vs pool 0.19: the touch is essentially never consumed, so trades carry almost no price-discovery signal and the best quote rarely moves. Simultaneously sign_acf_sum_1_32 = -0.43 sits well below the finite-window i.i.d. null of -0.408 and cancel_to_limit_ratio is 0.195 (above pool 0.12), while interarrival_cv2 is ~1.03 and zero_wait_prob ~0.059 (above pool 0.027). Diagnosis: this regime is cancellation-dominated rather than trade-dominated — directional information lives in queue depletion/repair across levels (many cancels, stationary mid, tiny trade-to-depth), not in signed trade flow. Residuals confirm the parent misses this: sign_acf_abs_error=0.087 and memory_gap_64=0.061 on the trade-sign channel, while dt_nll=2.366 and interarrival_cv2_rel_error=0.398 show the GRU's single 60-d scalar state is consumed by flow memory and cannot also clock arrival intensity. Parent has 60/60 state used with zero dedicated arrival/intensity scalar.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Because the touch is almost never consumed (trade_to_top1_depth≈0, midprice_shift_rate=0) and cancels dominate additions (cancel_to_limit_ratio 0.195), the predictive quantity is queue-reactive conditional intensity: the sum/depletion profile over the best levels plus a scalar self-exciting arrival intensity. Replace the parent's uniform per-sample 60-wide GRU hidden state with a structured 60-scalar state split into (a) a 56-scalar queue-reactive level-mean/max summary injected into the GRU input (depletion gate gated by softplus of tiny depth, bounded), and (b) a 4-scalar self-exciting intensity kernel fed to the dt head. Should be ineffective or harmful when trade_to_top1_depth is high and midprice_shift_rate is elevated (trade-driven regimes) — the depletion gate then saturates and the added input is noise; also harmful if interarrival_cv2≈1 with zero_wait_prob very low (Poisson-like, no excitation to model).",
+    "selected_card_ids": [
+      "C04",
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [
+      "c02"
+    ],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "midprice_shift_rate"
+  },
+  "source_sha256": "5324549d69ff4b07e503b2cd5ce4b0692dcae3c3692f0a9e37dc8ac342dd1fa5"
+}

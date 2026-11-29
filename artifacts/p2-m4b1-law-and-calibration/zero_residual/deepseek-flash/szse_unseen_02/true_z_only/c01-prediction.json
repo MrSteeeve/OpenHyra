@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Per-window sign_acf_sum_1_32 (-0.246) is close to the finite-window i.i.d. null (~-0.346) and flow_vr_32_4 (0.52) is slightly above the finite-window null (~0.448), so intra-window signed-flow persistence is weak; the strong structure sits at the session scale: session_sign_acf_sum_1_32 = 2.43 and session_flow_vr_32_4 = 2.68, both well above their nulls (0.0 and 1.0). That is finite-lag directional persistence consistent with metaorder splitting/order-flow autocorrelation spanning scales longer than a 256-event window. Meanwhile book_imbalance_bias (0.378) is well above the SZSE pool median (0.219) and cancel_to_limit_ratio (0.05) is well below (0.12), and midprice_shift_rate (0.047) is low vs 0.108: the book is asymmetric with relatively few quote moves and little cancellation, so per-event price updates are sparse. A plain GRU over 75 raw features must mix short-lived queue state with slowly-accumulating signed flow in a single 60-d scalar hidden state, which cannot separate the multi-scale persistence from the high-frequency replenishment. The exploitable structure is therefore a multi-scale leaky integrator of signed flow (persistence at lags >> 1 event) read into the price/event heads, decoupled from short-lived book state.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Metaorder splitting produces signed-flow autocorrelation visible only at session scale (session_sign_acf_sum_1_32 ~ 2.43, session_flow_vr_32_4 ~ 2.68), while per-window persistence is near its finite-window null. A bank of M geometric leaky integrators r_m in (0.85, 0.995) over a bounded volume-clock-scaled signed-flow signal, concatenated as extra pre-GRU context and fed forward into a block-diagonal recurrent core, should carry slow directional pressure that a single GRU hidden unit cannot. Innovation-filtering (C08) the immediate flow by its expected continuation prevents double-counting the transient response (C02-like) and keeps the slow bank from over-accumulating. This mechanism should be ineffective/harmful when session_sign_acf_sum_1_32 is near 0 or session_flow_vr_32_4 is <= 1 (no multi-scale persistence), when sign_acf_sum_1_32 is strongly negative in-window (mean reversion rather than persistence), or when trade_to_top1_depth is high (large trades clear depth and persistence is realized instantly as price moves rather than accumulated signal).",
+    "selected_card_ids": [
+      "C03",
+      "C08",
+      "C01"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "0ef99b83a8ab7daf448d1824c5abb8135f89589a1133e40299d26359fd5ca4ea"
+}

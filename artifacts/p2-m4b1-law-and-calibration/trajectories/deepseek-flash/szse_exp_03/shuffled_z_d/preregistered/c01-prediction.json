@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Training-window sign_acf_sum_1_32 median (-0.431) is close to its finite-window i.i.d. null (-0.408) but with large IQR (0.302), while flow_vr_32_4 (0.208) sits well below its i.i.d. null (0.281) and far below the pool median (0.434); the full-session statistics (session_sign_acf_sum_1_32=3.64 vs pool 1.59, session_flow_vr_32_4=3.29 vs pool 2.26) show strong multi-scale directional persistence. So persistence is real at session scale but excursions look mean-reverting at short-window scale. Parent residuals confirm the mismatch: sign_acf_abs_error=0.087, memory_gap_64=0.061, and dt_nll=2.37 with interarrival_cv2_rel_error=0.398 (arrivals over-dispersed: cv2 median 1.027 vs pool 1.117, zero_wait_prob 0.059). The parent single GRU with 60-d state must compress both directional memory and inter-arrival bursting into one hidden path, so short-lived flow excursions are treated as persistent state (over-reacting) while genuine long geometric memory is under-retained.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Split the recurrent state into multi-scale geometric retention filters (C03: per-scale r_m in (0.5,0.995) over signed flow with a bounded volume clock) and a prediction-innovation filter with a matrix selective-erase readout (C08/C10: novelty = signed flow minus a slowly-adapted expectation, gate beta in (0,1), floor leaves other routes alive). This amortizes directional persistence across lags 1..32 without forcing a single GRU width to hold both stale and fresh memory, and suppresses overreaction to expected flow. Expect gains on val_nll_total via event_nll and sign_acf_abs_error; the innovation gate should reduce free_abs_drift_ticks modestly. Harmful if true persistence is zero or purely short-lived (i.e., if sign_acf_sum_1_32 within the window sits at i.i.d. null and flow_vr_32_4 is at or below null): slow retention then routes stale noise into heads, and innovation subtraction can kill real signal, worsening NLL. Extra state capacity must displace some GRU width to fit 28000 params, so a weak-persistence condition would also undercut the GRU's baseline memory.",
+    "selected_card_ids": [
+      "C03",
+      "C08",
+      "C10"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "flow_vr_32_4"
+  },
+  "source_sha256": "305ef016f567336e68436fa9f5e67d0a45e103b25d3cbe0e75d1a3f4dc74975e"
+}

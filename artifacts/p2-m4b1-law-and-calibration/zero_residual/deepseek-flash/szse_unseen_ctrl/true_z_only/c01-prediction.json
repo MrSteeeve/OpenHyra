@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Per-window sign_acf_sum_1_32 median -0.292 sits ABOVE the i.i.d. finite-window null -0.344, and flow_vr_32_4 median 0.487 is above the null 0.457, while full-session session_sign_acf_sum_1_32 (1.796) and session_flow_vr_32_4 (2.348) are strongly positive vs their nulls (0.0 and 1.0). The gap between within-window (mildly anti-persistent, finite-sample dominated) and cross-session (strongly persistent) indicates that directional persistence is a slow, multi-scale mode that is NOT recoverable from a 32-event window but IS the dominant long-range structure. B0's single 60-d GRU has no explicit multi-scale sign memory and no depth/queue normalization, so its 60 scalars are consumed by raw 75-feature mixing rather than persistent direction. Secondary structure: midprice_shift_rate 0.086 (near null) with cancel_to_limit_ratio 0.141 and trade_to_top1_depth 0.206 means quote moves are driven by depletion+cancellation jointly, i.e. OFI-style net queue change matters more than last trade. Zero_wait ~0.004 and interarrival_cv2 ~1.06 (close to Poisson null) mean timing is nearly memoryless, so extra waiting-time machinery is wasted capacity; direction and depth are where structure lives.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Metaorder splitting produces finite-lag trade-sign autocorrelation over scales 1..32 that is invisible to a single-timescale GRU. Adding a dedicated bank of learned geometric-retention sign integrators (r_m in (0.5,0.995), volume-clocked via v/mean_v) as an explicit tensor operator alongside a depth-normalized OFI (Cont-Kukanov-Stoikov) channel and a slow/transient permanent-impulse split (C02) gives the model causal, budget-bounded multi-scale directional memory without polluting the waiting-time head. The operator: concatenate (a) per-scale sign integrators fed to the level/price heads, (b) depth-normalized OFI, (c) transient depletion q_t=exp(-gamma*dt)*q_prev + u(e_t). Should be ineffective when true sign autocorrelation is near null (i.i.d. flow: r_m integrators retain stale history and add noise on direction) and harmful when depth is near-constant (OFI normalization amplifies noise) or when interarrival clustering genuinely dominates (capacity diverted from waiting-time head).",
+    "selected_card_ids": [
+      "C03",
+      "C01",
+      "C02"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "eafd0b31725734cd1a00f74ee7ce7a1ee5bf11ddb14cfe54827664b33987b25d"
+}

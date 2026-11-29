@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The clearest departure from the SZSE reference pool is in displayed depth: ten-level imbalance bias is 0.316 versus the pool's upper quartile of 0.244, while trade-sign bias is below the pool's lower quartile (0.182 versus 0.198). Cancellation relative to posting is also low (0.044 versus the pool median of 0.120). This suggests testing whether the distribution of resting depth across levels helps predict the next event, rather than treating the depth skew as a proxy for signed trade flow. Windowed sign statistics are close to their finite-window nulls, even though session statistics show finite-lag persistence. Residuals were withheld, so no parent failure is established.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add one side-shared, level-local queue encoder parallel to B0's dense input projection. For each level, its gate mixes a side-even feature (combined log depth) with a side-odd feature (bid-minus-ask depth divided by combined depth plus one). Gates also see a level coordinate, and the readout preserves all ten levels before adding a correction to the GRU input. This gives the event model direct access to depth skew at different distances from the touch without tying the output heads or adding recurrent state. Before evaluation, predict paired-day dEventNLL < 0, with a smaller gain or a loss when book_imbalance_bias is lower. Reject the directional prediction if dEventNLL >= 0. The operator can also hurt if persistent skew is incidental to event selection or if B0 already learns the relevant depth interactions. An event-head gain alone is not a promotion criterion; the stated tier rules and guardrails still apply.",
+    "selected_card_ids": [
+      "C04"
+    ],
+    "target_metric": "event_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "book_imbalance_bias"
+  },
+  "source_sha256": "a81d6761b74be79e3917520fa16ced6f1c09d04c6d326d80d30bb488b7dc756a"
+}

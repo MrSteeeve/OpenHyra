@@ -1,0 +1,19 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Window-level sign_acf_sum_1_32 (median -0.246) sits above the finite-window i.i.d. null (~-0.346) and flow_vr_32_4 (0.521) above null 0.448, while session-level session_sign_acf_sum_1_32 (2.43 vs pool 1.59) and session_flow_vr_32_4 (2.68 vs pool 2.26) are both elevated: multi-scale directional persistence from metaorder splitting persists across a long half-day horizon but is weak/negated inside 256-event windows. The B0 GRU sees only raw 75-d features through a single 32-d tanh projection and a 60-d GRU; it lacks (a) an explicit slow mode that integrates signed flow over geometric horizons (lags 1..32), and (b) a fast event-level innovation path, so it cannot simultaneously fit near-zero short-window autocorrelation and the positive session-level persistence. book_imbalance_bias (0.378) and flow_sign_bias (0.20) indicate visible side persistence that should be separated from transient flow shocks.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a small bank of geometrically-retained slow modes r_m in (0.5,0.995) driven by signed flow s_t (volume-clocked), plus an innovation filter: predict the next signed-flow contribution phi_hat from the slow modes and the touch imbalance, then update the slow state only with the residual nu_t = s_t - phi_hat. This decouples multi-scale directional persistence (session acf/vr > 1) from within-window transients (acf/vr near null), improving sign_acf and dt/event NLL. The operator becomes ineffective or harmful when flow is unpredictable (phi_hat near zero, so nu_t ~ s_t and no separation happens) or when there is no genuine persistence (session_sign_acf_sum_1_32 ~ 0), in which case the slow modes retain stale history and hurt event fit.",
+    "selected_card_ids": [
+      "C03",
+      "C08"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [
+      "C03",
+      "C08"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "a5e6464ac5b1462e3cc7620119da628b5914227a9f2798e622449e7eb08bf792"
+}

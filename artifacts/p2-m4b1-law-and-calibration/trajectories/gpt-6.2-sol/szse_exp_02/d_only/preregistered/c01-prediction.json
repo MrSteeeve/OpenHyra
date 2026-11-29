@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The control profile omits regime statistics, so it does not establish that observed flow is strongly persistent or that B0 underestimates persistence. B0 nevertheless has a sign ACF absolute error of 0.08225 and a lag-64 memory gap of 0.09409, while rollouts never exhaust and quote availability is 1. This makes directional dependence a more useful first test than viability repair. A 12-event filter tests whether explicitly representing short- and medium-lag flow helps; it does not directly model lag 64.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace 12 of B0's 60 recurrent coordinates with an exact delay line of bounded signed previous flow. Four normalized, truncated geometric kernels with distinct retentions read the same 12-event history. Feed their outputs to a 48-wide GRU and expose them directly to the inherited heads through a learned projection. This lets the model distinguish a recent flow impulse from sustained same-direction pressure without having to reconstruct both from the GRU state. The edit should help if B0 misses directional structure within this window. It may hurt if flow is weakly persistent, reverses quickly, or is already well represented by B0, because the edit trades adaptive recurrent capacity for a fixed history. Before evaluation, predict a paired decrease of at least 0.005 in sign_acf_abs_error (candidate minus B0 <= -0.005). This is a mechanism test, not a promotion criterion: apply the supplied guardrails and tier thresholds separately.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "dc387feebe218ae61bbd765dcd8aca8648293a534a0bb7fce345157bdc6e3ac5"
+}

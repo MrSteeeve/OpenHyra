@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The market profile is withheld, so the residuals identify a failure mode, not its cause. Rollouts exhaust in 14.24% of replicates despite 98.99% quote availability, suggesting that a high average availability can hide vulnerable paths. The C03 and C02 trials slightly improved NLL but increased exhaustion by 2.08 and 9.03 percentage points, respectively. This motivates testing a local queue-reactive readout rather than adding another persistence mechanism. The residuals do not establish that the parent underpredicts replenishment.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a bounded, side- and level-preserving queue residual to the GRU context before the unchanged heads. A shared local nonlinear encoder sees log depth, inverse depth, and whether the queue is at the touch. A learned projection can route these signals differently by side and level without changing the recurrent state. Before seeing results, predict a Tier 1 viability win: paired dExhaust <= -0.10, dNLL <= +0.005, and dStylizedImpact <= +0.50 tick when available. A smaller exhaustion decrease misses this prediction even if another promotion criterion passes. Expect less benefit at lower trade-to-top1 depth, when trades put less pressure on the touch, all else equal. The operator may hurt if shallow queues are not followed by repair or if the parent already models queue-conditioned transitions well.",
+    "selected_card_ids": [
+      "C04"
+    ],
+    "target_metric": "exhausted_replicate_rate",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "b69edfcba508454c48e4c300c5545f7d2e23f8ef1dc5676012f02fb64f1fafe3"
+}

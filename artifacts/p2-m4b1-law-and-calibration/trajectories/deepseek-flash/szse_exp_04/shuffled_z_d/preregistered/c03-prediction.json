@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent residuals show the flow-memory channel is the weakest stylized match: sign_acf_abs_error=0.0824 and memory_gap_64=0.0713, and the data profile confirms genuine multi-scale signed-flow persistence (session_sign_acf_sum_1_32=1.49 vs null 0; session_flow_vr_32_4=2.17 vs null 1.0, and flow_vr_32_4=0.368 vs finite-window null ~0.438 means per-window reversion relative to a persistence-rich session). Impact response is also off (stylized_impact_mae=3.56, post_stop_relaxation_delta=-1.08) with 24.7% exhausted replicates — consistent with the C02 retention bank being an exponential moving average of signed flow that decays multiplicatively with rate r_m, which cannot represent 'respond then relax to a persistent baseline' (transient-then-permanent mix). The current ret bank is a linear EMA over signed flow only; it lacks (a) magnitude/volume weighting and (b) a decay independent of the observation rate, so on bursty arrivals (interarrival_cv2=1.03–1.17, slightly clustered) it over-retains at slow scales and under-relaxes at fast scales. The result is a memory channel that neither matches the aggressive-split persistence shape nor allows post-stop relaxation.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the pure linear EMA retention bank with a C02-style additive decomposition inside the same 10-scalar retention slot: each scale stores a slow persistent component s_m and a transient component q_m that decays at its own rate exp(-gamma_m*dt) plus an innovation u_m=phi(e_t) driven by signed volume-normalized flow. The output of the retention slot is s_m + q_m, so after a burst q_m relaxes (post-stop response relaxation) while s_m preserves persistent discovery — directly attacking post_stop_relaxation_delta and memory_gap_64. This should be ineffective or harmful when signed flow is nearly independent (flow_vr_32_4 -> finite-window null) because the transient and slow modes will both fit noise, and when dt is very small (zero_wait_prob high) because exp(-gamma*dt)->1 collapses q_m into s_m and reduces to the parent EMA.",
+    "selected_card_ids": [
+      "C02",
+      "C03",
+      "C08"
+    ],
+    "target_metric": "stylized_impact_mae",
+    "unfold_ids": [
+      "c02",
+      "c01"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "flow_vr_32_4"
+  },
+  "source_sha256": "46304f9c574dbf04a2a409ef95cb1a80bcff8f8fa5cee5f7a3eafbc5f25a6f66"
+}

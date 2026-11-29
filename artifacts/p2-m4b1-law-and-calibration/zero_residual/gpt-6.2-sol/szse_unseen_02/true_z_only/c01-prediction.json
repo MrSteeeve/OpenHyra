@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Directional persistence is the clearest signal in the profile. The session sign ACF sum is 2.428 and the session flow variance ratio is 2.679, both above the experimental-pool Q75. The window ACF sum is negative (-0.246) but above its finite-window null (-0.346); the window variance ratio (0.521) is also above its finite-window null (about 0.448). Together these support finite-lag persistence, not asymptotic long memory. Small trades relative to touch depth (0.055) and infrequent midprice changes (0.047) make flow history a more direct design target than frequent quote relocation. Parent residuals are unavailable, so this does not establish that B0 underfits persistence.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace four of the parent's 60 GRU channels with a causal signed-flow filter bank: m_j(t) = r_j m_j(t-1) + (1-r_j) clip(previous_flow(t), -1, 1), with event-clock half-lives of 4, 16, 48 and 96 observed steps. Feed the bank into the remaining 56-channel GRU and expose it directly to the inherited heads. The event clock is a proxy for the trade clock, not an exact conversion. Pre-result prediction: paired-day event_nll will decrease versus B0, with a smaller decrease on days with lower session sign ACF sums. A nonnegative paired event_nll delta falsifies the primary prediction. Weak or reversing flow persistence, large variation in the trade fraction, or a parent that already captures continuation could make the bank unhelpful; losing four flexible GRU channels could then hurt. An event-head gain alone does not qualify the model for promotion.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "event_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "a19b63bd6e17085d9a3e72c118d4a6e815d5f8b0c7148593933709f727415b12"
+}

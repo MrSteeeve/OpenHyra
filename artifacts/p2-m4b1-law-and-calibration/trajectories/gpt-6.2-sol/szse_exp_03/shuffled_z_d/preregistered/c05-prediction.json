@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The median window has stationary best quotes and a trade-to-touch-depth ratio of only 0.000445, making quote advection a weak first bet. The windowed sign ACF sum is close to its finite-window null and the windowed flow variance ratio is below its null, despite strong session-scale persistence. That does not justify adding another slow flow bank to a 256-event model, especially after c03 worsened NLL and exhaustion. Timing is a more direct residual: zero waits occur in 5.86% of events versus 2.73% in the pool, and the parent has a 0.0300 absolute zero-wait-rate error. Wait CV² is near one, so the evidence favors testing short-range dependence around recorded ties rather than assuming broad self-excitation.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a bounded, event-conditioned multiplicative gate to the parent's context readout. The gate interacts with the observed previous zero-wait indicator and changes the gain of existing context channels, without adding recurrent intensity state or changing the heads. This tests whether the previous event's mark and recorded tie jointly carry arrival-regime information; the marginal tie rate alone does not establish that dependence. Before evaluation, predict paired dt_nll <= -0.010, with weaker gains on days with lower zero_wait_prob. If ties are conditionally uninformative clock artifacts, the gate should give little gain and may worsen fit. A timing gain alone is not promotion: the stated tier criteria and guardrails still apply.",
+    "selected_card_ids": [
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "zero_wait_prob"
+  },
+  "source_sha256": "b8aa7d2e50ff2f5c1dd05137de95778d7396644f477e3048e366173dbe2e1220"
+}

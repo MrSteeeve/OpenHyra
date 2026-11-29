@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent residuals show two structural gaps. (1) Timing clustering is misspecified: dt_nll=2.246 with interarrival_cv2_rel_error=0.198 and zero_wait_rate_error=0.0109, pointing to arrival intensity that is bursty but under-captured; more tellingly, rollout exhaustion is high (exhausted_replicate_rate=0.340) while available_quote_fraction is 0.986, i.e. the parent keeps quotes available but often fails to produce viable continuation — consistent with queue depletion/repair at the touch being mishandled (C04 boundary: strong when depletion/repair frequent and rollouts exhaust). (2) Impact response is asymmetric: stylized_impact_mae=4.99 but post_stop_relaxation_delta=-4.08 and free_abs_drift_ticks=23.9, indicating the model over-extrapolates directional response while transient queue-replenishment is not decorrelated from permanent discovery. flow_memory sign_acf_abs_error=0.079 and memory_gap_64=0.074 confirm residual directional persistence. A queue-reactive, depth-normalized event/repair feature is the single highest-leverage structure to add given the ≤3756 free params: a compact queue-reactivity summary (local depletion ratio, replenishment proxy, depth-normalized signed touch flow) feeding the shared encoder, so event/size heads see depletion gating without a new Recurrent state block.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Arrival and market-order rates are queue-reactive: near an empty touch, replenishment is suppressed and the conditional intensity of adds/cancels diverges from a GRU-on-raw-features model. Concretely, we augment the encoder input with a small bounded queue-reactivity vector r_t = [softplus-log depths of levels 0-2 per side (6), depth-normalized signed touch OFI (1), touch-empty indicator (1), spread/mean-depth ratio (1)] and add a scalar decay of transient depletion q_t = exp(-gamma*dt)*q_prev + u(OFI_t) read additively by the shared head input (C02), while the GRU still carries the recurrent mass. This should decrease dt_nll and exhausted_replicate_rate because the event/waiting-time heads get an explicit local queue-state signal instead of inferring it from a 60-d recurrent vector trained only on NLL. It should be ineffective or harmful when depths are near constant (low cancel_to_limit_ratio, low trade_to_top1_depth) because the depth-normalization becomes noise, and when spread is wide so touch imbalance carries little information (C07 boundary analogue).",
+    "selected_card_ids": [
+      "C04",
+      "C01",
+      "C02"
+    ],
+    "target_metric": "exhausted_replicate_rate",
+    "unfold_ids": [
+      "c01",
+      "c03"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "316ffb7490561a5df0e8a102aec0dac1a332a5ff970489cef63fc4963ea434ad"
+}

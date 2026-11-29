@@ -1,0 +1,159 @@
+--- parent
+
++++ candidate
+
+@@ -1,85 +1,101 @@
+
+ import torch
+ from torch import nn
+ import torch.nn.functional as F
+-from stochopia.neural.probe_features import ProbeBase, input_projection, previous_flow
++from stochopia.neural.probe_features import ProbeBase, input_projection, previous_flow, volume_clock
+ 
+ 
+ class CandidateLOBWorldModel(ProbeBase):
+-    """Parent GRU context + multiscale signed-flow retention bank (C03).
++    """Parent GRU + C02 permanent/transient retention bank (fixes fan-out).
+ 
+     State layout (60 scalars, unchanged budget):
+       [0:50]  GRU hidden (nn.GRU width 50)
+-      [50:60] retention bank R_m over signed trade flow, m = 0..9
+-              r_m in (0.5, 0.995) from softplus-scaled learnable logits.
+-    Heads inherit ProbeBase (4-arg head_logits(context, stage, prior)).
+-    sequence_context runs a vectorized GRU over the full window; the
+-    retention bank is a causal cumsum-style scan without python loops.
++      [50:55] slow/persistent components s_0..s_4
++      [55:60] transient components q_0..q_4
++    Each scale m has:
++      s_m' = rho_m * s_m + a_m * u_t
++      q_m' = exp(-gamma_m * dt) * q_m + b_m * u_t
++    where u_t = (1 - rho_m)-normalized signed volume flow, dt is the
++    per-step elapsed time proxy (volume_clock increment, clamped).
++    Readout = s_m + q_m for each m -> [B,5]; concatenated 10 scalars.
++    Rates restricted: rho_m in (0.5,0.995); gamma_m = softplus(g)>0.
++    Step and sequence paths share the same recurrence (bit-identical
++    by construction: both do per-step updates with the same ops).
+     """
+ 
+-    N_RET = 10
++    N_RET = 5
+     GRU_DIM = 50
+-    RET_MIN = 0.50
+-    RET_MAX = 0.995
++    RHO_MIN = 0.50
++    RHO_MAX = 0.995
+ 
+     def __init__(self):
+         super().__init__()
+         self.encoder = input_projection(32)
+         self.gru = nn.GRU(32, self.GRU_DIM, batch_first=True)
+-        # logits -> retention rates r_m in (0.5, 0.995)
+-        self.ret_logit = nn.Parameter(torch.zeros(self.N_RET))
+-        # frozen output projection: [gru_50 | ret_10] -> 60
+-        self.ret_proj = nn.Parameter(torch.eye(60)[: self.N_RET].clone(), requires_grad=True)
++        self.rho_logit = nn.Parameter(torch.zeros(self.N_RET))
++        self.gate_a = nn.Parameter(torch.zeros(self.N_RET))
++        self.gate_b = nn.Parameter(torch.full((self.N_RET,), -1.0))
++        self.gamma_raw = nn.Parameter(torch.zeros(self.N_RET))
+ 
+-    def _retention_rates(self, dtype):
+-        s = torch.sigmoid(self.ret_logit) * (self.RET_MAX - self.RET_MIN) + self.RET_MIN
+-        return s.to(dtype)
++    def _params_t(self, dtype):
++        rho = torch.sigmoid(self.rho_logit) * (self.RHO_MAX - self.RHO_MIN) + self.RHO_MIN
++        a = torch.tanh(self.gate_a)
++        b = torch.tanh(self.gate_b)
++        gamma = F.softplus(self.gamma_raw) + 1e-3
++        return rho.to(dtype), a.to(dtype), b.to(dtype), gamma.to(dtype)
+ 
+-    def _signed_flow(self, obs):
+-        # previous_flow returns [..., 1]; use normalized signed trade side
+-        flow = previous_flow(obs)  # [..., 1]
+-        return flow.squeeze(-1)  # [...]
++    def _flow_and_dt(self, obs):
++        # signed flow: previous trade sign * normalized volume clock increment
++        flow = previous_flow(obs).squeeze(-1)                # [...] in {-1,0,1}
++        vc = volume_clock(obs).squeeze(-1)                   # [...]
++        return flow, vc
+ 
+-    def _ret_state_step(self, flow_b, prev_b, rates):
+-        # flow_b [B], prev_b [B, N_RET] -> new [B, N_RET]
+-        return rates.view(1, -1) * prev_b + (1.0 - rates.view(1, -1)) * flow_b.unsqueeze(-1)
++    def _ret_step(self, flow_b, dt_b, s_prev, q_prev, params):
++        rho, a, b, gamma = params
++        u = flow_b.unsqueeze(-1)                             # [B,1]
++        s_new = rho.view(1, -1) * s_prev + a.view(1, -1) * u
++        decay = torch.exp(-gamma.view(1, -1) * dt_b.unsqueeze(-1))
++        q_new = decay * q_prev + b.view(1, -1) * u
++        return s_new, q_new
+ 
+-    def _ret_state_seq(self, flow_bt, rates):
+-        # flow_bt [B, T]; vectorized scan
+-        B, T = flow_bt.shape
+-        N = self.N_RET
+-        state = torch.zeros(B, N, dtype=flow_bt.dtype, device=flow_bt.device)
+-        outs = []
+-        r = rates.view(1, N)
+-        for t in range(T):
+-            state = r * state + (1.0 - r) * flow_bt[:, t].unsqueeze(-1)
+-            outs.append(state)
+-        return torch.stack(outs, dim=1)  # [B, T, N]
+-
+-    def _combine(self, gru_out, ret_out):
+-        # gru_out [..., GRU_DIM], ret_out [..., N_RET]
+-        return torch.cat([gru_out, ret_out], dim=-1)  # [..., 60]
++    def _combine(self, gru_out, s_out, q_out):
++        return torch.cat([gru_out, s_out + q_out], dim=-1)   # [..., 60]
+ 
+     def sequence_context(self, obs):
+-        x = self.encoder(self.raw_features(obs)).tanh()
+-        gru_out = self.gru(x)[0]                       # [B, T, 50]
+-        rates = self._retention_rates(x.dtype)
+-        flow_bt = self._signed_flow(obs)               # [B, T]
+-        ret = self._ret_state_seq(flow_bt, rates)      # [B, T, 10]
+-        return self._combine(gru_out, ret)             # [B, T, 60]
++        x = self.encoder(self.raw_features(obs)).tanh()      # [B,T,32]
++        gru_out = self.gru(x)[0]                             # [B,T,50]
++        B, T, _ = x.shape
++        params = self._params_t(x.dtype)
++        flow_bt, vc_bt = self._flow_and_dt(obs)              # [B,T]
++        # normalized dt proxy: volume-clock increments are nonnegative;
++        # clamp to small positive to keep exp finite
++        dt_bt = vc_bt.clamp(min=0.0, max=10.0)
++        s = x.new_zeros((B, self.N_RET))
++        q = x.new_zeros((B, self.N_RET))
++        s_list, q_list = [], []
++        for t in range(T):
++            s, q = self._ret_step(flow_bt[:, t], dt_bt[:, t], s, q, params)
++            s_list.append(s)
++            q_list.append(q)
++        s_out = torch.stack(s_list, dim=1)                   # [B,T,N_RET]
++        q_out = torch.stack(q_list, dim=1)
++        return self._combine(gru_out, s_out, q_out)
+ 
+     def step_context(self, obs, state):
+         B = obs.book_ticks.shape[0]
+         x = self.encoder(self.raw_features(obs)).tanh()
+         if state is None:
+             h0 = x.new_zeros((1, B, self.GRU_DIM))
+-            ret_prev = x.new_zeros((B, self.N_RET))
++            s_prev = x.new_zeros((B, self.N_RET))
++            q_prev = x.new_zeros((B, self.N_RET))
+         else:
+             h0 = state[:, : self.GRU_DIM].unsqueeze(0).contiguous()
+-            ret_prev = state[:, self.GRU_DIM :]
++            s_prev = state[:, self.GRU_DIM : self.GRU_DIM + self.N_RET]
++            q_prev = state[:, self.GRU_DIM + self.N_RET :]
+         _, h = self.gru(x.unsqueeze(1), h0)
+-        gru_h = h[0]                                    # [B, 50]
+-        rates = self._retention_rates(x.dtype)
+-        flow_b = self._signed_flow(obs)                 # [B]
+-        ret_new = self._ret_state_step(flow_b, ret_prev, rates)
+-        ctx = self._combine(gru_h, ret_new)
++        gru_h = h[0]                                         # [B,50]
++        params = self._params_t(x.dtype)
++        flow_b, vc_b = self._flow_and_dt(obs)
++        dt_b = vc_b.clamp(min=0.0, max=10.0)
++        s_new, q_new = self._ret_step(flow_b, dt_b, s_prev, q_prev, params)
++        ctx = self._combine(gru_h, s_new, q_new)             # [B,60]
+         return ctx, ctx

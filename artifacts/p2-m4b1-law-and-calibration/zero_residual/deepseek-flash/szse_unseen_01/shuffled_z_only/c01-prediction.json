@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Sign_acf_sum_1_32 (-0.294) sits near the finite-window i.i.d. null (-0.338) and flow_vr_32_4 (0.476) at the null (0.475), but the full-session versions (session_sign_acf_sum_1_32=1.165, session_flow_vr_32_4=1.99) are strongly positive and below the Exp-Pool medians (1.59, 2.26). This means directional persistence exists at multi-scale (metaorder splitting) but the per-256-window signal is weak relative to peers, so a slow directional mode is under-fit within short windows while session-accumulated persistence is real but under-exploited by the 60-dim GRU which must also encode event/level state. Meanwhile trade_to_top1_depth (0.625) is far above pool median (0.19) — trades consume deep fractions of touch depth — and midprice_shift_rate (0.231) is above pool (0.108): quote-shifting is frequent, so level states misregister under coordinate drift (C05 relevant). The combination argues for decoupling a multi-scale directional-persistence EMA sub-state (C03) from the recurrent mixer, and adding a bounded displacement-aware level signal, rather than piling scalar excitation into the shared GRU state. Residual NLL is therefore plausibly dominated by dt/sign persistence missed at lags 5-32 and by level-coordinate drift near heavy touch consumption.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "A bank of geometric-retention EMAs (r_m in {0.85, 0.95, 0.985}) over volume-clocked signed flow, plus a transient depletion q_t = exp(-gamma*dt)*q_prev + u(prev_signed_flow) read out additively, supplies finite-lag directional persistence and post-trade transient response that the GRU cannot synthesize from a 60-dim scalar state within 256-event windows. Ineffective/harmful when per-window sign autocorrelation is already at the finite-window null (lower weaker_when_z_metric=sign_acf_sum_1_32? symmetric: higher abs-value of session_sign_acf means weaker benefit) or when trades rarely exhaust touch depth (low trade_to_top1_depth) since transient depletion term loses meaning; with mostly one-tick spreads and rare midprice moves (low midprice_shift_rate), the advection/drift cue reduces to noise and the added features dilute GRU capacity.",
+    "selected_card_ids": [
+      "C03",
+      "C05",
+      "C02"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "277fee7d87f065220a70f1e9899479c63aef881f34a43b2e1484ba962a082889"
+}

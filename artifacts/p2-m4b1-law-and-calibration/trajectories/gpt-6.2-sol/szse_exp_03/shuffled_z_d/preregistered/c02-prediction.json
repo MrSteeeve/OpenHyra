@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Directional persistence is much stronger across continuous half-day sessions than the 256-event summaries suggest: session sign-ACF sum is 3.638 versus 1.591 in the pool, and session flow VR is 3.294 versus 2.263. Within windows the ACF sum (-0.431) is close to its finite-window null (-0.408), while VR (0.208) is below its finite-window null (0.281). This supports testing a decaying flow trace, not assuming persistent continuation in every window. The parent has sign-ACF absolute error of 0.0871 and memory gap at 64 of 0.0612; neither residual establishes the direction of the bias. Tiny trades relative to touch depth and a median midprice shift rate of zero make quote advection a lower-priority intervention.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace four of the parent's 60 GRU state coordinates with parallel signed-flow traces m_j(t) = r_j m_j(t-1) + (1-r_j)tanh(previous_flow(t)), with event-clock retentions 0.75, 0.90, 0.97 and 0.99. Supply the traces both to the GRU and directly to the inherited heads so the model can distinguish fresh flow from a persistent directional background. The event clock deliberately decays stale flow between trades. The change may hurt when session persistence is weak or sign regimes reverse faster than the slow traces decay, because it also removes four adaptive GRU coordinates. Before evaluation, I predict paired dEventNLL <= -0.008, with a smaller gain on days with lower session flow VR. A target hit is not a promotion by itself: the specified aggregate guardrails and tier criteria still apply.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "event_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "2d8376be80e79923fda2eb596ce1a604e04ca540c49e022e84113a75996a690d"
+}

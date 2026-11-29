@@ -20,8 +20,7 @@ from .contracts import Messages, Transport
 Json = dict[str, Any]
 Arm = Literal['no_llm', 'greedy_score_llm', 'residual_d_llm', 'full_zd_llm',
               'd_only', 'true_z_d', 'shuffled_z_d', 'true_z_only', 'shuffled_z_only']
-PROMPT_CAP = 4500
-SOURCE_TOKEN_CAP = 1050
+PROMPT_CAP = 8000
 # Exact estimator definitions and null benchmarks only; no empirical thresholds.
 # Finite-window nulls matter: with n ~ 100 trades per session, independent signs
 # give sign_acf_sum ~ -0.33 and flow_vr ~ 0.5, not the population values 0 and 1.
@@ -106,7 +105,14 @@ Exact tensor contract:
 - step_context(self, obs: StepObservation, state): obs.book_ticks and obs.book_shares each [B, 2, 10]; side axis 0=bid, 1=ask, level axis 0..9 (20 elements per sample, NEVER reshape/view to just 10). obs.previous_event [B, 4]; obs.is_own [B]. Return (context, next_state), context [B, 60].
 - sequence_context(self, obs: StepObservation): obs.book_ticks and obs.book_shares each [B, T, 2, 10], obs.previous_event [B, T, 4], obs.is_own [B, T]. Return [B, T, 60], numerically equivalent to successive step_context calls.
 - Recurrent state may be [B, 60] or tensors/tuples/dicts totaling <=60 real scalars per sample, e.g. [B, 10, 6] or ([B, 40], [B, 2, 10]). ProbeBase.raw_features returns 75 features; inherited heads consume 60 context features.
-Available stochopia.neural.probe_features helpers: input_projection, level_inputs, advect_level_state, previous_flow, volume_clock; torch and standard mathematical primitives permitted. Keep complete source below 1050 tokens with explicit changed computation. Use torch.int64 for integer dtype. No file/network operations. Do not merely tune constants or choose a prewritten probe. No extra retries.'''
+Available stochopia.neural.probe_features helpers: input_projection, level_inputs, advect_level_state, previous_flow, volume_clock; torch and standard mathematical primitives permitted. Use torch.int64 for integer dtype. No file/network operations. Do not merely tune constants or choose a prewritten probe. No extra retries.'''
+
+SYSTEM_CALIBRATED = '''You are studying a causal limit-order-book world model. Diagnose structure in the market data profile and model residuals, then propose one substantive tensor operator change to the current parent and register a falsifiable prediction BEFORE seeing results. Use only causal StepObservation, not future outcomes. CandidateLOBWorldModel must subclass LOBWorldModel, implement sequence_context, step_context and head_logits (or inherit ProbeBase without changing head_logits(self, context, stage, prior) 4-arg signature); legal four heads, finite gradients, <=28000 trainable parameters (B0 baseline already uses 24244/28000 params, leaving 3756 free params unless encoder/GRU width is reduced).
+Exact tensor & runtime contract:
+- step_context(self, obs: StepObservation, state): obs.book_ticks and obs.book_shares are int64 [B, 2, 10] (cast .to(dtype) before float/Linear/mean ops; side 0=bid, 1=ask, level 0..9 = 20 elements per sample, NEVER reshape/view to just 10). obs.previous_event int64 [B, 4]; obs.is_own bool [B]. Return (context, next_state) with context [B, 60].
+- sequence_context(self, obs: StepObservation): obs.book_ticks and obs.book_shares [B, T, 2, 10], obs.previous_event [B, T, 4], obs.is_own [B, T]. Return [B, T, 60], numerically equivalent (atol<=1e-5) to successive step_context calls. StepObservation is a NamedTuple (NEVER slice obs[:, t]; call self.raw_features(obs) / level_inputs(obs, dtype) / previous_flow(obs) on full obs first, or slice each tensor field obs.book_ticks[:, t] explicitly). Prefer vectorized sequence ops (e.g. nn.GRU over [B, T, D] matches step_context nn.GRU over [B, 1, D] automatically) to pass the B=4,T=256 <=2.5s wall-clock gate check; avoid slow nested Python loops.
+- Recurrent state totaling <=60 real scalars per sample, e.g. [B, 60], [B, 10, 6], or ([B, 40], [B, 2, 10]). ProbeBase.raw_features(obs) returns float [..., 75]; inherited heads consume [..., 60].
+Exact stochopia.neural.probe_features signatures: input_projection(out_dim: int) -> nn.Linear(75, out_dim); level_inputs(obs, dtype: torch.dtype) -> Tensor[..., 10, 5] (BOTH obs and dtype required); advect_level_state(latent_b_10_6, prev_touch_b_2, cur_touch_b_2) -> Tensor[B, 10, 6]; previous_flow(obs) -> Tensor[..., 1]; volume_clock(obs) -> Tensor[..., 1]. Use torch.nn.functional as F (e.g. F.softplus, never from torch import softplus) and torch.int64. No source-length token cap; capacity is governed strictly by params<=28000 and state<=60. No file/network operations. No extra retries.'''
 
 OBJECTIVE = '''[5. Objective & Output Schema]
 Deltas: candidate minus parent on paired days. Guardrails always: dNLL<=+0.005, dExhaust<=+0.05.
@@ -136,6 +142,21 @@ weaker_when_z_metric: sign_acf_sum_1_32 | flow_vr_32_4 | trade_to_top1_depth | m
 weaker_when_z_direction: lower | higher (when weaker_when_z_metric is lower or higher, the expected improvement on target_metric should weaken toward zero or worsen);
 unfold_ids: optional, up to two ledger IDs to expand.'''
 
+OBJECTIVE_MARKET_CALIBRATED = '''[5. Objective & Output Schema]
+Deltas: candidate minus parent on paired days. Guardrails always: dNLL<=+0.005, dExhaust<=+0.05 (and surviving point dStylizedImpact<=+0.50 tick when present).
+Two-tier real-market evaluation hierarchy:
+- Tier 1 (Primary model-free generative & microstructural stability truth): promote if dNLL<=-0.008 or dExhaust<=-0.10 under guardrails (tier1_generative_stability / viability_recovery), without forcing overfitting to a fixed square-root propagator slope.
+- Tier 2 (Secondary square-root propagator stylized plausibility proxy): with >=6 common valid days, promote if dStylizedImpact<=-0.010 tick under guardrails (tier2_stylized_response). NA means unavailable, never zero.
+Reply with one JSON fenced block, then one complete Python fenced block. JSON keys:
+data_regime_diagnosis: structure in the data profile or residuals worth exploiting, with evidence;
+selected_card_ids: related catalog IDs (C01..C10), primary first, at most three; [] for an open structure outside the catalog;
+regime_hypothesis: the mathematical mechanism, and the data conditions where it should be ineffective or harmful;
+target_metric: val_nll_total | dt_nll | event_nll | level_nll | size_nll | zero_wait_rate_error | interarrival_cv2_rel_error | exhausted_replicate_rate | sign_acf_abs_error | stylized_impact_mae | free_abs_drift_ticks;
+expected_direction: decrease | increase;
+weaker_when_z_metric: sign_acf_sum_1_32 | flow_vr_32_4 | trade_to_top1_depth | midprice_shift_rate | cancel_to_limit_ratio | zero_wait_prob | interarrival_cv2 | book_imbalance_bias | flow_sign_bias | session_sign_acf_sum_1_32 | session_flow_vr_32_4;
+weaker_when_z_direction: lower | higher (when weaker_when_z_metric is lower or higher, the expected improvement on target_metric should weaken toward zero or worsen);
+unfold_ids: optional, up to two ledger IDs to expand.'''
+
 
 @dataclass(frozen=True)
 class View:
@@ -144,6 +165,7 @@ class View:
     z: Mapping[str, Any] | None
     market: bool = False
     zero_residual: bool = False
+    calibrated_market: bool = False
 
     @property
     def greedy(self) -> bool:
@@ -214,12 +236,53 @@ def _z_reference_for(n_trades: float | None) -> tuple[str, dict[str, str]]:
     return preamble, ref
 
 
-def _z_text(z: Mapping[str, Any] | None, *, n_trades: float | None = None) -> str:
+def _z_text(z: Mapping[str, Any] | None, *, n_trades: float | None = None, calibrated_market: bool = False) -> str:
     if z is None:
         return OMITTED
     raw_n = n_trades if n_trades is not None else z.get('mean_window_trades')
     eff_n = float(raw_n) if type(raw_n) in (int, float) and isfinite(raw_n) and float(raw_n) >= 33.0 else None
     preamble, ref_map = _z_reference_for(eff_n)
+    exp_ref = z.get('szse_exp_pool_ref') if isinstance(z.get('szse_exp_pool_ref'), Mapping) else None
+    if calibrated_market and exp_ref is not None:
+        ref_cal = dict(ref_map)
+        for k in ('sign_acf_sum_1_32', 'flow_vr_32_4'):
+            ref_cal[k] = (
+                ref_cal[k]
+                .replace('multi-lag directional persistence',
+                         'finite-lag directional persistence & multi-scale autocorrelation (lags 1..32, not asymptotic non-integrable long memory)')
+                .replace('multi-step persistence',
+                         'finite-scale directional persistence & multi-scale autocorrelation')
+            )
+        sess_ref = {
+            'session_sign_acf_sum_1_32': (
+                'full continuous half-day session sum of trade-sign autocorrelations over finite lags 1..32; '
+                'Theoretical i.i.d. Null = 0.0; >0 indicates directional persistence & multi-scale autocorrelation '
+                'from order splitting (finite-lag empirical persistence, not asymptotic non-integrable long memory)'
+            ),
+            'session_flow_vr_32_4': (
+                'full continuous half-day session per-trade variance ratio of 32- vs 4-trade signed-flow sums; '
+                'Theoretical i.i.d. Null = 1.0; >1 indicates multi-scale directional persistence & autocorrelation'
+            ),
+        }
+        lines = [
+            preamble,
+            'metric | median | IQR | SZSE Exp-Pool Median [Q25, Q75] | Theoretical i.i.d. Null & Interpretation',
+        ]
+        for key in Z_KEYS:
+            summary = z[key]
+            lines.append(
+                f'{key} | {_level_text(summary["median"])} | {_level_text(summary["intraday_iqr"])} | '
+                f'{exp_ref[key]} | {ref_cal[key]}'
+            )
+        for key, desc in sess_ref.items():
+            if key in z and isinstance(z[key], Mapping):
+                summary = z[key]
+                lines.append(
+                    f'{key} | {_level_text(summary["median"])} | {_level_text(summary["intraday_iqr"])} | '
+                    f'{exp_ref[key]} | {desc}'
+                )
+        return '\n'.join(lines)
+
     lines = [preamble, 'metric | median | IQR | reference_and_interpretation']
     for key in Z_KEYS:
         summary = z[key]
@@ -257,20 +320,32 @@ def _sections(view: View, parent_id: str, source: str, result: Json,
               cards: Sequence[PriorCard]) -> tuple[str, str]:
     """Data first; the three isomorphic arms differ only inside section 1."""
     cards_text = '\n\n'.join(card.render() for card in cards) or 'None.'
-    objective = OBJECTIVE_MARKET if view.market else OBJECTIVE
+    objective = (
+        OBJECTIVE_MARKET_CALIBRATED if view.calibrated_market
+        else OBJECTIVE_MARKET if view.market else OBJECTIVE
+    )
+    z_block = _z_text(view.z, calibrated_market=view.calibrated_market)
+    if view.calibrated_market:
+        cap_header = (
+            f'{parent_id} | params={result["params"]}/28000 state={result["state"]}/60 '
+            '(B0 uses 24244/28000 params; vectorized nn.GRU(x)[0] matches step_context gru(x.unsqueeze(1), h0) '
+            'without slow Python loops)'
+        )
+    else:
+        cap_header = f'{parent_id} | params={result["params"]} state={result["state"]}'
     if view.zero_residual:
         head = (f'Anonymous environment: {view.env_id}\n'
-                f'[1. Market Data Profile Z]\n{_z_text(view.z)}\n\n'
+                f'[1. Market Data Profile Z]\n{z_block}\n\n'
                 f'[2. Prior Mechanism Catalog (C01-C10, Open Reference)]\n{cards_text}\n\n'
                 f'[3. Core Parent Residuals D]\n{_d_text(view, result)}')
-        tail = (f'\n\n[4. Base Template Source Code]\n{parent_id} | params={result["params"]} state={result["state"]}\n'
+        tail = (f'\n\n[4. Base Template Source Code]\n{cap_header}\n'
                 f'```python\n{source.rstrip()}\n```\n\n{objective}')
         return head, tail
     head = (f'Anonymous environment: {view.env_id}\n'
-            f'[1. Market Data Profile Z]\n{_z_text(view.z)}\n\n'
+            f'[1. Market Data Profile Z]\n{z_block}\n\n'
             f'[2. Prior Mechanism Catalog (C01-C10, Open Reference)]\n{cards_text}\n\n'
             f'[3. Core Parent Residuals D & Trial Ledger]\n{_d_text(view, result)}\n')
-    tail = (f'\n\n[4. Current Parent Source Code]\n{parent_id} | params={result["params"]} state={result["state"]}\n'
+    tail = (f'\n\n[4. Current Parent Source Code]\n{cap_header}\n'
             f'```python\n{source.rstrip()}\n```\n\n{objective}')
     return head, tail
 
@@ -293,8 +368,9 @@ def build_messages(view: View, parent_id: str, source: str, result: Json,
                    unfold_ids: Sequence[str], count: Callable[[Messages], int]) -> tuple[Messages, int]:
     """Show the complete parent, D, Z and catalog; fold only the optional ledger history."""
     head, tail = _sections(view, parent_id, source, result, cards)
+    sys_prompt = SYSTEM_CALIBRATED if view.calibrated_market else SYSTEM
     if view.zero_residual:
-        messages: Messages = [{'role': 'system', 'content': SYSTEM},
+        messages: Messages = [{'role': 'system', 'content': sys_prompt},
                               {'role': 'user', 'content': head + tail}]
         total = count(messages)
         if total > PROMPT_CAP:
@@ -302,7 +378,7 @@ def build_messages(view: View, parent_id: str, source: str, result: Json,
         return messages, total
     assert ledger is not None
     def packets(history: str) -> Messages:
-        return [{'role': 'system', 'content': SYSTEM},
+        return [{'role': 'system', 'content': sys_prompt},
                 {'role': 'user', 'content': head + '\nTrial ledger:\n' + history + tail}]
     minimum = count(packets(''))
     if minimum > PROMPT_CAP:
@@ -426,34 +502,28 @@ class DiscoveryLoop:
                 record['unfold_ids'] = list(unfold_next)
                 atomic_write_json(directory / f'{cid}-prediction.json', {'prediction': prediction,
                                   'source_sha256': source_hash(proposal.source)})
-                # A single source-size ceiling applies to every information arm, so the
-                # next prompt can display the complete parent, never a cropped source.
-                source_size = self.count([{'role': 'user', 'content': proposal.source}])
-                source_size -= self.count([{'role': 'user', 'content': ''}])
-                if source_size > SOURCE_TOKEN_CAP:
-                    record['outcome'] = 'PROMPT_CAPACITY_REJECTED'
+                duplicate = find_duplicate(proposal.source, self.ledger.evaluated_sources())
+                if duplicate is not None:
+                    record['outcome'] = 'DUPLICATE_REJECTED'
+                    record['duplicate'] = asdict(duplicate)
                 else:
-                    duplicate = find_duplicate(proposal.source, self.ledger.evaluated_sources())
-                    if duplicate is not None:
-                        record['outcome'] = 'DUPLICATE_REJECTED'
-                        record['duplicate'] = asdict(duplicate)
+                    candidate = self.evaluator(proposal.source)
+                    record['evaluation'] = candidate
+                    record['source_sha256'] = source_hash(proposal.source)
+                    record['parameters'] = candidate.get('params')
+                    record['state_scalars'] = candidate.get('state')
+                    if candidate['status'] != 'VALID':
+                        record['outcome'] = candidate['status']
+                        record['error'] = candidate.get('error')
                     else:
-                        candidate = self.evaluator(proposal.source)
-                        record['evaluation'] = candidate
-                        record['source_sha256'] = source_hash(proposal.source)
-                        record['parameters'] = candidate.get('params')
-                        record['state_scalars'] = candidate.get('state')
-                        if candidate['status'] != 'VALID':
-                            record['outcome'] = candidate['status']
-                            record['error'] = candidate.get('error')
-                        else:
-                            paired = self.pair(candidate, parent)
-                            record['levels'] = candidate['aggregate']
-                            record['deltas'] = paired
-                            record['prediction_verdict'] = prediction_verdict(prediction, paired)
-                            record['outcome'], record['promotion_reason'] = promotion_decision(
-                                parent['aggregate'], candidate['aggregate'], paired,
-                                impact_metric=self.view.impact_metric)
+                        paired = self.pair(candidate, parent)
+                        record['levels'] = candidate['aggregate']
+                        record['deltas'] = paired
+                        record['prediction_verdict'] = prediction_verdict(prediction, paired)
+                        record['outcome'], record['promotion_reason'] = promotion_decision(
+                            parent['aggregate'], candidate['aggregate'], paired,
+                            impact_metric=self.view.impact_metric,
+                            market_calibrated=self.view.calibrated_market)
             except BudgetExceededError as exc:
                 record['outcome'] = 'INTERRUPTED_CALL'
                 record['error'] = str(exc)

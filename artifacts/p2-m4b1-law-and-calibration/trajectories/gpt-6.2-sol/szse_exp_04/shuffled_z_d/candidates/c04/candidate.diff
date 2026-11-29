@@ -1,0 +1,87 @@
+--- parent
+
++++ candidate
+
+@@ -1,5 +1,6 @@
+
+ import torch
+ from torch import nn
++from torch.nn import functional as F
+ 
+ from stochopia.neural.probe_features import (
+     ProbeBase,
+@@ -18,11 +19,50 @@
+
+         self.queue_readout = nn.Linear(24, 32, bias=False)
+         nn.init.normal_(self.queue_readout.weight, mean=0.0, std=0.01)
+ 
+-        # No trainable parameters in the traces. Total: 22,408.
+-        # State and head context: 54 GRU coordinates + 6 trace coordinates.
+         self.register_buffer(
+             "retentions", torch.tensor([0.55, 0.68, 0.79, 0.87, 0.94, 0.98])
+         )
++
++        # 541 additional trainable parameters; no additional recurrent state.
++        self.replacement_value = nn.Linear(4, 8)
++        self.replacement_score = nn.Linear(8, 1, bias=False)
++        self.replacement_gap_cost = nn.Parameter(torch.tensor(0.0))
++        self.replacement_readout = nn.Linear(16, 32, bias=False)
++        nn.init.normal_(self.replacement_readout.weight, mean=0.0, std=0.01)
++
++    def _replacement(self, obs, shares, touch, log_ratio):
++        depth = shares[..., 1:]
++        # Subtract in integer tick coordinates before converting the gap.
++        ticks = obs.book_ticks
++        gap_ticks = (ticks[..., 1:] - ticks[..., :1]).abs()
++        occupied = depth > 0
++        gap = torch.where(
++            occupied, gap_ticks.to(dtype=shares.dtype), 0.0
++        ).clamp_max(1024.0)
++        log_gap = torch.log1p(gap)
++        log_depth = torch.log1p(depth)
++        features = torch.stack(
++            (
++                (0.15 * log_depth).tanh(),
++                (0.5 * (log_depth - torch.log1p(touch).unsqueeze(-1))).tanh(),
++                (0.5 * log_gap).tanh(),
++                1.0 / (1.0 + gap),
++            ),
++            dim=-1,
++        )
++        value = self.replacement_value(features).tanh()
++        score = self.replacement_score(value).squeeze(-1)
++        score = score - F.softplus(self.replacement_gap_cost) * log_gap
++
++        # A finite null slot lets the readout distinguish no nearby
++        # replacement from a confident match. Empty slots contribute zero.
++        score = score.masked_fill(~occupied, torch.finfo(score.dtype).min)
++        logits = torch.cat((score, torch.zeros_like(score[..., :1])), dim=-1)
++        weight = logits.softmax(dim=-1)[..., :-1]
++        pooled = (weight.unsqueeze(-1) * value).sum(dim=-2)
++
++        gate = (-log_ratio).sigmoid().unsqueeze(-1)
++        return self.replacement_readout((gate * pooled).flatten(start_dim=-2))
+ 
+     def _encode(self, obs):
+         base = self.encoder(self.raw_features(obs))
+@@ -43,7 +83,8 @@
+
+         local = self.queue_local(features).tanh()
+         local = local * (-log_ratio).sigmoid().unsqueeze(-1)
+         residual = self.queue_readout(local.flatten(start_dim=-2))
+-        return (base + residual).tanh()
++        replacement = self._replacement(obs, shares, touch, log_ratio)
++        return (base + residual + replacement).tanh()
+ 
+     def _trace_coefficients(self, obs, dtype):
+         flow = previous_flow(obs).to(dtype=dtype)
+@@ -54,8 +95,6 @@
+
+ 
+     @staticmethod
+     def _trace_scan(a, b):
+-        # Inclusive prefix scan of affine maps m -> a*m + b.
+-        # Compose later maps on the left; the initial trace is zero.
+         offset = 1
+         length = b.size(1)
+         while offset < length:

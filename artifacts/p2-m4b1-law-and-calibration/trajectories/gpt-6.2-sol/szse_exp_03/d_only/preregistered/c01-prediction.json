@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Regime statistics are withheld. The parent exhausts 14.24% of rollout replicates despite 98.985% quote availability, so high aggregate availability does not rule out material failures on individual paths. Level and size NLLs are 1.97782 and 2.03126. These residuals motivate testing queue-conditioned event generation, but do not establish that depletion causes exhaustion: timing and flow-memory errors are also present.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a shared queue-response operator before the parent GRU: at each level, transform the bid and ask log depths with the same per-queue map, amplify their features at shallow depth with a bounded inverse-depth gate, then project the ordered side-level channels into the existing encoder preactivation. The ordered readout preserves side and level distinctions without forcing reflection symmetry. Pre-registered paired-day prediction: dExhaust <= -0.10 with dNLL <= +0.005 and, when available, surviving point dStylizedImpact <= +0.50 tick. The prediction should weaken as trade-to-top1 depth falls if shallow queues are rarely stressed; it can fail if cancellations or timing errors dominate exhaustion, or if the parent already models queue repair adequately.",
+    "selected_card_ids": [
+      "C04"
+    ],
+    "target_metric": "exhausted_replicate_rate",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "0680f0e99b00fd19790af70a0b179f9cd2fcceeffa452b6bad9b6803c57d841d"
+}

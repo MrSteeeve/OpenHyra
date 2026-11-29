@@ -183,7 +183,7 @@ def assert_zero_identity_leak(messages: Messages) -> None:
 
 
 def build_market_z(locked_manifest: Mapping[str, Any], symbol: str) -> Json:
-    """Construct dual-scale anonymous Z (9 256-window metrics + n_trades + 2 full-session memory metrics)."""
+    """Construct dual-scale anonymous Z (9 256-window metrics + n_trades + 2 full-session persistence metrics)."""
     stock = locked_manifest["stocks"][symbol]
     z256 = stock["z_train_256"]
     zsess = stock["z_train_session"]
@@ -191,6 +191,32 @@ def build_market_z(locked_manifest: Mapping[str, Any], symbol: str) -> Json:
     out["mean_window_trades"] = float(stock["mean_window_trades_256"])
     out["session_sign_acf_sum_1_32"] = dict(zsess["sign_acf_sum_1_32"])
     out["session_flow_vr_32_4"] = dict(zsess["flow_vr_32_4"])
+    return out
+
+
+def build_exp_pool_z_reference(locked_manifest: Mapping[str, Any]) -> dict[str, str]:
+    """Compute SZSE Exp-Pool Median [Q25, Q75] strictly from the 4 exploration stocks' 16 train_dates."""
+    import numpy as np
+
+    exp_syms = tuple(locked_manifest["pools"]["exploration_pool"])
+    if len(exp_syms) != 4 or set(exp_syms) != set(EXP_ANONYMOUS_IDS) or set(exp_syms).intersection(UNSEEN_ANONYMOUS_IDS):
+        raise ValueError("exp_pool_z_reference must use exclusively the 4 preregistered exploration stocks")
+    ref: dict[str, str] = {}
+    for key in Z_KEYS:
+        vals = [float(locked_manifest["stocks"][s]["z_train_256"][key]["median"]) for s in exp_syms]
+        q25, med, q75 = np.percentile(vals, [25.0, 50.0, 75.0])
+        ref[key] = f"{med:.4g} [{q25:.4g}, {q75:.4g}]"
+    for sess_key, raw_key in (("session_sign_acf_sum_1_32", "sign_acf_sum_1_32"), ("session_flow_vr_32_4", "flow_vr_32_4")):
+        vals = [float(locked_manifest["stocks"][s]["z_train_session"][raw_key]["median"]) for s in exp_syms]
+        q25, med, q75 = np.percentile(vals, [25.0, 50.0, 75.0])
+        ref[sess_key] = f"{med:.4g} [{q25:.4g}, {q75:.4g}]"
+    return ref
+
+
+def build_calibrated_market_z(locked_manifest: Mapping[str, Any], symbol: str) -> Json:
+    """Construct dual-scale anonymous Z enriched with train-only 4-stock SZSE Exp-Pool Median [Q25, Q75]."""
+    out = build_market_z(locked_manifest, symbol)
+    out["szse_exp_pool_ref"] = build_exp_pool_z_reference(locked_manifest)
     return out
 
 
@@ -213,9 +239,12 @@ class SZSEDiscoveryEvaluator:
 
     def __init__(
         self, work_root: Path, market_root: Path, locked_manifest_path: Path, symbol: str,
-        *, fit_timeout_s: float = 240.0, eval_timeout_s: float = 2400.0,
+        *, exp_train_seconds: float = 900.0, holdout_train_seconds: float = 1200.0,
+        fit_timeout_s: float | None = None, eval_timeout_s: float = 2400.0,
         seed_workers: int = 3, num_replicates: int = 4, batch_windows: int = 8,
         worker_semaphore: Semaphore | None = None,
+        calibrated_z: bool = False, gate_batch_seconds: float | None = None,
+        use_market_gate_slice: bool = False,
     ) -> None:
         self.market_root = market_root.expanduser().resolve()
         self.locked_manifest_path = locked_manifest_path.expanduser().resolve()
@@ -225,21 +254,32 @@ class SZSEDiscoveryEvaluator:
         self.symbol = symbol
         self.env_id = ALL_ANONYMOUS_IDS[symbol]
         self.root = work_root.expanduser().resolve() / symbol
+        self.exp_train_seconds = float(exp_train_seconds)
+        self.holdout_train_seconds = float(holdout_train_seconds)
         self.fit_timeout_s = fit_timeout_s
         self.eval_timeout_s = eval_timeout_s
         self.seed_workers = max(1, min(3, int(seed_workers)))
         self.num_replicates = int(num_replicates)
         self.batch_windows = int(batch_windows)
         self.worker_semaphore = worker_semaphore
-        self.gate = CandidateGate(max_state_dim=60)
-        self.authorization = self.root / "holdout.authorization.json"
 
         cal = locked["calendar"]
         self.train_dates: tuple[int, ...] = tuple(cal["train_dates"])
         self.dev_dates: tuple[int, ...] = tuple(cal["dev_dates"])
         self.holdout_dates: tuple[int, ...] = tuple(locked["stocks"][symbol]["effective_holdout_test_dates"])
         self.slice_hashes: dict[str, Json] = locked["stocks"][symbol]["slice_sha256_by_date"]
-        self._z = build_market_z(locked, symbol)
+
+        sample_slice = None
+        if use_market_gate_slice:
+            candidate_slice = self.market_root / "cache" / str(self.train_dates[0]) / f"{self.symbol}.npz"
+            if candidate_slice.is_file():
+                sample_slice = candidate_slice
+        self.gate = CandidateGate(
+            timeout_s=35.0, max_state_dim=60,
+            sample_slice_path=sample_slice, max_batch_seconds=gate_batch_seconds,
+        )
+        self.authorization = self.root / "holdout.authorization.json"
+        self._z = build_calibrated_market_z(locked, symbol) if calibrated_z else build_market_z(locked, symbol)
         self._calibration: Json | None = None
 
     def _slot(self) -> Any:
@@ -277,15 +317,16 @@ class SZSEDiscoveryEvaluator:
     def z(self) -> Json:
         return dict(self._z)
 
-    def _run_seed_fit(self, work: Path, inputs: Path, cand: Path, seed: int) -> tuple[int, Path, Json]:
+    def _run_seed_fit(self, work: Path, inputs: Path, cand: Path, seed: int, max_train_s: float) -> tuple[int, Path, Json]:
         seed_dir = work / f"fit_{seed}"
         seed_dir.mkdir(parents=True)
         out = seed_dir / "output"
+        proc_timeout = self.fit_timeout_s if self.fit_timeout_s is not None else max_train_s + 60.0
         with self._slot():
             res = run_worker_subprocess(
                 [sys.executable, "-s", "-B", str(_WORKER), "fit_seed", str(cand), str(inputs), str(out),
-                 "--seed", str(seed)],
-                work_dir=seed_dir, timeout_s=self.fit_timeout_s, extra_env={"PYTHONPATH": _runtime_pythonpath()},
+                 "--seed", str(seed), "--max-train-seconds", str(max_train_s)],
+                work_dir=seed_dir, timeout_s=proc_timeout, extra_env={"PYTHONPATH": _runtime_pythonpath()},
             )
         if res["returncode"] != 0 or res["timed_out"] or res.get("cancelled"):
             if res.get("cancelled"):
@@ -299,7 +340,7 @@ class SZSEDiscoveryEvaluator:
             raise RuntimeError(f"unexpected SZSE fit worker failure ({res['returncode']}): {detail}")
         return seed, out / f"{seed}.pt", _json(out / "fit_seed.json")
 
-    def _weights(self, cache: Path, work: Path, source: str) -> Json:
+    def _weights(self, cache: Path, work: Path, source: str, *, max_train_s: float) -> Json:
         receipt = cache / "fit.json"
         if not receipt.exists():
             cand = work / "fit_candidate.py"
@@ -308,7 +349,7 @@ class SZSEDiscoveryEvaluator:
             self._verify_and_stage_slices(inputs, self.train_dates)
             atomic_write_json(inputs / "plan.json", {"symbol": self.symbol, "train_dates": list(self.train_dates)})
             with ThreadPoolExecutor(max_workers=self.seed_workers) as pool:
-                futs = [pool.submit(self._run_seed_fit, work, inputs, cand, s) for s in DEFAULT_TRAIN_SEEDS]
+                futs = [pool.submit(self._run_seed_fit, work, inputs, cand, s, max_train_s) for s in DEFAULT_TRAIN_SEEDS]
                 results = [f.result() for f in futs]
             cache.mkdir(parents=True, exist_ok=True)
             hashes: dict[str, str] = {}
@@ -407,9 +448,10 @@ class SZSEDiscoveryEvaluator:
                 atomic_write_json(saved_path, result)
                 return result
             try:
+                train_budget = self.holdout_train_seconds if split == "holdout_test" else self.exp_train_seconds
                 with TemporaryDirectory(prefix=f"szse-m4b-{self.env_id}-") as tmp:
                     work = Path(tmp)
-                    fit = self._weights(cache, work, source)
+                    fit = self._weights(cache, work, source, max_train_s=train_budget)
                     m_dir = work / "measure"
                     m_dir.mkdir()
                     cand = m_dir / "candidate.py"

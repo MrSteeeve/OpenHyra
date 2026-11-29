@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Ten-level book imbalance bias is 0.316, above the SZSE pool Q75 of 0.244, while the cancellation-to-limit volume ratio is 0.044, below the pool Q25 of 0.101. Median trade size is only 0.129 of consumed touch depth, and midprice shifts occur on 9.4% of events. These summaries favor testing whether unusually thin local queues matter against a background of persistent depth asymmetry, not assuming that the typical trade clears the touch. Windowed flow statistics are close to their finite-window nulls, despite positive session-scale persistence. Parent residuals are unavailable, so neither missed queue repair nor excess rollout exhaustion has been established.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a queue-reactive residual to the parent encoder: apply a shared nonlinear map to each side-level queue, multiply its features by a sigmoid gate that opens when that queue is thin relative to its own side and near the touch, then project the ordered 20-queue tensor into the GRU input. This gives the recurrent model an explicit queue-shape interaction without hard-coding replenishment or erasing bid-ask asymmetry. Pre-registered prediction: paired-day exhausted replicate rate will decrease, with dExhaust <= -0.10 as the Tier 1 success threshold, subject to all guardrails. The reduction should weaken toward zero or reverse on days with lower trade_to_top1_depth, where aggressive trades are less likely to stress touch queues. The added branch may be ineffective or harmful if local thinness has little bearing on repair or if the parent already models it well.",
+    "selected_card_ids": [
+      "C04"
+    ],
+    "target_metric": "exhausted_replicate_rate",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "5f80b8ec815aac2b5982d409cc2b2bcacc046d1bdd696ae0b638a53d51f02db0"
+}

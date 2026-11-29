@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent residuals show two coupled weaknesses: (1) flow_memory sign_acf_abs_error=0.0817 and memory_gap_64=0.0920 indicate the shared 60-dim GRU state under-represents multi-lag directional persistence (C03/C06); (2) timing_clustering interarrival_cv2_rel_error=1.1297 and dt_nll=2.2261 show the time head collapses burstiness/self-excitation into a single scalar rate, while zero_wait_rate_error=0.0172 stays small enough to preserve legality. NLL is dominated by size_nll=2.1877 and dt_nll, not by event legality. Because the GRU consumes raw_features(75) directly with no level/queue structure, C04 queue-reactive gating and C05 advection are unaddressed, but the parent already passes equivalence, so the cheapest structural lever within 3756 free params is a small additive per-side level state + persistent scalar memory injected into step input, leaving GRU/encoder widths unchanged.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "A finite-fading directional/queue memory (geometric retention at lags 1..32 with bounded one-step volume clock, plus per-side touch-depth ratio and depth-normalized signed flow proxy) fed as extra input dims to the existing GRU will (a) reduce dt_nll by lifting burst/self-excitation structure out of a constant-rate prior, and (b) reduce sign_acf_abs_error and memory_gap_64 by making lag-1..32 sign memory explicit rather than relying on 60-dim hidden compression. Ineffective or harmful when directional persistence is weak (sign_acf_sum_1_32 low), the touch is stably deep with near-constant depth (trade_to_top1_depth high, cancel_to_limit_ratio low, midprice_shift_rate low), or arrivals are near-Poisson (interarrival_cv2 near 1) — then extra state adds variance and can distort event legality; we keep the recurrent state at exactly 60 dims by NOT adding new recurrent scalars, only widening step input features.",
+    "selected_card_ids": [
+      "C03",
+      "C04",
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "1ba1cb82e344b93c4fd963c98422bcb2a6fa11ad1d43d446bc1f269d9fc626bd"
+}

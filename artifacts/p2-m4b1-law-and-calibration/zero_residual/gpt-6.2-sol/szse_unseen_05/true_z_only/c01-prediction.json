@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The clearest departure from the SZSE pool is at the touch: median trade size is 0.625 of consumed best-quote depth versus a pool median of 0.19, and the midprice moves on 0.231 of quoted events versus 0.108 in the pool. Both exceed the pool's upper quartile. These observations make queue depletion and repair a stronger architectural prior than burst timing: wait CV² is near one, and the windowed flow variance ratio is near its finite-window null. Session flow remains directionally persistent, but less so than in the pool. No parent residuals were supplied, so queue-repair failure is a hypothesis, not a measured defect.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Keep B0's GRU recurrence unchanged and add a bounded queue-conditioned residual to its readout. For each side and level, a shared encoder combines log depth, an inverse-depth scarcity gate, the level's share of side depth, and distance from the touch. The scarcity gate multiplies the learned local features before the side- and level-resolved tensor is projected into the 60-dimensional head context. This gives the heads a direct route to distinguish thin queues from deep queues without asking recurrent memory to retain the current depth profile. Before evaluation, predict paired-day dExhaust <= -0.10 while meeting the stated guardrails. Predict a smaller reduction on lower trade-to-top-depth slices. The operator should be ineffective when queues are rarely depleted, and could hurt if thin displayed queues are rapidly replenished or otherwise uninformative about the next event.",
+    "selected_card_ids": [
+      "C04"
+    ],
+    "target_metric": "exhausted_replicate_rate",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "fc0c366f2605e04b95436c9ff50ea7e30de1438d7e51ab8e5fad7d7b0f4c3570"
+}

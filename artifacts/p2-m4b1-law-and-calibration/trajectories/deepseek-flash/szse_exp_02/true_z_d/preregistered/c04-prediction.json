@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Window-level autocorrelation shows heavy finite-window persistence (sign_acf_sum_1_32 median -0.362 vs null -0.353, IQR 0.415 -- slightly more negative than i.i.d., meaning at 256-event windows the per-event sign ACF closely tracks the i.i.d. finite-sample floor, but session-scale ACF sum is strongly positive: 1.49 vs null 0.0, and session VR 2.17 vs null 1.0). This split -- short windows indistinguishable from noise but long sessions strongly persistent -- is the signature of multi-scale directional persistence (order splitting) that only accumulates over hundreds of events. Current B0 GRU (60-dim) residual signature confirms this: sign_acf_abs_error=0.082 and memory_gap_64=0.094 -- the GRU retains *some* direction but not the multi-scale superposition over lags 1..32 on longer horizons. Meanwhile interarrival_cv2_rel_error=0.278 and dt_nll=2.35 are the largest per-head residual: the GRU density on waits is poor because there is no explicit multi-scale intensity state. The market also has strong book imbalance bias (0.26) with low midprice shift rate (0.020) -- imbalance is persistent but does not translate to immediate quote moves, consistent with depth being the buffer. So the exploitable structure is: (a) multi-scale directional persistence that the single GRU hidden vector cannot represent across retention scales, and (b) multichannel self-excitation in arrival timing. I choose (a) as the primary target since sign_acf_abs_error and memory_gap_64 residuals are directly measurable and the profile clearly separates short-window noise from session persistence.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a bank of M geometric-retention directional modes r_m in (0.5, 0.995) driven by the signed event flow, as an auxiliary 60-dim->concatenated context fed to all four heads. Each mode r_m ~ exp(-1/tau_m) with tau_m spanning short (1-4 events) to long (64-256 events) horizons, updated with m_t = r_m*m_{t-1} + (1-r_m)*sign_t (or depth-normalized flow when sign absent). Because AR(r) has autocorrelation sum ~ r/(1-r) finite at each lag, the superposition sum_m w_m r_m^lag reproduces the 'few lags look i.i.d., many lags look persistent' profile of the SZSE session data. Inclusion of volume-clock normalization (C03 guard) keeps the modes robust to bursty volume. Mechanism becomes inactive/harmful when (i) sign_acf_sum_1_32 approaches the i.i.d. floor on ALL windows (no true persistence to capture), and (ii) interarrival_cv2 goes near 1.0 (arrivals Poisson, no self-excitation clustering) -- in those regimes the extra modes are noise driving the GRU. Additionally, I fold C06's waiting-time self-excitation idea indirectly: the modes are clocked by normalized volume, which is a proxy for local intensity, giving the timing head a burst-sensitive input without adding a new timing parameter block.",
+    "selected_card_ids": [
+      "C03",
+      "C06"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "8381ca11237d9409671e618a1d0541d9a88f34f0cf5f4a26e9b7f42c7fcefd2f"
+}

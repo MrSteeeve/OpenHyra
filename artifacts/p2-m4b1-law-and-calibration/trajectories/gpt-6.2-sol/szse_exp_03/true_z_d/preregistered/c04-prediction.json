@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Timing is the clearest residual to target: B0 has dt_nll=2.36634 and interarrival_cv2_rel_error=0.398397. Observed interarrival CV² is 1.22403, above the pool Q75 of 1.211, whereas zero-wait probability is within the pool IQR. This points toward modeling rate variation across events rather than treating zero waits as the main anomaly. CV² alone cannot distinguish self-excitation from a changing background rate. Window-level sign ACF is near its finite-window null, and session-level persistence, though positive, is below the pool Q25; neither is a strong reason to spend the state budget on additional sign memory first.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace six GRU coordinates with a positive, event-clock excitation bank: s_t = r*s_(t-1) + (1-r)*sigmoid(W*x_t+b), with six fixed retentions and x_t computed from the causal observation. Feed log1p(s_t) alongside the 54 remaining GRU coordinates. This is a bounded Hawkes-inspired feature, not a fitted continuous-time intensity: observed event and book features drive the marks, and predicted intensities never feed back into the recurrence. The bank should help when recent observations carry burst information across several event horizons. It may waste state when waits are nearly Poisson or when high CV² mainly reflects background-rate changes that the GRU already captures. Before evaluation, predict paired-day dDt <= -0.010 nats/event and dNLL <= -0.008 nats/event, with dExhaust <= +0.05 and, when available, dStylizedImpact <= +0.50 tick. A time-head gain alone does not qualify for promotion.",
+    "selected_card_ids": [
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "fbd855d29ce1f8a7f1a2fbb2ab36498d4b357d7e4e0565f38df164837af8fccf"
+}

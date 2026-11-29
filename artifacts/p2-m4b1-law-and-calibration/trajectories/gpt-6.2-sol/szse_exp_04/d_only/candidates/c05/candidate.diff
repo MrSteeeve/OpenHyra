@@ -1,0 +1,64 @@
+--- parent
+
++++ candidate
+
+@@ -2,7 +2,11 @@
+
+ from torch import nn
+ from torch.nn import functional as F
+ 
+-from stochopia.neural.probe_features import ProbeBase, input_projection
++from stochopia.neural.probe_features import (
++    ProbeBase,
++    input_projection,
++    previous_flow,
++)
+ 
+ 
+ class CandidateLOBWorldModel(ProbeBase):
+@@ -17,11 +21,23 @@
+
+         self.cross_logits = nn.Parameter(2.0 * torch.eye(4))
+         self.cross_gain_logits = nn.Parameter(torch.zeros(4))
+ 
++        # Identity modulation at initialization; 32 new trainable scalars.
++        self.pressure_gain = nn.Parameter(torch.zeros(32))
++
+     def _features(self, obs):
+         x = self.encoder(self.raw_features(obs)).tanh()
++
++        # Index level zero on both sides; preserve all batch/time axes.
++        touch_shares = obs.book_shares[..., :, 0].to(torch.float32)
++        depth = touch_shares.clamp_min(0.0).sum(dim=-1, keepdim=True)
++        flow = previous_flow(obs).to(torch.float32)
++        pressure = (flow / (1.0 + depth)).tanh().to(x.dtype)
++        gain = (0.5 * self.pressure_gain.tanh()).to(x.dtype)
++        x = x * (1.0 + pressure * gain)
++
+         event_type = obs.previous_event[..., 0]
+         labels = torch.arange(4, device=event_type.device, dtype=torch.int64)
+-        impulse = (event_type.unsqueeze(-1) == labels).to(dtype=x.dtype)
++        impulse = (event_type.unsqueeze(-1) == labels).to(x.dtype)
+         retention = (0.50 + 0.44 * self.retention_logits.sigmoid()).to(x.dtype)
+         return x, impulse * (1.0 - retention), retention
+ 
+@@ -32,14 +48,15 @@
+
+ 
+     @staticmethod
+     def _scan(injection, retention):
+-        # Inclusive affine prefix scan, initialized with zero trace.
+         trace = injection
+         stride = 1
+         decay = retention
+         while stride < injection.size(1):
+             trace = torch.cat(
+-                (trace[:, :stride],
+-                 trace[:, stride:] + decay * trace[:, :-stride]),
++                (
++                    trace[:, :stride],
++                    trace[:, stride:] + decay * trace[:, :-stride],
++                ),
+                 dim=1,
+             )
+             stride *= 2

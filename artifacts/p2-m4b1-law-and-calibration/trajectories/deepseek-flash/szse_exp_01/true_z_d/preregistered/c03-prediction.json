@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The market-data profile shows the parent misses finite-lag directional persistence: session_sign_acf_sum_1_32=3.64 (IQR 2.14) vs exp-pool median 1.591 and session_flow_vr_32_4=3.29 vs pool 2.263, while window sign_acf_sum_1_32=-0.431 is close to the finite-window null (-0.408) and flow_vr_32_4=0.208 is below the null 0.281. So the persistence lives at long session/lag scales but the GRU's 60-scalar state decays before lag 32 and cannot carry multi-scale sign memory; timing residuals (dt_nll=2.23, interarrival_cv2_rel_error=1.13) and memory_gap_64=0.092 confirm stale/lost long-lag flow information. midprice_shift_rate=0 and trade_to_top1_depth~4e-4 mean the level/price channel is nearly trivial, so capacity is better spent on the event head via a persistent multi-scale sign memory.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Metaorder splitting produces finite-lag trade-sign autocorrelation that spans lags 1..32 (C03). Augment the GRU state with a geometric multi-scale sign memory r_m = (1-alpha_m)*r_m + alpha_m*sign at m scales (alpha in (0.005,0.2)), concatenated into the context so the event and timing heads see multi-scale directional pressure; this strictly extends the 60-scalar state budget within the free 3756 params. It should be ineffective when signs are i.i.d. (sign_acf_sum_1_32 near null -0.41, flow_vr_32_4 near 0.28) because the persistent modes carry only stale history and add noise to the event head; also harmful if within-window persistence is mean-reverting (flow_vr_32_4 well below null) since slow modes lag the reversal.",
+    "selected_card_ids": [
+      "C03",
+      "C06",
+      "C02"
+    ],
+    "target_metric": "event_nll",
+    "unfold_ids": [
+      "c01",
+      "c02"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "0a01567b35eda2a0804ee28f34c9754a957bd89c30f0e00cb44d5d0bef92ae95"
+}

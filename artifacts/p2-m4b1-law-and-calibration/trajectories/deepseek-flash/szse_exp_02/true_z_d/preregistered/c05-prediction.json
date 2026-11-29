@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent's flow memory is under-fit: sign_acf_abs_error=0.082 and memory_gap_64=0.094 while session_sign_acf_sum_1_32 median=1.49 (IQR 1.31, null 0) and session_flow_vr_32_4 median=2.17 (null 1.0) indicate strong finite-lag directional persistence persisting well beyond 32 events. Parent uses a plain 60-wide GRU with no explicit side-of-flow asymmetry, so it must reconstruct both bid/ask queue geometry and metaorder-style sign persistence from the same hidden state, producing residual NLL concentrated in level_nll=1.88 and a mild timing error (interarrival_cv2_rel_error=0.278) — waiting is slightly too smooth relative to the bursty profile (interarrival_cv2 median 1.03 vs null 1.0). The single richest untapped signal is a bid/ask-symmetric reflection of the GRU input (C09) combined with directional-flow retention (C03): split the encoder into reflected-mirror features so bid and ask levels are treated equivariantly, leaving the GRU to spend capacity on directional persistence.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Under bid-ask reflection symmetry, the marginal distribution of (bid depths, ask depths) is close to swapped (book_imbalance_bias=0.26 is bounded and finite-window, session imbalance near null). Current encoder feeds 75 raw features in a non-mirror basis, forcing the GRU to separately model bid-heavy versus ask-heavy regimes. Constructing reflection-equivariant scalars (bid+ask sums, bid-ask differences, per-side levels aggregated via a single shared Linear across level index) collapses many parameters into fewer, and lets GRU weight persisted signed flow (C03) more directly. Harmful when side asymmetry is real and persistent (e.g. free_abs_drift_ticks=0.91 would rise) or when book_imbalance_bias_reference is large — those conditions are checked by the guard dNLL<=+0.005 and free_abs_drift stability.",
+    "selected_card_ids": [
+      "C09",
+      "C03"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "book_imbalance_bias"
+  },
+  "source_sha256": "238bf400461abf422fd9b6d332fb9826009d54ad8723c96202a79075b1cf17c1"
+}

@@ -1,0 +1,78 @@
+--- parent
+
++++ candidate
+
+@@ -18,8 +18,14 @@
+
+         self.queue_readout = nn.Linear(24, 32, bias=False)
+         nn.init.normal_(self.queue_readout.weight, mean=0.0, std=0.01)
+ 
+-        # No trainable parameters in the traces. Total: 22,408.
+-        # State and head context: 54 GRU coordinates + 6 trace coordinates.
++        # 480 additional parameters; 22,876 total using the supplied
++        # parent count. Recurrent state remains 54 + 6 scalars per sample.
++        self.level_local = nn.Linear(3, 6)
++        self.level_weights = nn.Parameter(torch.empty(10, 6))
++        self.level_readout = nn.Linear(12, 32, bias=False)
++        nn.init.normal_(self.level_weights, mean=0.0, std=0.1)
++        nn.init.normal_(self.level_readout.weight, mean=0.0, std=0.01)
++
+         self.register_buffer(
+             "retentions", torch.tensor([0.55, 0.68, 0.79, 0.87, 0.94, 0.98])
+         )
+@@ -32,6 +38,7 @@
+
+         total = shares.sum(dim=-1)
+ 
+         log_ratio = torch.log1p(touch) - torch.log1p(behind)
++        gate = (-log_ratio).sigmoid().unsqueeze(-1)
+         features = torch.stack(
+             (
+                 (0.5 * log_ratio).tanh(),
+@@ -40,10 +47,31 @@
+
+             ),
+             dim=-1,
+         )
+-        local = self.queue_local(features).tanh()
+-        local = local * (-log_ratio).sigmoid().unsqueeze(-1)
++        local = self.queue_local(features).tanh() * gate
+         residual = self.queue_readout(local.flatten(start_dim=-2))
+-        return (base + residual).tanh()
++
++        # Subtract in tick coordinates before casting so small gaps are
++        # preserved even when the absolute tick coordinates are large.
++        ticks = obs.book_ticks
++        gap = (ticks - ticks[..., :1]).abs().clamp_max(128).to(base.dtype)
++        log_depth = torch.log1p(shares)
++        level_features = torch.stack(
++            (
++                shares / (1.0 + total.unsqueeze(-1)),
++                (0.5 * (log_depth - log_depth[..., :1])).tanh(),
++                gap / (4.0 + gap),
++            ),
++            dim=-1,
++        )
++        # [..., 2, 10, 6] -> [..., 2, 6]; no reduction over the side axis.
++        level_local = self.level_local(level_features).tanh()
++        side_summary = (
++            level_local * self.level_weights.tanh()
++        ).sum(dim=-2)
++        level_residual = self.level_readout(
++            (side_summary * gate).flatten(start_dim=-2)
++        )
++        return (base + residual + level_residual).tanh()
+ 
+     def _trace_coefficients(self, obs, dtype):
+         flow = previous_flow(obs).to(dtype=dtype)
+@@ -54,8 +82,7 @@
+
+ 
+     @staticmethod
+     def _trace_scan(a, b):
+-        # Inclusive prefix scan of affine maps m -> a*m + b.
+-        # Compose later maps on the left; the initial trace is zero.
++        # Inclusive prefix composition of affine maps, from zero state.
+         offset = 1
+         length = b.size(1)
+         while offset < length:

@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The median window has no midprice shifts, and the median aggressive trade consumes only 0.000445 of best-quote depth. Yet 14.24% of parent rollouts exhaust, despite 98.985% quote availability, and best-three cancellation volume is relatively high against new limit volume (0.195 versus a pool median of 0.120). This motivates testing whether the parent underreacts to local queue thinning, not assuming that ordinary trades frequently clear the touch. Trade signs are persistent at the session scale, but within-window variance ratios are below the finite-window null, and the three rejected flow/impact edits all increased exhaustion.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Keep B0's GRU and add a bounded queue-reactive residual to the context consumed by the unchanged heads. A shared nonlinear map reads log depth, depth relative to the same-side book mean, and distance from the same-side touch. An explicit thin-queue gate amplifies the correction for locally depleted queues, and a position-specific projection preserves bid/ask and level identity. The operator does not force replenishment or alter legal masks. Before evaluation, predict paired dExhaust <= -0.10, with dNLL <= +0.005 and dStylizedImpact <= +0.50 tick when available. A smaller exhaustion reduction misses this prediction even if another promotion criterion passes. Expect weaker gains at lower cancel_to_limit_ratio. The branch may hurt if thin queues are not predictive of the next event, or if rollout exhaustion originates mainly from systematic size errors rather than a missing queue-conditioned response.",
+    "selected_card_ids": [
+      "C04"
+    ],
+    "target_metric": "exhausted_replicate_rate",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "cancel_to_limit_ratio"
+  },
+  "source_sha256": "c4e6a482b356c82f7d31a5a314c981552ecd6e276f200f90a9edf4b4907b316f"
+}

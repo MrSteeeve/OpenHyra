@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Per-window sign_acf_sum_1_32 (-0.294) sits near the finite-window i.i.d. null (-0.338) but session-level sign_acf_sum_1_32 (1.16 vs SZSE 1.59) and session_flow_vr_32_4 (1.99 vs SZSE 2.26) show clear multi-scale directional persistence at the session scale, while per-window flow_vr_32_4 (0.476) is at its i.i.d. finite-window null (0.475). trade_to_top1_depth is very high (0.625 vs SZSE 0.19), meaning aggressive trades routinely clear multiple levels of best-quote depth; midprice_shift_rate is elevated (0.231 vs 0.108) and interarrival_cv2 is moderate (1.08, close to Poisson). Together: heavy per-trade queue depletion with mostly inelastic arrivals and only slow-crossing directional persistence. This points to a mechanism where directional state should be maintained on slow geometric timescales (persistence lives at session/long-lag scale, not short-lag) while short-lag state should be a fast-decaying 'depletion' mode keyed to trade depth vs. level-0/1 queue. The B0 GRU with a single 60-d state conflates these; multi-timescale retention over the raw trade stream (C03) with a volume clock is the natural fix.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Trade-sign autocorrelation is effective only at long lags (session scale 1.16 vs window-null -0.29), so a bank of geometric retention modes r_m in (0.5, 0.995) fed by the signed trade stream, plus a depth-normalized depletion signal (trade size / (level-0+level-1 depth)), should improve next-event/level heads by giving the recurrent state an explicit multi-scale directional memory plus a fast queue-depletion mode. The C01 self-exciting intensity term (time-since-event decayed) helps when interarrival CV^2 is high; here CV^2 ~1.08 so it is weak and should not dominate. Harmful/ineffective when per-window sign_acf collapses toward the iid null (low persistence), when trade_to_top1_depth is small (no depletion pressure, slowdown modes are stale) or when interarrival_cv2 falls well below 1 (regular arrivals defeat the decayed-intensity term).",
+    "selected_card_ids": [
+      "C03",
+      "C04",
+      "C01"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "ea8ab86a532df6157364ca2c864dc2f44dc62643b9f40f660b86fc8dd413c05c"
+}

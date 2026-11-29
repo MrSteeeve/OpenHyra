@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Profile Z is withheld, so burst clustering is a hypothesis, not an observed regime statistic. The parent has 31.37% relative error in interarrival CV² but only 1.07 percentage points of absolute zero-wait rate error. That motivates testing whether recent event history helps explain dispersion beyond the zero-wait mass; neither error establishes the direction of the bias. Rollouts have zero exhaustion and full quote availability, so viability repair is not the priority. Flow-memory error remains, but the earlier C03 trial barely improved total NLL and worsened the ledger's CF metric.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a bounded, finite-memory excitation bank alongside the parent's signed-flow traces. A learned nonnegative scalar mark from the current causal observation, including its already-observed previous event, is pooled with three fixed positive exponential kernels over eight observations. The resulting channels reach all inherited heads through the GRU and a direct readout. This is an event-clock approximation, not a continuous-time Hawkes process or a claim of identified self-excitation. It should help if recent observable marks predict waiting times beyond the parent's signed traces. Gains should weaken when interarrival dispersion is low, or when high dispersion comes from slower regime shifts rather than short bursts; the narrower GRU may then cost predictive accuracy. Before evaluation, predict paired dDT NLL <= -0.010 and dNLL <= -0.008. A timing gain alone does not qualify for promotion; apply the supplied promotion thresholds and guardrails.",
+    "selected_card_ids": [
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "bdcddcf3b6cc80d4544b08d6178d5d89af03ce10da010e35c23ac34c2f6e818b"
+}

@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Ten-level depth asymmetry is the clearest signal to exploit: median absolute book-imbalance bias is 0.294, above the reference Q75 of 0.244, while median flow-sign bias is below the reference Q25. That contrast makes displayed liquidity worth testing separately from directional trade flow. The windowed sign ACF sum and variance ratio are close to their finite-window nulls; full sessions show positive directional persistence, but less than the reference pool. The median trade consumes only 13.2% of best-quote depth, and midprice shifts and cancellations are less frequent than the reference medians, so widespread depletion and quote-coordinate changes are not the first mechanisms to target. The profile does not establish how often the spread is one tick or whether touch imbalance predicts the next price level. No parent residuals were supplied.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a spread-gated, odd depth-pooling operator to the parent encoder. At each of three depth scales, pool bid and ask shares separately, form I=(Qbid-Qask)/(Qbid+Qask+1), and use both I and I^3 as bounded pressure features. Attenuate them by inverse spread before projecting them into the existing GRU input. The unchanged parent path can still represent asymmetric effects. Pre-registered prediction: paired-day candidate-minus-parent level NLL is negative, with a less negative delta on days with lower book-imbalance bias. A nonnegative overall delta falsifies the primary prediction; failure of the predicted moderation falsifies the regime prediction separately. The branch may be redundant or harmful if the parent already extracts this signal, if depth asymmetry is mostly passive inventory rather than price pressure, or if predictive moves occur predominantly at wide spreads.",
+    "selected_card_ids": [
+      "C07"
+    ],
+    "target_metric": "level_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "book_imbalance_bias"
+  },
+  "source_sha256": "ef21da1440f612c87d422e807bd0ce78c7edca31dfc42478fa869fb04a254eea"
+}

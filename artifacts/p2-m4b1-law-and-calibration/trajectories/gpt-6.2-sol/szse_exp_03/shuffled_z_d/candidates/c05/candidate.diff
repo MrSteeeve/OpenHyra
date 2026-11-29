@@ -1,0 +1,67 @@
+--- parent
+
++++ candidate
+
+@@ -1,10 +1,11 @@
+
+ import torch
+ from torch import nn
++
+ from stochopia.neural.probe_features import ProbeBase, input_projection
+ 
+ 
+ class CandidateLOBWorldModel(ProbeBase):
+-    """B0 with a queue-reactive readout: 26,754 parameters, 60 state scalars."""
++    """c04 with a bounded recorded-tie context gate; 27,922 params, 60 state scalars."""
+ 
+     def __init__(self):
+         super().__init__()
+@@ -17,9 +18,14 @@
+
+             nn.Linear(8, 2),
+             nn.Tanh(),
+         )
+-        self.queue_readout = nn.Linear(2 * 10 * 2, 60)
++        self.queue_readout = nn.Linear(40, 60)
+         nn.init.zeros_(self.queue_readout.weight)
+         nn.init.zeros_(self.queue_readout.bias)
++
++        # (75 + 1) * 8 + 8 * 60 = 1,088 additional parameters.
++        self.tie_features = nn.Linear(75, 8)
++        self.tie_gain = nn.Linear(8, 60, bias=False)
++        nn.init.zeros_(self.tie_gain.weight)
+ 
+     def _queue_context(self, obs, hidden):
+         dtype = hidden.dtype
+@@ -45,14 +51,26 @@
+
+         correction = self.queue_readout(local.flatten(start_dim=-3))
+         return hidden + 0.5 * correction.tanh()
+ 
++    def _context(self, obs, raw, hidden):
++        context = self._queue_context(obs, hidden)
++        # Previous-event fields are in head order: event, level, size, wait.
++        event = obs.previous_event
++        tie = ((event[..., 3:4] == 0) & (event >= 0).all(
++            dim=-1, keepdim=True
++        )).to(dtype=context.dtype)
++        gain = self.tie_gain(self.tie_features(raw).tanh()).tanh()
++        return context * (1.0 + 0.25 * tie * gain)
++
+     def sequence_context(self, obs):
+-        x = self.encoder(self.raw_features(obs)).tanh()
++        raw = self.raw_features(obs)
++        x = self.encoder(raw).tanh()
+         hidden, _ = self.gru(x)
+-        return self._queue_context(obs, hidden)
++        return self._context(obs, raw, hidden)
+ 
+     def step_context(self, obs, state):
+-        x = self.encoder(self.raw_features(obs)).tanh()
++        raw = self.raw_features(obs)
++        x = self.encoder(raw).tanh()
+         prior = x.new_zeros((x.size(0), 60)) if state is None else state
+         _, h = self.gru(x.unsqueeze(1), prior.unsqueeze(0))
+         next_state = h[0]
+-        return self._queue_context(obs, next_state), next_state
++        return self._context(obs, raw, next_state), next_state

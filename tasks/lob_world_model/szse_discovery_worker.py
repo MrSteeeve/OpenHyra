@@ -233,6 +233,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--num-replicates", type=int, default=NUM_REPLICATES)
     parser.add_argument("--batch-windows", type=int, default=BATCH_WINDOWS)
+    parser.add_argument("--max-train-seconds", type=float, default=900.0)
     args = parser.parse_args()
 
     import torch
@@ -258,10 +259,12 @@ def main() -> None:
     try:
         factory = load_candidate(args.source)
         if args.mode == "fit_seed":
+            from dataclasses import replace
             if args.seed not in DEFAULT_TRAIN_SEEDS:
                 raise ValueError(f"unexpected fit seed {args.seed}")
             days = load_market_days(args.inputs, symbol, plan["train_dates"])
-            fitted = fit_lob_world_model(factory, days, int(args.seed), protocol=DEFAULT_FIT_PROTOCOL)
+            protocol = replace(DEFAULT_FIT_PROTOCOL, max_train_seconds=float(args.max_train_seconds))
+            fitted = fit_lob_world_model(factory, days, int(args.seed), protocol=protocol)
             params, state = verify_world_model_contract(fitted.model, max_params=28_000, max_state_dim=60)
             torch.save(fitted.model.cpu().state_dict(), args.output / f"{args.seed}.pt")
             atomic_write_json(args.output / "fit_seed.json", {

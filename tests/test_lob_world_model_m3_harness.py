@@ -169,7 +169,7 @@ def test_next_prompt_receives_one_line_gate_feedback(tmp_path: Path) -> None:
 
 def test_professional_terms_and_open_structures_are_not_rejected(tmp_path: Path) -> None:
     """Thin/thick/Hawkes/Poisson/long are ordinary terms; empty card list + expanded target metrics work."""
-    assert PROMPT_CAP == 4500
+    assert PROMPT_CAP == 8000
     guard = CallBudgetGuard(tmp_path / 'calls.jsonl', limit=1)
     loop = DiscoveryLoop(view=View('true_z_d', 'env_beta', _z(1.0)), root=tmp_path / 'track', seed_result=_result(),
                          evaluator=_result, pair=_pair, count=_count,

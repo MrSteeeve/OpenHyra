@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session trade signs show finite-lag persistence: the lag-1–32 ACF sum is 1.94 versus an i.i.d. null of 0, and the 32:4 flow variance ratio is 2.44 versus 1. Within 256-event windows, the ACF sum (-0.346) is essentially at the finite-window null (-0.344), and the variance ratio (0.395) is below its finite-window null (about 0.457). Session persistence therefore motivates a memory operator, but does not establish that it will help within reset windows. The median trade consumes only about 0.64% of the best queue, and the midprice shifts on about 0.39% of events, favoring a test of event prediction over quote displacement. Parent residuals were not supplied, so there is no direct evidence that B0 misses this signal.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace four of B0's 60 recurrent coordinates with parallel causal signed-flow traces, m[t,j] = r[j] * m[t-1,j] + (1-r[j]) * tanh(previous_flow[t]), at fixed per-event retentions 0.80, 0.90, 0.96 and 0.985. Feed the traces into the remaining 56-unit GRU and expose them directly to the unchanged heads. The traces let the model distinguish recent direction from sustained direction without assuming that either moves the price. Preregistered prediction: paired-day mean event NLL will decrease versus B0, with a smaller improvement where session flow variance ratios are lower. A nonnegative mean event-NLL delta falsifies the primary prediction. If session persistence is inaccessible within reset windows, or direction reverses within the longer trace horizons, the traces may provide little benefit or retain stale direction while displacing useful GRU capacity. Event-NLL improvement alone does not qualify the candidate for promotion under the supplied hierarchy.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "event_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "76d34e15fa8f69905025e6834f7cf7978adc8a7470f04ccf0accdfc9861c90d9"
+}

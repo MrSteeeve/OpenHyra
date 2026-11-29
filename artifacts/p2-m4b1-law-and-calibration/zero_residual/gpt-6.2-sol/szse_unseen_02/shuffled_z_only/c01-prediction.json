@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "No parent residuals were supplied, so no model failure is established. Full-session trade signs show finite-lag persistence (ACF sum 1.171; variance ratio 1.888), but both measures are below the SZSE pool interquartile ranges. In 256-event windows the ACF sum (-0.299) is close to the finite-window i.i.d. null (-0.282), and the variance ratio (0.504) is below its finite-window null (0.609). This supports testing a small, decaying flow state rather than assuming strong continuation in every window.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace four of B0's 60 GRU state coordinates with an explicit causal filter bank: m_t[j] = r[j] * m_{t-1}[j] + (1-r[j]) * tanh(previous_flow_t), with event-time half-lives of 2, 5, 12, and 30 observed steps. These are event steps, not trade lags. Feed the bank into the remaining 56 GRU coordinates and expose it to the unchanged heads. This gives the model direct access to recent signed flow at several horizons without forcing continuation into its logits. Before seeing results, predict a mean paired event-NLL delta of at most -0.003 nats/event, with less improvement on days with lower full-session flow variance ratios. A delta above -0.003 misses the quantitative prediction; a nonnegative delta also falsifies its direction. When directional persistence is weak or repeatedly reverses, slower filters can carry stale flow and displace useful GRU capacity. Event NLL is a mechanism check, not a substitute for the stated promotion criteria and guardrails.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "event_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "4a03c40e7dfe9b763d55cc9d7d35d096888eadcafb9bcfbf189055bc1800be13"
+}

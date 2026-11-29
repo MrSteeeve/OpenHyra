@@ -1,0 +1,65 @@
+--- parent
+
++++ candidate
+
+@@ -17,30 +17,50 @@
+
+             "queue_rank", torch.linspace(0.0, 1.0, 10), persistent=False
+         )
+ 
+-        # Start near the parent's projection while permitting immediate gradients.
++        # 16 additional trainable parameters: 26,840 total, state unchanged.
++        self.neighbor_gate = nn.Linear(3, 4)
++
+         nn.init.normal_(self.queue_mix.weight, mean=0.0, std=0.01)
+         nn.init.zeros_(self.queue_gate.weight)
+         nn.init.constant_(self.queue_gate.bias, -1.0)
++        nn.init.zeros_(self.neighbor_gate.weight)
++        nn.init.constant_(self.neighbor_gate.bias, -2.0)
+ 
+     def _encode(self, obs):
+         base = self.encoder(self.raw_features(obs))
+         depth = obs.book_shares.to(dtype=base.dtype).clamp_min(0.0)
+         log_depth = depth.log1p()
++        scaled_depth = log_depth / 8.0
+         deeper = torch.cat(
+             (log_depth[..., 1:], log_depth[..., -1:]), dim=-1
+         )
+         contrast = (deeper - log_depth).tanh()
+         rank = self.queue_rank.to(dtype=base.dtype).expand_as(log_depth)
+-        local = torch.stack(
+-            (log_depth / 8.0, contrast, rank), dim=-1
++        local = torch.stack((scaled_depth, contrast, rank), dim=-1)
++
++        stress = contrast - scaled_depth
++        gate = (self.queue_gate(local) + stress.unsqueeze(-1)).sigmoid()
++        queue = self.queue_encoder(local).tanh() * gate
++
++        # Edges run from level l+1 to level l independently on each side.
++        ticks = obs.book_ticks.to(dtype=base.dtype)
++        gap = (ticks[..., 1:] - ticks[..., :-1]).abs()
++        edge_features = torch.stack(
++            (
++                scaled_depth[..., :-1],
++                scaled_depth[..., 1:],
++                gap.log1p() / 8.0,
++            ),
++            dim=-1,
++        )
++        edge_gate = self.neighbor_gate(edge_features).sigmoid()
++        attenuation = gap.clamp_min(1.0).reciprocal().unsqueeze(-1)
++        source_present = (depth[..., 1:] > 0).unsqueeze(-1)
++        message = queue[..., 1:, :] * edge_gate * attenuation * source_present
++        queue = torch.cat(
++            (queue[..., :-1, :] + message, queue[..., -1:, :]), dim=-2
+         )
+ 
+-        # A shallow queue, especially relative to its deeper neighbor,
+-        # starts with a larger gate. The learned term adjusts that prior.
+-        stress = contrast - log_depth / 8.0
+-        gate = (self.queue_gate(local) + stress.unsqueeze(-1)).sigmoid()
+-        queue = self.queue_encoder(local).tanh() * gate
+-        # Preserve bid/ask and all ten levels per side in the readout.
+         residual = self.queue_mix(queue.flatten(start_dim=-3))
+         return (base + residual).tanh()
+ 

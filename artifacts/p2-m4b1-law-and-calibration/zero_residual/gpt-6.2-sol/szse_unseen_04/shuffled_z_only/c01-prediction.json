@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Directional persistence is the clearest signal in Profile Z. The session sign-ACF sum (2.428) and flow variance ratio (2.679) both exceed the experimental-pool Q75. The window statistics support the same interpretation after finite-window correction: the sign-ACF sum is less negative than its null (-0.246 versus -0.346), and the variance ratio is above its null (0.521 versus 0.448). These are finite-lag effects, not evidence of asymptotic long memory. Small trades relative to touch depth (0.055) and infrequent midprice shifts (0.047) make persistent direction a more direct target than quote-coordinate repair. No parent residuals were supplied, so whether B0 misses this signal is untested.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace four of B0's 60 GRU coordinates with four causal signed-flow traces, m_k(t) = r_k m_k(t-1) + (1-r_k)tanh(previous_flow(obs_t)), using fixed event-clock e-folding scales of 4, 16, 48 and 96 events. Feed the traces to the 56-coordinate GRU and expose them directly to the unchanged heads. The fixed retention scales let the model distinguish recent pressure from sustained direction without learning all four timescales through recurrent gates. Before evaluation, predict a negative paired-day event-NLL delta versus B0; a nonnegative delta falsifies the directional prediction. Expect the gain to weaken when session flow VR is lower. If flow reverses quickly, the slow traces can retain stale direction and the smaller GRU can cost more than the traces add. Event NLL is the mechanism test, not a substitute for the stated promotion criteria and guardrails.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "event_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "dccf60c3491677433afdd3e6e45c09683192cd73909e2316d68e3690ed2d858a"
+}

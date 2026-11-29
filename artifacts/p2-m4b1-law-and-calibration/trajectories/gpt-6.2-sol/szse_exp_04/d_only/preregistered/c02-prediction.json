@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The parent tracks recent event types but has no explicit multiscale trace of signed flow. Its sign ACF absolute error is 0.0821077 and its lag-64 memory gap is 0.0741316; the previous edit reduced that gap by only 0.0003587. These residuals show a mismatch in flow dynamics, not whether observed persistence is strong or whether the parent underestimates it. Exhaustion is a separate concern: 36.1% of replicates exhaust, and the previous edit worsened exhaustion despite improving stylized impact.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Keep the parent's event-type excitation and allocate four GRU state coordinates to a signed-flow filter bank. Each coordinate computes an exponentially weighted average of bounded, already-observed previous-event flow, with initial retentions 0.55, 0.75, 0.90, and 0.975. Feeding all four traces to the GRU lets it distinguish recent directional shocks from sustained flow. This should help if the residual reflects persistence across multiple lags; weak or rapidly reversing flow can instead make slow traces stale, and the smaller GRU may lose useful capacity. Pre-registered paired prediction: candidate minus parent sign_acf_abs_error <= -0.010. A smaller reduction falsifies the predicted effect size. This diagnostic gain alone does not qualify for promotion; apply the stated tier criteria and guardrails independently.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "09a5ce6ea42dcdc53301ed276e27469af2eaa39627fb30ba43e3d15836303e06"
+}

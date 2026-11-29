@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Trade-sign autocorrelation is strongly negative in training windows (median -0.219 vs null -0.310, i.e. higher than i.i.d., IQR spans zero) while session-level sum is strongly positive (1.687 vs 0.0 null), and flow_vr_32_4 median 0.611 is above the finite-window null 0.544 but below 1: signs show finite-lag multi-scale persistence at session scale yet the per-window ACF is close to the finite-window null. Residuals confirm the miss: sign_acf_abs_error=0.082 and memory_gap_64=0.094, i.e. the single 60-d GRU does not carry directional persistence across the 64-event gap. Meanwhile free_abs_drift_ticks=0.911 is nontrivial, and midprice_shift_rate 0.220 is about double the pool median, so quote moves are frequent relative to training. The single scalar-forget GRU erases useful directional state whenever a sparse quote update arrives (C10 boundary), so directional memory decays too fast while local quote updates are over-weighted.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the plain GRU recurrence with a two-track state: (i) a slow multiscale signed-flow memory (C03) carried by geometric retention filters over flow_sign, and (ii) the existing GRU fast track. Use a selective directional write (C10-style, floored keyed erase on a low-rank subspace) so a quote-change shock only erases the component of the directional memory aligned with the observed net-queue-change direction (depth-normalized OFI, C01), leaving orthogonal persistent direction intact. Effective when signs show finite-lag persistence and midprice moves are frequent enough that naive resetting destroys persistence; harmful when signs are near-independent (sign_acf_sum_1_32 near -0.31 null and session sum small) or when the book is quiet (low midprice_shift_rate) so the selective erase has nothing to gate.",
+    "selected_card_ids": [
+      "C03",
+      "C10",
+      "C01"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "c02",
+      "c03"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "bbe5bf3c6b1dfaa4710dce73a8a4664ab86649fd5526f5cc2371df508de059f1"
+}

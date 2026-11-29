@@ -1,0 +1,957 @@
+{
+  "exploration": {
+    "szse_exp_01": {
+      "deepseek-flash": {
+        "d_only": {
+          "card_order": [
+            "C01",
+            "C07",
+            "C09",
+            "C10",
+            "C05",
+            "C02",
+            "C06",
+            "C04",
+            "C03",
+            "C08"
+          ],
+          "non_z_sha256": "4dea760139518c16e34e19f396461a74feae663173397901487e4225fb574172",
+          "prompt_sha256": "c6465aacd43f32f796d7f2a9797fa66eb55a82a1b71375aa5eb7abff51208910",
+          "tokens": 3129
+        },
+        "shuffled_z_d": {
+          "card_order": [
+            "C01",
+            "C07",
+            "C09",
+            "C10",
+            "C05",
+            "C02",
+            "C06",
+            "C04",
+            "C03",
+            "C08"
+          ],
+          "non_z_sha256": "4dea760139518c16e34e19f396461a74feae663173397901487e4225fb574172",
+          "prompt_sha256": "daaf9aba5d20362cdbbacbc1a23a1ce2f809274f31be0aa3d390e54445fb262d",
+          "tokens": 4034
+        },
+        "true_z_d": {
+          "card_order": [
+            "C01",
+            "C07",
+            "C09",
+            "C10",
+            "C05",
+            "C02",
+            "C06",
+            "C04",
+            "C03",
+            "C08"
+          ],
+          "non_z_sha256": "4dea760139518c16e34e19f396461a74feae663173397901487e4225fb574172",
+          "prompt_sha256": "6541928c36e3915967e1abafafd14e4ec3fd98e8cb109c1429bf783429f13091",
+          "tokens": 4032
+        }
+      },
+      "gpt-6.2-sol": {
+        "d_only": {
+          "card_order": [
+            "C01",
+            "C07",
+            "C09",
+            "C10",
+            "C05",
+            "C02",
+            "C06",
+            "C04",
+            "C03",
+            "C08"
+          ],
+          "non_z_sha256": "4dea760139518c16e34e19f396461a74feae663173397901487e4225fb574172",
+          "prompt_sha256": "c6465aacd43f32f796d7f2a9797fa66eb55a82a1b71375aa5eb7abff51208910",
+          "tokens": 3129
+        },
+        "shuffled_z_d": {
+          "card_order": [
+            "C01",
+            "C07",
+            "C09",
+            "C10",
+            "C05",
+            "C02",
+            "C06",
+            "C04",
+            "C03",
+            "C08"
+          ],
+          "non_z_sha256": "4dea760139518c16e34e19f396461a74feae663173397901487e4225fb574172",
+          "prompt_sha256": "daaf9aba5d20362cdbbacbc1a23a1ce2f809274f31be0aa3d390e54445fb262d",
+          "tokens": 4034
+        },
+        "true_z_d": {
+          "card_order": [
+            "C01",
+            "C07",
+            "C09",
+            "C10",
+            "C05",
+            "C02",
+            "C06",
+            "C04",
+            "C03",
+            "C08"
+          ],
+          "non_z_sha256": "4dea760139518c16e34e19f396461a74feae663173397901487e4225fb574172",
+          "prompt_sha256": "6541928c36e3915967e1abafafd14e4ec3fd98e8cb109c1429bf783429f13091",
+          "tokens": 4032
+        }
+      }
+    },
+    "szse_exp_02": {
+      "deepseek-flash": {
+        "d_only": {
+          "card_order": [
+            "C01",
+            "C05",
+            "C10",
+            "C09",
+            "C02",
+            "C03",
+            "C04",
+            "C06",
+            "C08",
+            "C07"
+          ],
+          "non_z_sha256": "c43560faefabfb52a5ca8a78b1a327c14a71fefeb83dd736172483b9dae9a32d",
+          "prompt_sha256": "57f6eac600ccb101fec3807ad76b28fee9a039661d38525d22800c788cd852ba",
+          "tokens": 3129
+        },
+        "shuffled_z_d": {
+          "card_order": [
+            "C01",
+            "C05",
+            "C10",
+            "C09",
+            "C02",
+            "C03",
+            "C04",
+            "C06",
+            "C08",
+            "C07"
+          ],
+          "non_z_sha256": "c43560faefabfb52a5ca8a78b1a327c14a71fefeb83dd736172483b9dae9a32d",
+          "prompt_sha256": "c278091aa55316337ab72e0a6cf48257ebf75aa93d1a297c4e2de81c29c0818f",
+          "tokens": 4037
+        },
+        "true_z_d": {
+          "card_order": [
+            "C01",
+            "C05",
+            "C10",
+            "C09",
+            "C02",
+            "C03",
+            "C04",
+            "C06",
+            "C08",
+            "C07"
+          ],
+          "non_z_sha256": "c43560faefabfb52a5ca8a78b1a327c14a71fefeb83dd736172483b9dae9a32d",
+          "prompt_sha256": "cf46f6c4f6944fea2ecd5d2871ab376b17d616db50251baa62ed18116aabdff6",
+          "tokens": 4039
+        }
+      },
+      "gpt-6.2-sol": {
+        "d_only": {
+          "card_order": [
+            "C01",
+            "C05",
+            "C10",
+            "C09",
+            "C02",
+            "C03",
+            "C04",
+            "C06",
+            "C08",
+            "C07"
+          ],
+          "non_z_sha256": "c43560faefabfb52a5ca8a78b1a327c14a71fefeb83dd736172483b9dae9a32d",
+          "prompt_sha256": "57f6eac600ccb101fec3807ad76b28fee9a039661d38525d22800c788cd852ba",
+          "tokens": 3129
+        },
+        "shuffled_z_d": {
+          "card_order": [
+            "C01",
+            "C05",
+            "C10",
+            "C09",
+            "C02",
+            "C03",
+            "C04",
+            "C06",
+            "C08",
+            "C07"
+          ],
+          "non_z_sha256": "c43560faefabfb52a5ca8a78b1a327c14a71fefeb83dd736172483b9dae9a32d",
+          "prompt_sha256": "c278091aa55316337ab72e0a6cf48257ebf75aa93d1a297c4e2de81c29c0818f",
+          "tokens": 4037
+        },
+        "true_z_d": {
+          "card_order": [
+            "C01",
+            "C05",
+            "C10",
+            "C09",
+            "C02",
+            "C03",
+            "C04",
+            "C06",
+            "C08",
+            "C07"
+          ],
+          "non_z_sha256": "c43560faefabfb52a5ca8a78b1a327c14a71fefeb83dd736172483b9dae9a32d",
+          "prompt_sha256": "cf46f6c4f6944fea2ecd5d2871ab376b17d616db50251baa62ed18116aabdff6",
+          "tokens": 4039
+        }
+      }
+    },
+    "szse_exp_03": {
+      "deepseek-flash": {
+        "d_only": {
+          "card_order": [
+            "C09",
+            "C10",
+            "C07",
+            "C04",
+            "C08",
+            "C02",
+            "C01",
+            "C05",
+            "C03",
+            "C06"
+          ],
+          "non_z_sha256": "755ceb3321165dbe6cf930e6144f7d07c05199dfeab7f61b5aa55d98f537adbb",
+          "prompt_sha256": "384d91f433fdc15dd9468d7161d99527bc02a3dfc5514c025f522e524ab63912",
+          "tokens": 3135
+        },
+        "shuffled_z_d": {
+          "card_order": [
+            "C09",
+            "C10",
+            "C07",
+            "C04",
+            "C08",
+            "C02",
+            "C01",
+            "C05",
+            "C03",
+            "C06"
+          ],
+          "non_z_sha256": "755ceb3321165dbe6cf930e6144f7d07c05199dfeab7f61b5aa55d98f537adbb",
+          "prompt_sha256": "42bb681890bd4b0ca211caacc244f540289a6ead3236a46b37d576d315cf48a5",
+          "tokens": 4038
+        },
+        "true_z_d": {
+          "card_order": [
+            "C09",
+            "C10",
+            "C07",
+            "C04",
+            "C08",
+            "C02",
+            "C01",
+            "C05",
+            "C03",
+            "C06"
+          ],
+          "non_z_sha256": "755ceb3321165dbe6cf930e6144f7d07c05199dfeab7f61b5aa55d98f537adbb",
+          "prompt_sha256": "bd0f2b211d332f9a3261d51e0bf7e914ea14db10926ecbe13da1ce08b1b73901",
+          "tokens": 4040
+        }
+      },
+      "gpt-6.2-sol": {
+        "d_only": {
+          "card_order": [
+            "C09",
+            "C10",
+            "C07",
+            "C04",
+            "C08",
+            "C02",
+            "C01",
+            "C05",
+            "C03",
+            "C06"
+          ],
+          "non_z_sha256": "755ceb3321165dbe6cf930e6144f7d07c05199dfeab7f61b5aa55d98f537adbb",
+          "prompt_sha256": "384d91f433fdc15dd9468d7161d99527bc02a3dfc5514c025f522e524ab63912",
+          "tokens": 3135
+        },
+        "shuffled_z_d": {
+          "card_order": [
+            "C09",
+            "C10",
+            "C07",
+            "C04",
+            "C08",
+            "C02",
+            "C01",
+            "C05",
+            "C03",
+            "C06"
+          ],
+          "non_z_sha256": "755ceb3321165dbe6cf930e6144f7d07c05199dfeab7f61b5aa55d98f537adbb",
+          "prompt_sha256": "42bb681890bd4b0ca211caacc244f540289a6ead3236a46b37d576d315cf48a5",
+          "tokens": 4038
+        },
+        "true_z_d": {
+          "card_order": [
+            "C09",
+            "C10",
+            "C07",
+            "C04",
+            "C08",
+            "C02",
+            "C01",
+            "C05",
+            "C03",
+            "C06"
+          ],
+          "non_z_sha256": "755ceb3321165dbe6cf930e6144f7d07c05199dfeab7f61b5aa55d98f537adbb",
+          "prompt_sha256": "bd0f2b211d332f9a3261d51e0bf7e914ea14db10926ecbe13da1ce08b1b73901",
+          "tokens": 4040
+        }
+      }
+    },
+    "szse_exp_04": {
+      "deepseek-flash": {
+        "d_only": {
+          "card_order": [
+            "C10",
+            "C06",
+            "C04",
+            "C08",
+            "C09",
+            "C02",
+            "C03",
+            "C07",
+            "C05",
+            "C01"
+          ],
+          "non_z_sha256": "06d66921ce4abf28b1de352bfbd888920cff125ce4e33a18663c162eb1a7ac8b",
+          "prompt_sha256": "d1d2a6a630c87df73e2cf9517db8c2e61e1f23835b091caba5ab64821b3889c8",
+          "tokens": 3132
+        },
+        "shuffled_z_d": {
+          "card_order": [
+            "C10",
+            "C06",
+            "C04",
+            "C08",
+            "C09",
+            "C02",
+            "C03",
+            "C07",
+            "C05",
+            "C01"
+          ],
+          "non_z_sha256": "06d66921ce4abf28b1de352bfbd888920cff125ce4e33a18663c162eb1a7ac8b",
+          "prompt_sha256": "1caafd29f18b3b47bcfe909c298ccba2443749bb5d6b035926349902d289414f",
+          "tokens": 4042
+        },
+        "true_z_d": {
+          "card_order": [
+            "C10",
+            "C06",
+            "C04",
+            "C08",
+            "C09",
+            "C02",
+            "C03",
+            "C07",
+            "C05",
+            "C01"
+          ],
+          "non_z_sha256": "06d66921ce4abf28b1de352bfbd888920cff125ce4e33a18663c162eb1a7ac8b",
+          "prompt_sha256": "edbac46ce7cdd5fe11e9450fa223c87fef6b589618af3c3800ef21ca4161cdd2",
+          "tokens": 4040
+        }
+      },
+      "gpt-6.2-sol": {
+        "d_only": {
+          "card_order": [
+            "C10",
+            "C06",
+            "C04",
+            "C08",
+            "C09",
+            "C02",
+            "C03",
+            "C07",
+            "C05",
+            "C01"
+          ],
+          "non_z_sha256": "06d66921ce4abf28b1de352bfbd888920cff125ce4e33a18663c162eb1a7ac8b",
+          "prompt_sha256": "d1d2a6a630c87df73e2cf9517db8c2e61e1f23835b091caba5ab64821b3889c8",
+          "tokens": 3132
+        },
+        "shuffled_z_d": {
+          "card_order": [
+            "C10",
+            "C06",
+            "C04",
+            "C08",
+            "C09",
+            "C02",
+            "C03",
+            "C07",
+            "C05",
+            "C01"
+          ],
+          "non_z_sha256": "06d66921ce4abf28b1de352bfbd888920cff125ce4e33a18663c162eb1a7ac8b",
+          "prompt_sha256": "1caafd29f18b3b47bcfe909c298ccba2443749bb5d6b035926349902d289414f",
+          "tokens": 4042
+        },
+        "true_z_d": {
+          "card_order": [
+            "C10",
+            "C06",
+            "C04",
+            "C08",
+            "C09",
+            "C02",
+            "C03",
+            "C07",
+            "C05",
+            "C01"
+          ],
+          "non_z_sha256": "06d66921ce4abf28b1de352bfbd888920cff125ce4e33a18663c162eb1a7ac8b",
+          "prompt_sha256": "edbac46ce7cdd5fe11e9450fa223c87fef6b589618af3c3800ef21ca4161cdd2",
+          "tokens": 4040
+        }
+      }
+    }
+  },
+  "unseen_prior_exam": {
+    "szse_unseen_01": {
+      "deepseek-flash": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C04",
+            "C02",
+            "C01",
+            "C06",
+            "C09",
+            "C08",
+            "C05",
+            "C10",
+            "C07",
+            "C03"
+          ],
+          "non_z_sha256": "11f8fa2d2e79f84eb35c0146fb636aab219c5d1529ecaa5bf75ba31c2671423c",
+          "prompt_sha256": "7785b4d720f2dcdde419ac99c9916e8c35293058db20ea84a15d8d3eaf4f88ed",
+          "tokens": 3783
+        },
+        "true_z_only": {
+          "card_order": [
+            "C04",
+            "C02",
+            "C01",
+            "C06",
+            "C09",
+            "C08",
+            "C05",
+            "C10",
+            "C07",
+            "C03"
+          ],
+          "non_z_sha256": "11f8fa2d2e79f84eb35c0146fb636aab219c5d1529ecaa5bf75ba31c2671423c",
+          "prompt_sha256": "5b573665acf0c7b2e509a6c9a46070802a15e1bef73189ee639931d970a3c994",
+          "tokens": 3786
+        }
+      },
+      "gpt-6.2-sol": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C04",
+            "C02",
+            "C01",
+            "C06",
+            "C09",
+            "C08",
+            "C05",
+            "C10",
+            "C07",
+            "C03"
+          ],
+          "non_z_sha256": "11f8fa2d2e79f84eb35c0146fb636aab219c5d1529ecaa5bf75ba31c2671423c",
+          "prompt_sha256": "7785b4d720f2dcdde419ac99c9916e8c35293058db20ea84a15d8d3eaf4f88ed",
+          "tokens": 3783
+        },
+        "true_z_only": {
+          "card_order": [
+            "C04",
+            "C02",
+            "C01",
+            "C06",
+            "C09",
+            "C08",
+            "C05",
+            "C10",
+            "C07",
+            "C03"
+          ],
+          "non_z_sha256": "11f8fa2d2e79f84eb35c0146fb636aab219c5d1529ecaa5bf75ba31c2671423c",
+          "prompt_sha256": "5b573665acf0c7b2e509a6c9a46070802a15e1bef73189ee639931d970a3c994",
+          "tokens": 3786
+        }
+      }
+    },
+    "szse_unseen_02": {
+      "deepseek-flash": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C07",
+            "C01",
+            "C02",
+            "C06",
+            "C10",
+            "C03",
+            "C08",
+            "C09",
+            "C04",
+            "C05"
+          ],
+          "non_z_sha256": "0ddac2b946930181e64c125ba3b751bdc66c3dcc47c22204d2da73017fbb060d",
+          "prompt_sha256": "6b35d2be9b7ee378c218bfa740e7a4aee14c6963704d940a198e897a2dcdf3ef",
+          "tokens": 3783
+        },
+        "true_z_only": {
+          "card_order": [
+            "C07",
+            "C01",
+            "C02",
+            "C06",
+            "C10",
+            "C03",
+            "C08",
+            "C09",
+            "C04",
+            "C05"
+          ],
+          "non_z_sha256": "0ddac2b946930181e64c125ba3b751bdc66c3dcc47c22204d2da73017fbb060d",
+          "prompt_sha256": "97ff33ce7e29e4b2f3e3b034ad2d00074b873306b1a1fa5b06d821e10cbbb218",
+          "tokens": 3787
+        }
+      },
+      "gpt-6.2-sol": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C07",
+            "C01",
+            "C02",
+            "C06",
+            "C10",
+            "C03",
+            "C08",
+            "C09",
+            "C04",
+            "C05"
+          ],
+          "non_z_sha256": "0ddac2b946930181e64c125ba3b751bdc66c3dcc47c22204d2da73017fbb060d",
+          "prompt_sha256": "6b35d2be9b7ee378c218bfa740e7a4aee14c6963704d940a198e897a2dcdf3ef",
+          "tokens": 3783
+        },
+        "true_z_only": {
+          "card_order": [
+            "C07",
+            "C01",
+            "C02",
+            "C06",
+            "C10",
+            "C03",
+            "C08",
+            "C09",
+            "C04",
+            "C05"
+          ],
+          "non_z_sha256": "0ddac2b946930181e64c125ba3b751bdc66c3dcc47c22204d2da73017fbb060d",
+          "prompt_sha256": "97ff33ce7e29e4b2f3e3b034ad2d00074b873306b1a1fa5b06d821e10cbbb218",
+          "tokens": 3787
+        }
+      }
+    },
+    "szse_unseen_03": {
+      "deepseek-flash": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C09",
+            "C03",
+            "C07",
+            "C04",
+            "C10",
+            "C01",
+            "C05",
+            "C02",
+            "C08",
+            "C06"
+          ],
+          "non_z_sha256": "e797a5ca2971b8ea6f6255c8ee99c04ff58c0645e701e1f23d903fc25a2ae727",
+          "prompt_sha256": "4753b017b65dc78f5421751e170ab1630f4fdb4b4d332ca6cfa389cb7f33d707",
+          "tokens": 3786
+        },
+        "true_z_only": {
+          "card_order": [
+            "C09",
+            "C03",
+            "C07",
+            "C04",
+            "C10",
+            "C01",
+            "C05",
+            "C02",
+            "C08",
+            "C06"
+          ],
+          "non_z_sha256": "e797a5ca2971b8ea6f6255c8ee99c04ff58c0645e701e1f23d903fc25a2ae727",
+          "prompt_sha256": "0dfecde9345382b8c5387d58975f0e2497ae85ccbefdf8e24f651c7c88480d12",
+          "tokens": 3786
+        }
+      },
+      "gpt-6.2-sol": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C09",
+            "C03",
+            "C07",
+            "C04",
+            "C10",
+            "C01",
+            "C05",
+            "C02",
+            "C08",
+            "C06"
+          ],
+          "non_z_sha256": "e797a5ca2971b8ea6f6255c8ee99c04ff58c0645e701e1f23d903fc25a2ae727",
+          "prompt_sha256": "4753b017b65dc78f5421751e170ab1630f4fdb4b4d332ca6cfa389cb7f33d707",
+          "tokens": 3786
+        },
+        "true_z_only": {
+          "card_order": [
+            "C09",
+            "C03",
+            "C07",
+            "C04",
+            "C10",
+            "C01",
+            "C05",
+            "C02",
+            "C08",
+            "C06"
+          ],
+          "non_z_sha256": "e797a5ca2971b8ea6f6255c8ee99c04ff58c0645e701e1f23d903fc25a2ae727",
+          "prompt_sha256": "0dfecde9345382b8c5387d58975f0e2497ae85ccbefdf8e24f651c7c88480d12",
+          "tokens": 3786
+        }
+      }
+    },
+    "szse_unseen_04": {
+      "deepseek-flash": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C05",
+            "C09",
+            "C01",
+            "C03",
+            "C08",
+            "C07",
+            "C04",
+            "C02",
+            "C10",
+            "C06"
+          ],
+          "non_z_sha256": "2e5be707834a3cacc1e92004c499b1925efd80484e2d839df973329cea320f68",
+          "prompt_sha256": "eb59fa2c7951ba489e9dc51c99ad07f97ef1536c28d0996ae59b0b0a36501e4e",
+          "tokens": 3787
+        },
+        "true_z_only": {
+          "card_order": [
+            "C05",
+            "C09",
+            "C01",
+            "C03",
+            "C08",
+            "C07",
+            "C04",
+            "C02",
+            "C10",
+            "C06"
+          ],
+          "non_z_sha256": "2e5be707834a3cacc1e92004c499b1925efd80484e2d839df973329cea320f68",
+          "prompt_sha256": "ef140be948e7b4b39f64ed926e43e07655e4f7c1351626ca6bd1dc5856e43b1b",
+          "tokens": 3783
+        }
+      },
+      "gpt-6.2-sol": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C05",
+            "C09",
+            "C01",
+            "C03",
+            "C08",
+            "C07",
+            "C04",
+            "C02",
+            "C10",
+            "C06"
+          ],
+          "non_z_sha256": "2e5be707834a3cacc1e92004c499b1925efd80484e2d839df973329cea320f68",
+          "prompt_sha256": "eb59fa2c7951ba489e9dc51c99ad07f97ef1536c28d0996ae59b0b0a36501e4e",
+          "tokens": 3787
+        },
+        "true_z_only": {
+          "card_order": [
+            "C05",
+            "C09",
+            "C01",
+            "C03",
+            "C08",
+            "C07",
+            "C04",
+            "C02",
+            "C10",
+            "C06"
+          ],
+          "non_z_sha256": "2e5be707834a3cacc1e92004c499b1925efd80484e2d839df973329cea320f68",
+          "prompt_sha256": "ef140be948e7b4b39f64ed926e43e07655e4f7c1351626ca6bd1dc5856e43b1b",
+          "tokens": 3783
+        }
+      }
+    },
+    "szse_unseen_05": {
+      "deepseek-flash": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C06",
+            "C02",
+            "C01",
+            "C09",
+            "C07",
+            "C10",
+            "C05",
+            "C04",
+            "C08",
+            "C03"
+          ],
+          "non_z_sha256": "b836b509cd7ed5db6a67e4409ee329e8f5ff80aa68fb6281c7673394a65da8c4",
+          "prompt_sha256": "99d396941cb5fa0e5ecdd3db1f030236e4c5d0c7b58bff9e1a82c9da6129e5fc",
+          "tokens": 3786
+        },
+        "true_z_only": {
+          "card_order": [
+            "C06",
+            "C02",
+            "C01",
+            "C09",
+            "C07",
+            "C10",
+            "C05",
+            "C04",
+            "C08",
+            "C03"
+          ],
+          "non_z_sha256": "b836b509cd7ed5db6a67e4409ee329e8f5ff80aa68fb6281c7673394a65da8c4",
+          "prompt_sha256": "2446b32c39ac5bfdf47556093df95bf766d92ef955c1d9ce8f889d62a9a33025",
+          "tokens": 3783
+        }
+      },
+      "gpt-6.2-sol": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C06",
+            "C02",
+            "C01",
+            "C09",
+            "C07",
+            "C10",
+            "C05",
+            "C04",
+            "C08",
+            "C03"
+          ],
+          "non_z_sha256": "b836b509cd7ed5db6a67e4409ee329e8f5ff80aa68fb6281c7673394a65da8c4",
+          "prompt_sha256": "99d396941cb5fa0e5ecdd3db1f030236e4c5d0c7b58bff9e1a82c9da6129e5fc",
+          "tokens": 3786
+        },
+        "true_z_only": {
+          "card_order": [
+            "C06",
+            "C02",
+            "C01",
+            "C09",
+            "C07",
+            "C10",
+            "C05",
+            "C04",
+            "C08",
+            "C03"
+          ],
+          "non_z_sha256": "b836b509cd7ed5db6a67e4409ee329e8f5ff80aa68fb6281c7673394a65da8c4",
+          "prompt_sha256": "2446b32c39ac5bfdf47556093df95bf766d92ef955c1d9ce8f889d62a9a33025",
+          "tokens": 3783
+        }
+      }
+    },
+    "szse_unseen_06": {
+      "deepseek-flash": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C04",
+            "C05",
+            "C08",
+            "C03",
+            "C01",
+            "C02",
+            "C06",
+            "C09",
+            "C10",
+            "C07"
+          ],
+          "non_z_sha256": "c438b7a72228ee22e1fb2ec37f9cfafa7902f18b7ba08b3ee5608a3cae5f616b",
+          "prompt_sha256": "1b22cfd7de2735a319f7ca8ecbc2f7716306807b0044c0609c7aa555a23ad282",
+          "tokens": 3786
+        },
+        "true_z_only": {
+          "card_order": [
+            "C04",
+            "C05",
+            "C08",
+            "C03",
+            "C01",
+            "C02",
+            "C06",
+            "C09",
+            "C10",
+            "C07"
+          ],
+          "non_z_sha256": "c438b7a72228ee22e1fb2ec37f9cfafa7902f18b7ba08b3ee5608a3cae5f616b",
+          "prompt_sha256": "95246ab27c6898a596cb228a92ba5f13d4c7e21a86c43337f55928c2e4597db1",
+          "tokens": 3786
+        }
+      },
+      "gpt-6.2-sol": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C04",
+            "C05",
+            "C08",
+            "C03",
+            "C01",
+            "C02",
+            "C06",
+            "C09",
+            "C10",
+            "C07"
+          ],
+          "non_z_sha256": "c438b7a72228ee22e1fb2ec37f9cfafa7902f18b7ba08b3ee5608a3cae5f616b",
+          "prompt_sha256": "1b22cfd7de2735a319f7ca8ecbc2f7716306807b0044c0609c7aa555a23ad282",
+          "tokens": 3786
+        },
+        "true_z_only": {
+          "card_order": [
+            "C04",
+            "C05",
+            "C08",
+            "C03",
+            "C01",
+            "C02",
+            "C06",
+            "C09",
+            "C10",
+            "C07"
+          ],
+          "non_z_sha256": "c438b7a72228ee22e1fb2ec37f9cfafa7902f18b7ba08b3ee5608a3cae5f616b",
+          "prompt_sha256": "95246ab27c6898a596cb228a92ba5f13d4c7e21a86c43337f55928c2e4597db1",
+          "tokens": 3786
+        }
+      }
+    },
+    "szse_unseen_ctrl": {
+      "deepseek-flash": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C08",
+            "C01",
+            "C05",
+            "C07",
+            "C03",
+            "C09",
+            "C02",
+            "C04",
+            "C06",
+            "C10"
+          ],
+          "non_z_sha256": "8019fc04f9c45f25005b15b34880b2beadad9a2b772dcd0233ec71096b8f84e2",
+          "prompt_sha256": "88da3bcf14954bafc865e917236c2c977466460ce007c8146cf6e65b99c7af14",
+          "tokens": 3786
+        },
+        "true_z_only": {
+          "card_order": [
+            "C08",
+            "C01",
+            "C05",
+            "C07",
+            "C03",
+            "C09",
+            "C02",
+            "C04",
+            "C06",
+            "C10"
+          ],
+          "non_z_sha256": "8019fc04f9c45f25005b15b34880b2beadad9a2b772dcd0233ec71096b8f84e2",
+          "prompt_sha256": "cd06e49a40011e79fbfbd72e05b68891b5feb15cd49cd1759f690187cdaae35d",
+          "tokens": 3784
+        }
+      },
+      "gpt-6.2-sol": {
+        "shuffled_z_only": {
+          "card_order": [
+            "C08",
+            "C01",
+            "C05",
+            "C07",
+            "C03",
+            "C09",
+            "C02",
+            "C04",
+            "C06",
+            "C10"
+          ],
+          "non_z_sha256": "8019fc04f9c45f25005b15b34880b2beadad9a2b772dcd0233ec71096b8f84e2",
+          "prompt_sha256": "88da3bcf14954bafc865e917236c2c977466460ce007c8146cf6e65b99c7af14",
+          "tokens": 3786
+        },
+        "true_z_only": {
+          "card_order": [
+            "C08",
+            "C01",
+            "C05",
+            "C07",
+            "C03",
+            "C09",
+            "C02",
+            "C04",
+            "C06",
+            "C10"
+          ],
+          "non_z_sha256": "8019fc04f9c45f25005b15b34880b2beadad9a2b772dcd0233ec71096b8f84e2",
+          "prompt_sha256": "cd06e49a40011e79fbfbd72e05b68891b5feb15cd49cd1759f690187cdaae35d",
+          "tokens": 3784
+        }
+      }
+    }
+  },
+  "zero_identity_leak_verified": true
+}

@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Signed-flow persistence is strong at the session scale (session_sign_acf_sum_1_32 median 1.494, session_flow_vr_32_4 median 2.168 well above i.i.d. null 1.0) but weaker within 256-event windows (sign_acf_sum_1_32 -0.362 vs null -0.353, flow_vr_32_4 0.368 vs null 0.438). Parent C03 already built a 10-scale EMA retention bank and improved memory_gap_64 (-0.0032) and impact MAE (-1.436). Yet residual memory_gap_64=0.071 and sign_acf_abs_error=0.082 remain, and val_nll_total ticked UP (+0.0019) at the promotion: the flow bank is under-fit to the persistence yet over-injects a scalar into the shared context. Key insight: previous_flow(obs) is a single [...,1] scalar; a uniform EMA bank over ten timescales of the SAME scalar is nearly collinear (all r_m in (0.5,0.995) on a bounded [0,1] signal), so 10 of the 60 context dims carry ~1 effective degree of freedom while crowding the GRU. The fix is not more scales but a better-conditioned basis: replace the EMA bank's contribution with a short-lag decaying signed-flow correlation basis (finite-lag autocorrelation accumulator at lag 1..2), which directly targets the finite-lag sign ACF that the profile shows and that the i.i.d. null (linear in n) predicts to be near -0.35 inside windows but strongly positive across a session. Also, the event nll 1.648 and level nll 2.010 dominate — the flow block should be gated, not added raw, so event/level heads can ignore it when the current wait/dt regime is uninformative.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Multiscale signed-flow retention (C03) should be replaced by a prediction-innovation-filtered (C08) short-lag signed-flow autocorrelation basis, clocked gently by normalized volume, so that the context carries (i) a lag-1 signed-flow autocorrelation accumulator, (ii) a lag-2 accumulator, and (iii) a gated innovation term derived from the difference between the fastest EMA and the lag-1 accumulator. Mathematically: replace the N_RET=10 dot-product basis with an M=8 EMA bank of NON-UNIFORM retention scales plus 1 innovation channel and 1 per-event dt-clocked excitation channel (C06 style), and add a sigmoid gate g in (0,1) so the retention block contributes g*ret to the context concat, keeping the GRU dims at 50 and the ret dims at 10. This should improve val_nll_total and sign_acf_abs_error because the innovation channel suppresses redundant signal while the excitation channel captures bursty arrival (interarrival_cv2 1.027 vs null 1.0). It should be INEFFECTIVE or HARMFUL when (a) signed-flow is genuinely near-i.i.d. inside the window (sign_acf_sum_1_32 near null -0.35 and flow_vr_32_4 near null 0.438), because the innovation channel then adds pure noise to the GRU input; (b) when midprice shifts are rare (midprice_shift_rate near 0) the dt-clock adds nothing because events concentrate at zero-wait; (c) when trade size is small relative to depth (trade_to_top1_depth near 0) the volume clock is near-constant so the excitation channel degenerates.",
+    "selected_card_ids": [
+      "C03",
+      "C08",
+      "C06"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "c02",
+      "c01"
+    ],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "5e2326cce056a4cb6cf6e3dfd5d7b16bab28e9ff26593ce19d1e29892c77fa8a"
+}

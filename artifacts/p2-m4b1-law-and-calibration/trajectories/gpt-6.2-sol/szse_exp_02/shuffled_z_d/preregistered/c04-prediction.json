@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Timing is a plausible source of generative error: the parent has dt_nll 2.34884 and a 31.99% relative interarrival CV² error, while observed window CV² is 1.207 and zero waits are uncommon (1.17%). The CV² error is unsigned, and observed overdispersion alone does not distinguish event excitation from rate nonstationarity. Trades consume a relatively large fraction of touch depth (median 0.50 versus pool median 0.19), so conditioning timing on recent event marks and the current book is plausible. Quote availability is already 1 with zero exhausted replicates, leaving no observed viability deficit to recover.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace four of the parent's 16 raw flow-history slots with four positive, leaky event-intensity traces, while retaining the 44-state GRU and four flow summaries over a shortened 13-event window. Each trace follows lambda_t = (1-r_t)*mu + r_t*lambda_prev + impulse_t, with retention decreasing in the recorded prior wait and a bounded impulse from the recorded prior event and current book. Feed log1p intensities to both the GRU and the direct context readout. These are bounded timing features, not a fitted Hawkes process. Before evaluation, predict paired dDt <= -0.010 nats and dNLL <= -0.008, with the stated guardrails. Predict a smaller timing gain on days with lower observed window-median interarrival CV². The mechanism may be ineffective if the GRU already captures timing dependence or if overdispersion comes mainly from slow rate shifts; shortening the flow window could then hurt event prediction without a compensating timing gain.",
+    "selected_card_ids": [
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "0a7c3b59d5f8ad1dae965ddf278173ca6c4f69664b0c18167815c7bd878f248f"
+}

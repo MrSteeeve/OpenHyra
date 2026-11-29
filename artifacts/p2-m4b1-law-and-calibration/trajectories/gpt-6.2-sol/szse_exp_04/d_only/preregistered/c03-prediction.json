@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The parent exhausts 36.1% of rollout replicates despite 98.5% quote availability. That combination motivates testing whether the model misses short-lived, localized depletion and repair rather than persistent quote absence. The parent already carries four event-type excitation traces, but their updates do not distinguish a nearly empty touch from a deep one. The c02 trial reduced the memory gap while increasing exhaustion and stylized impact error, so better memory alone is not a sufficient viability signal. Profile Z is withheld; frequent depletion and repair are a hypothesis, not an observed regime statistic.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Keep the parent recurrence and excitation intact. Add a shared nonlinear encoder for current queue depth and distance from the touch, then amplify its residual contribution at thin queues near the touch. A side- and level-specific projection preserves where that pressure occurs. Before seeing results, predict a paired exhaustion delta of at most -0.10, with dNLL <= +0.005 and surviving-point dStylizedImpact <= +0.50 tick when available. Failure to reach that exhaustion threshold under the guardrails falsifies the primary viability prediction. The gain should weaken on days with lower trade-to-top1 depth; if exhaustion instead comes from waiting-time misspecification or cumulative price drift, this local operator may have no benefit or worsen fit.",
+    "selected_card_ids": [
+      "C04"
+    ],
+    "target_metric": "exhausted_replicate_rate",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "2db32b238f683f2cb48537e163ecef2ac1740df082b533e52dac21474b8b8da1"
+}

@@ -1,0 +1,241 @@
+{
+  "bootstrap_draws": 2000,
+  "candidate_source_token_cap": null,
+  "capacity_limits": {
+    "b0_params": 24244,
+    "max_params": 28000,
+    "max_state_dim": 60
+  },
+  "exp_pool_train_only_z_reference": {
+    "book_imbalance_bias": "0.2186 [0.1866, 0.2442]",
+    "cancel_to_limit_ratio": "0.1199 [0.1013, 0.149]",
+    "flow_sign_bias": "0.2104 [0.1982, 0.236]",
+    "flow_vr_32_4": "0.4341 [0.3282, 0.5278]",
+    "interarrival_cv2": "1.117 [1.027, 1.211]",
+    "midprice_shift_rate": "0.1078 [0.01471, 0.202]",
+    "session_flow_vr_32_4": "2.263 [2.126, 2.591]",
+    "session_sign_acf_sum_1_32": "1.591 [1.44, 2.175]",
+    "sign_acf_sum_1_32": "-0.3317 [-0.3791, -0.2809]",
+    "trade_to_top1_depth": "0.19 [0.01999, 0.3901]",
+    "zero_wait_prob": "0.02734 [0.02051, 0.03809]"
+  },
+  "exploration_pool": {
+    "anonymous_ids": {
+      "000661.SZ": "szse_exp_04",
+      "000725.SZ": "szse_exp_01",
+      "002024.SZ": "szse_exp_02",
+      "002304.SZ": "szse_exp_03"
+    },
+    "arms": [
+      "d_only",
+      "true_z_d",
+      "shuffled_z_d"
+    ],
+    "rounds": 5,
+    "shuffled_z_bijection": {
+      "szse_exp_01": "szse_exp_03",
+      "szse_exp_02": "szse_exp_04",
+      "szse_exp_03": "szse_exp_01",
+      "szse_exp_04": "szse_exp_02"
+    }
+  },
+  "handshake_calls_per_model": 1,
+  "locked_m4_manifest_sha256": "13e20a3337eb63a10048ef4a1be833bd98b9311a703b07e9ec335aa0d4f6dd59",
+  "loop2_szse_transplant_pairs": {
+    "szse_memory": [
+      "szse_exp_02",
+      "szse_exp_01"
+    ],
+    "szse_thinness": [
+      "szse_exp_02",
+      "szse_exp_04"
+    ]
+  },
+  "models": {
+    "deepseek-flash": {
+      "exploration_calls": 60,
+      "extra_body": {
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "formal_call_cap": 74,
+      "max_output_tokens": 8192,
+      "model": "deepseek-flash",
+      "prior_exam_calls": 14,
+      "provider": "openai-compatible",
+      "strict_model_match": true,
+      "temperature": null
+    },
+    "gpt-6.2-sol": {
+      "exploration_calls": 60,
+      "extra_body": {
+        "reasoning_effort": "low"
+      },
+      "formal_call_cap": 74,
+      "max_output_tokens": 8192,
+      "model": "gpt-6.2-sol",
+      "prior_exam_calls": 14,
+      "provider": "openai-compatible",
+      "strict_model_match": true,
+      "temperature": null
+    }
+  },
+  "openhyra_commit": "79bdb0868c72567cb6a9dee0a1889413a9666307",
+  "paired_days_minimum": 6,
+  "preregistered_card_alignment": {
+    "szse_exp_01": [
+      "C03",
+      "C08",
+      "C07"
+    ],
+    "szse_exp_02": [
+      "C02",
+      "C03",
+      "C07",
+      "C08",
+      "C09"
+    ],
+    "szse_exp_03": [
+      "C04",
+      "C05",
+      "C06",
+      "C01"
+    ],
+    "szse_exp_04": [
+      "C04",
+      "C05",
+      "C01",
+      "C10"
+    ],
+    "szse_unseen_01": [
+      "C03",
+      "C08",
+      "C07"
+    ],
+    "szse_unseen_02": [
+      "C03",
+      "C08",
+      "C07"
+    ],
+    "szse_unseen_03": [
+      "C01",
+      "C02",
+      "C04",
+      "C05",
+      "C09"
+    ],
+    "szse_unseen_04": [
+      "C04",
+      "C05",
+      "C06",
+      "C01"
+    ],
+    "szse_unseen_05": [
+      "C04",
+      "C05",
+      "C01",
+      "C10"
+    ],
+    "szse_unseen_06": [
+      "C03",
+      "C08",
+      "C06",
+      "C10"
+    ],
+    "szse_unseen_ctrl": [
+      "C01",
+      "C04",
+      "C05",
+      "C02",
+      "C10"
+    ]
+  },
+  "prompt_token_cap": 8000,
+  "registry_sha256": "22c2762f24510f000955fbc25c62fac99ca20c61e0dea975ec256ee05f0f57c7",
+  "runtime_limits": {
+    "default_concurrency": {
+      "max_parallel_trajectories": 2,
+      "max_worker_procs": 4
+    },
+    "exp_train_seconds": 900.0,
+    "gate_b4_t256_max_seconds": 2.5,
+    "holdout_train_seconds": 1200.0
+  },
+  "schema": "szse-m4b1-calibrated-dual-model-v1",
+  "seed_model_sha256": "548c520efb63cccff9567a22efdd4224ff3a5d126e6aba86d2eb0abd4dd47d35",
+  "stochopia_commit": "9e5a7a6191685505a500ea7a46982f1af74e461d",
+  "target_metrics_allowed": [
+    "val_nll_total",
+    "dt_nll",
+    "event_nll",
+    "level_nll",
+    "size_nll",
+    "zero_wait_rate_error",
+    "interarrival_cv2_rel_error",
+    "exhausted_replicate_rate",
+    "sign_acf_abs_error",
+    "stylized_impact_mae",
+    "free_abs_drift_ticks"
+  ],
+  "total_formal_call_cap": 148,
+  "truth_hierarchy": {
+    "tier1_primary_real_generative_and_stability": [
+      "val_nll_total",
+      "dt_nll",
+      "event_nll",
+      "level_nll",
+      "size_nll",
+      "exhausted_replicate_rate",
+      "memory_gap_64",
+      "post_stop_relaxation_delta",
+      "visible_minus_blind_auc",
+      "free_abs_drift_ticks",
+      "sign_acf_abs_error"
+    ],
+    "tier2_secondary_stylized_propagator_proxy": [
+      "stylized_impact_mae"
+    ]
+  },
+  "unseen_prior_exam_pool": {
+    "arms": [
+      "true_z_only",
+      "shuffled_z_only"
+    ],
+    "clean_anonymous_ids": {
+      "000001.SZ": "szse_unseen_01",
+      "000651.SZ": "szse_unseen_02",
+      "000858.SZ": "szse_unseen_06",
+      "002230.SZ": "szse_unseen_03",
+      "002475.SZ": "szse_unseen_04",
+      "002821.SZ": "szse_unseen_05"
+    },
+    "low_qrec_control_anonymous_id": {
+      "300001.SZ": "szse_unseen_ctrl"
+    },
+    "rounds": 1,
+    "shuffled_z_bijection": {
+      "szse_unseen_01": "szse_unseen_05",
+      "szse_unseen_02": "szse_unseen_04",
+      "szse_unseen_03": "szse_unseen_06",
+      "szse_unseen_04": "szse_unseen_02",
+      "szse_unseen_05": "szse_unseen_01",
+      "szse_unseen_06": "szse_unseen_03",
+      "szse_unseen_ctrl": "szse_unseen_01"
+    },
+    "zero_residual_rule": "Single-shot design from 5-column calibrated Market Data Profile Z and B0 source without dev residuals; failed proposals recorded and fallback to B0 in full-panel ITT denominator."
+  },
+  "z_boundary_metrics_allowed": [
+    "sign_acf_sum_1_32",
+    "flow_vr_32_4",
+    "trade_to_top1_depth",
+    "midprice_shift_rate",
+    "cancel_to_limit_ratio",
+    "zero_wait_prob",
+    "interarrival_cv2",
+    "book_imbalance_bias",
+    "flow_sign_bias",
+    "session_sign_acf_sum_1_32",
+    "session_flow_vr_32_4"
+  ]
+}

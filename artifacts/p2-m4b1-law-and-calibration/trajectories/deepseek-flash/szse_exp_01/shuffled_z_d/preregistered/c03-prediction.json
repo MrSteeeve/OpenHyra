@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Market profile shows strong finite-lag directional persistence that the B0 parent's pure GRU(60) does not explicitly encode: session_sign_acf_sum_1_32 median 1.28 vs i.i.d. null 0.0, session_flow_vr_32_4 2.00 vs null 1.0, and per-window sign_acf_sum_1_32 = -0.30 landing near the finite-window null (~-0.30), i.e. directional signal exists at session scale but per-256-window autocorrelation is almost entirely the mechanical finite-window bias. Residuals corroborate under-modeled flow memory: memory_gap_64=0.092 and sign_acf_abs_error=0.082, while event_nll (1.61) and level_nll (1.69) lag dt_nll (2.23). The flow_vr_32_4 per-window median (0.50) sits below the finite-window i.i.d. null (0.57), i.e. sub-null over 256 windows but super-null over sessions (2.00) — this is a classic multi-scale persistence signature: short-window mean reversion with long-window directional persistence from order splitting. The B0 GRU must reconstruct multiple geometric retention scales of trade signs from a single 60-d memory; explicit multi-scale geometric retention free capacity in the GRU for event/level/size heads.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Metaorder splitting generates sign autocorrelation across geometric timescales (r_m in {0.55, 0.75, 0.90, 0.97}); adding a 4-scalar multi-scale directional-persistence state (weighted sum of retention lags of the last trade sign, clocked by volume) alongside the existing 60-d GRU should sharpen sign_acf_abs_error, memory_gap_64, and lift val_nll_total mainly via event and size heads (signed flow correlates with aggressive size and event legality). Ineffective or harmful when (a) per-window sign autocorrelation is near the finite-window null so the geometric modes retain stale flow and inject noise into the event head (this is the observed per-256-window regime, so the benefit must come from long-memory coherence the GRU cannot otherwise carry), (b) interarrival is nearly Poisson-mechanical so extra state budgeting crowds out event head capacity, or (c) fill/PnL regimes with stable spreads where directional persistence is already captured by the touch-level imbalance features in raw_features.",
+    "selected_card_ids": [
+      "C03",
+      "C06"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "563bee50c1f1d905505b581b5ae4e0ce92444dcaf44e8b838e1faf464d9ffc84"
+}

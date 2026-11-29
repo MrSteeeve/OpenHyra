@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "B0 residuals show timing clustering is the largest systematic miss: dt_nll=2.346, interarrival_cv2_rel_error=0.278 (observed CV2 far from Poisson's 1), and zero_wait_rate_error=0.0122. Simultaneously flow memory is under-fit (sign_acf_abs_error=0.082, memory_gap_64=0.094) while event/level/size NLLs are already low (1.55/1.88/2.28) and rollout is fully viable (exhausted=0, available_quote=1). So the missing structure is not book legality or queue depth; it is arrival-time burstiness (self-excitation / clustering of events) combined with directional persistence spanning lags 1..32. The 60-dim plain GRU state can only carry a coarse recency, so a single scalar intensity memory that decays per-step and is re-excited by each observed event (regardless of type) should sharpen dt_nll and CV2 without needing extra recurrent width. Directional persistence is captured indirectly via the GRU, so we primarily target timing.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Per-sample scalar self-exciting intensity lambda_t = mu + A * lambda_{t-1} * exp(-beta * dt_hat) + B * phi(e_t), mapped monotonically (softplus) into a bounded auxiliary signal appended to the GRU context. Because dt is not directly observed we use the model-internal per-step clock (unit step index) scaled by a learned beta>0, giving a finite-memory intensity that produces non-Poisson interarrival CV2>1 when the process clusters. It should help when zero_wait_rate and CV2 deviate from Poisson (observed) and the flow has lagged persistence. It should be ineffective or harmful when arrivals are Poisson-constant (self-excitation then fits noise), when dt_hat is uninformative (no timing signal to clock), or when persistence is truly absent (memory introduces spurious bias).",
+    "selected_card_ids": [
+      "C06",
+      "C03"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "f24080f48ea18a1dcc3a4f20ab27257d9ce92d736967e20eee0ee79b1cae47cd"
+}

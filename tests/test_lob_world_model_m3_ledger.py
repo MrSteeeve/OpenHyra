@@ -128,7 +128,7 @@ def test_failure_reasons_are_single_line_and_redacted(tmp_path: Path) -> None:
                            'outcome': 'GATE_REJECTED', 'error': raw})
     assert first['error'] == raw
     reason = first['gate_error']
-    assert reason.startswith('RuntimeError: candidate.py') and len(reason) <= 120 and '\n' not in reason
+    assert reason.startswith('RuntimeError: candidate.py') and len(reason) <= 240 and '\n' not in reason
     assert all(value not in reason for value in ('/tmp/', 'private', 'SECRET123', 'fakecredential'))
     for cid, outcome, text in [('c02', 'INVALID_PROPOSAL', 'invalid fenced block'),
                                ('c03', 'NONFINITE_LOSS', 'NonfiniteModelLoss: nonfinite loss'),

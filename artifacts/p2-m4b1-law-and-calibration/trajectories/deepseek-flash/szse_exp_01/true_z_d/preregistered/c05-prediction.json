@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "This SZSE window is far more persistent and imbalanced than the exp-pool: sign_acf_sum_1_32=-0.431 (pool -0.332), flow_vr_32_4=0.208 (pool 0.434) and session_flow_vr_32_4=3.29 (pool 2.26) — vendored per-window signs are strongly mean-reverting at short lags but multi-scale persistent in session aggregates, i.e. clustered bursts mixed with reversal. flow_sign_bias=0.288 vs pool 0.210 and book_imbalance_bias=0.152 indicate one-sided depth regimes where equal net flow prices differently. Residuals: dt_nll=2.226 with interarrival_cv2_rel_error=1.13 (arrivals far from Poisson, heavy clustering) and memory_gap_64=0.092 / sign_acf_abs_error=0.082 show the GRU-60 state is leaking/lagging directional memory; zero_wait_rate_error=0.017 modest. c2_bootstrap_pass_rate=0.59 and post_stop_relaxation_delta=0.06 hint transient impact that is not decayed in the parent. Depth-normalized net flow (OFI at touch) is the natural carrier for the sign/flow persistence that the GRU misses, since raw_features only expose level shares, not the touch depth denominator.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "At the touch, dP ≈ OFI/(Q_bid+Q_ask+eps) with OFI built from signed changes of best-queue depth, and a transient component q_t = exp(-gamma*dt)*q_prev + u(e_t) that decays after trading stops. Adding these as extra input channels and as a small additive transient bias to the context should reduce val_nll_total (mainly event/level heads) by giving the GRU depth-normalized pressure and a decaying post-trade state it currently lacks. Harmful/ineffective when depth is nearly constant and flow is balanced (small |OFI|/(Q_b+Q_a)), when midprice_shift_rate ~ 0 (stationary touch, OFI signal degenerates to noise) or when cancel_to_limit_ratio is very high and depth is dominated by churn — then the extra channels fit noise and capacity is wasted, and stylized_impact may worsen because a spurious transient biases the price-level head.",
+    "selected_card_ids": [
+      "C01",
+      "C03",
+      "C02"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "c01",
+      "c03"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "midprice_shift_rate"
+  },
+  "source_sha256": "466d74911fb91dedb71acf5428adc5e725f41faf017fe6695464dac9e7171c56"
+}

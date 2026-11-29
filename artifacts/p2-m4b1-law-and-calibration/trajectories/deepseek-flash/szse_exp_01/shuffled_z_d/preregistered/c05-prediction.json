@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The dominant residual is timing: dt_nll=2.226 and interarrival_cv2_rel_error=1.13 with zero_wait_rate_error=0.017, while event/level/size NLLs are comparatively moderate. The profile shows interarrival_cv2=1.22 (clustered/nonstationary arrivals, >1), session_flow_vr_32_4≈2.0 and session_sign_acf_sum_1_32≈1.28 (persistent directional flow), midprice_shift_rate≈0.196 and trade_to_top1_depth≈0.35. Previous c03/c02 attempts failed on API/params before measurement, so no timing-specific state was ever tested. The parent GRU drifts with the whole 75-feature vector only through a 60-d matrix; it has no explicit bounded, subcritical self-excitation clock on the interarrival process, so burst clustering after trades is under-modeled.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Arrivals are bursty relative to Poisson (cv^2≈1.22) and directional flow is persistent, consistent with multichannel self-excitation where recent trade/own-event activity raises short-horizon intensity. Augment the 60-d GRU context with a causal decaying-excitation scalar embedded into the sequence via per-event decay accumulated over the event index (proxy for dt since real dt is not observable in the contract), gated multiplicatively into the GRU hidden so it modulates timing without destroying other heads. It should be ineffective or harmful when interarrival cv^2 is near 1 (near-Poisson) or when flow_vr_32_4 is near its finite-window null, because the excitation carries no signal and adds phase noise.",
+    "selected_card_ids": [
+      "C06",
+      "C03",
+      "C02"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [
+      "c03",
+      "c02"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "2bda7090dcdac8cbaaef05b53b25435f1074b3c8d545a9c545ce3bc6c958f5dd"
+}

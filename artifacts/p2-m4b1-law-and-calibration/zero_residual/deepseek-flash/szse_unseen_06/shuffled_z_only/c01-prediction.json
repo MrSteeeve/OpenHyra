@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Sign autocorrelations are strongly negative at the 256-event window scale (sign_acf_sum_1_32 median -0.325, near the finite-window null -0.34), flow_vr_32_4 is 0.436 below the 0.466 finite null, while full-session aggregates are strongly positive (session_sign_acf_sum 1.22, session_flow_vr 1.93). This means trade signs are anti-persistent at short lags within a window (bid-ask bounce / splitting at opposite sides) but persist over longer scales. The parent's GRU ingests raw_features whose sign channels are just the last trade sign, so it cannot represent multi-lag sign structure; midprice_shift_rate is only 0.075 with variable depth (trade_to_top1_depth 0.13), consistent with state that must track level-level queue changes rather than just best-quote moves. Book imbalance bias is elevated (0.29 vs pool 0.22) suggesting persistent side skew that the raw last-sign alone cannot encode.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Metaorder splitting produces multi-scale directional persistence: approximate it with a bank of geometric retention filters over signed trade flow, but do so in price coordinates via advect_level_state so that the [B,10,6] level state tracks queues under best-quote displacement, and gate replenishment by a queue-reactive nonlinearity on local depth (C04). Multi-scale sign memory converts the near-null short-lag ACF into a usable continuation signal at the event head and stabilizes level/size predictions when queues deplete. It should be ineffective or harmful when flow is genuinely unpredictable (session_sign_acf near 0), when best quotes rarely move (midprice_shift_rate very low so advection is a no-op that wastes capacity), or when queues are so deep/slow (trade_to_top1_depth near 0) that level-indexed gating adds noise.",
+    "selected_card_ids": [
+      "C03",
+      "C05",
+      "C04"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "C03",
+      "C05"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "55f31df09ab708753674c7f3128cf6a41e21dedf62cdb1a0bce3dc13b57bd898"
+}

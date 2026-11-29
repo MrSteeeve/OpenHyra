@@ -1,0 +1,16 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Interarrival structure is the weakest residual: interarrival_cv2_rel_error=1.12965 (near-doubled misfit) with dt_nll=2.22617 dominating the total (7.70543) and zero_wait_rate_error=0.01724 while zero_wait is correctly low. This says the GRU's 60-d scalar state carries no explicit waiting-time/finite-lag directional persistence, so arrival bursts are compressed into a single slowly-mixing hidden scalar. Secondary: sign_acf_abs_error=0.0817 and memory_gap_64=0.0920 indicate short geometric persistence at lags 1..~8 is under-represented, while the free drift is already 0 and exhaut/rollout are clean (exhausted_replicate_rate=0, available_quote_fraction=1) — so there is real headroom in the timing/sign channels without viability risk.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Arrival times and trade signs share a finite-lag geometric persistence (metaorder splitting / bursty self-excitation). Feeding the GRU input not only raw features but a small bank of causal exponentially-decayed trade-sign and volume-ranked accumulators (geometric retention r_m in (0.5,0.995)) gives the model a multiscale directional memory the GRU cannot synthesize with a single scalar state. Expected to help when sign/arrival autocorrelation at lags 1..32 is non-trivial (sign_acf_sum_1_32 high, interarrival_cv2>1); should be inert or mildly harmful when arrivals are near-Poisson (cv2≈1, sign_acf≈0) because the memory channels just add noise dimensions.",
+    "selected_card_ids": [
+      "C03",
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "92ebd3d12c83dfdfcf87b99bd4558115021f8b00db4f3ce853b9313fe915e8d3"
+}

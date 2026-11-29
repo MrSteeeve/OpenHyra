@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong finite-lag directional persistence (session_sign_acf_sum_1_32 1.49, session_flow_vr_32_4 2.17) collapses to slightly negative 256-event-window sign_acf (-0.36 vs iid null -0.35) and VR 0.37 (null 0.44): persistence is multi-scale but the signed-flow memory is nearly erased at window edges, and memory_gap_64=0.071 on the parent shows the GRU already under-retains long-lag sign history. The retention bank (C03) added by the parent improved stylized impact by -1.44 but its uniform EMA coupling of all 10 scales to the raw previous_flow discards the volume clock: trade_to_top1_depth is small (0.027) and midprice_shift_rate low (0.020), so raw sign flow and depth-normalized flow diverge on high-volume events. Residuals point to a depth-normalized, volume-clocked retention reading rather than raw sign retention. C10-style keyed routing can selectively overwrite the retention directions hit by large trades without erasing passive replenishment, which the padded exhaust rate (0.247) indicates the model currently cannot represent.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Retained signed flow should be gated by depth-normalized impact: r_m = r_min + (r_max-r_min)*sigmoid(logit_m), but the flow driving each scale m should be phi_t = clip(signed_flow_t / (1+mean_bid+mean_ask depth touch)), and a low-rank delta-erase (C10) with a positive floor should zero only the freshly-hit retention directions. Gains should be largest when depth is small relative to trade size (trade_to_top1_depth high) and vanish when depth is nearly constant or trades tiny, where depth normalization adds pure noise and the extra routing parameters overfit.",
+    "selected_card_ids": [
+      "C03",
+      "C01",
+      "C10"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "c02",
+      "c01"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "ece72f317b6a3f2da7b98d4c866bcff54bd63350b33102f429b1f9e7be862ad2"
+}

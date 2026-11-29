@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Session-level directional persistence is strongly positive (session_sign_acf_sum_1_32 ~ 1.63, session_flow_vr_32_4 ~ 2.08, both far above i.i.d. nulls of 0 and 1) while the per-window finite-sample sign ACF sits near its finite-window null (~ -0.27 vs null ~ -0.32) and per-window flow_vr_32_4 ~ 0.52 is close to its n=79.7 null (~0.515). Interpretation: at short 256-event window scale, direction looks mean-reverting/indistinguishable from the finite-sample null, but over the full session the same sign process has large positive multi-lag autocorrelation and variance ratios well above 1. This is onset of metaorder splitting whose memory spans thousands of events - longer than a single 256-event window - so a fixed small-lag trade-sign autocorrelation cannot be captured by short-window statistics. The parent B0 GRU (state 60) only sees raw_features (last event / 75 dims) through a single 32-d encoder and has no compact multi-scale geometric memory of trade signs, so it under-represents long-lived signed flow. Additional evidence: flow_sign_bias ~ 0.18 (larger than the sqrt(2/(pi n))≈0.089 null) and book_imbalance_bias 0.316 indicate persistent one-sided pressure; interarrival_cv2 ~ 1.07 (slightly above Poisson) and cancel_to_limit_ratio 0.044 (much lower than expected 0.12) indicate that cancellations are relatively rare versus limit posting so directional pressure is absorbed slowly by queue replenishment, further extending the effective persistence horizon.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Trade-sign (and net-touch-flow) persistence in this venue is not a fixed-lag ACF but a multi-scale geometric memory: s_t = sum_m r_m^{lag} with retention factors r_m spanning fast (~0.7), medium (~0.9) and slow (~0.98) modes, clocked by a bounded volume clock v/mean_v so the memory advances per-trade but shifts more per unit of liquidity consumed. Depth-normalized OFI (C01) and a slow vs transient split (C02) supply the level-side counterpart: transient depletion decays via exp(-gamma*dt) while a slow signed baseline persists. A candidate that replaces raw event-only encoding with a [B, S] matrix state where S holds (i) three sign-memory scalars, (ii) a per-side depth-normalized OFI transient, (iii) a slow signed baseline, and (iv) a volume-clock scalar, should reduce val_nll_total and dt_nll by feeding the GRU a compact, non-stale representation of multi-scale directional pressure. The operator change is: replace B0's static raw_features->encoder->GRU stack with a tensor operator that (a) shifts the pre-existing signed-memory state by an affine geometric update before running the recurrent block, and (b) injects a per-level advected state built via advect_level_state so levels keep correct registration under best-quote moves (C05 subsumed for correctness but not separately selected). This is ineffective/harmful when short-window sign ACF is systematically negative/mean-reverting (opposite of profile) or when cancel rate is high so directional state is invalidated quickly (weaker_when_z_metric near 0 or high).",
+    "selected_card_ids": [
+      "C03",
+      "C01",
+      "C02"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "C03",
+      "C01"
+    ],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "cancel_to_limit_ratio"
+  },
+  "source_sha256": "769d5831a7ee336d7bcc1e4ff6f80cef3ba211d69d1bfe2fdd16f164464c79cb"
+}

@@ -1,0 +1,386 @@
+{
+  "api_calls": 0,
+  "claims": [
+    {
+      "claim_id": "deepseek-flash-szse_exp_02-d_only-c05",
+      "data_regime_diagnosis": "Parent is a single-layer GRU over a 32-d projection; its residuals show a large flow-memory gap (sign_acf_abs_error=0.082, memory_gap_64=0.094) with modest impact MAE (0.264) and non-trivial post-stop relaxation (0.0755). This pattern is the signature of missing finite-lag directional persistence: the recurrent state is a single slow mode that either forgets too fast (underfitting ACF) or carries stale history (inflating NLL). The exhausted-replicate rate is 0 and quote availability is 1.0, so viability is not the bottleneck; the residual budget is squarely in temporal sign persistence (C03).",
+      "expected_direction": "decrease",
+      "models": [
+        "deepseek-flash"
+      ],
+      "origin_arms": [
+        "d_only"
+      ],
+      "origin_envs": [
+        "szse_exp_02"
+      ],
+      "origins": [
+        "deepseek-flash/szse_exp_02/d_only/c05"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_01"
+      ],
+      "pair_name": "szse_memory",
+      "promotion_reasons": [
+        "tier2_stylized_response"
+      ],
+      "regime_hypothesis": "Metaorder splitting creates finite-lag sign autocorrelation across lags 1..32. A geometric bank of retention scales r_m in (0.5,0.995) applied to the signed previous-event flow, optionally volume-clocked, provides a compact multiscale directional memory that the GRU cannot synthesize from a scalar recurrent state alone. It should be ineffective or harmful when sign autocorrelation is weak (flow near martingale) or when volume clock is uninformative, because the extra channels then inject lagged noise into the GRU input.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C03",
+        "C08",
+        "C02"
+      ],
+      "source_sha256": "102c0cc66e2ff177ab9a579d14a5cdc969ae8796b0dc7a1f2f355a3021d7df5d",
+      "target_metric": "sign_acf_abs_error",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "sign_acf_sum_1_32"
+    },
+    {
+      "claim_id": "deepseek-flash-szse_exp_04-shuffled_z_d-c02",
+      "data_regime_diagnosis": "Per-window sign-acf sum (median -0.362, IQR 0.415) matches the finite-window i.i.d. null (-0.353) and flow_vr_32_4 (0.368) sits below its finite-window null (0.438), yet the FULL-SESSION sums are strongly positive (session_sign_acf_sum_1_32 1.49 vs null 0.0; session_flow_vr_32_4 2.17 vs null 1.0). This dissociation says per-trade direction is near-independent in short windows but has persistent slow modes at the half-day scale (order splitting / metaorder persistence). Residuals show the matching failure: sign_acf_abs_error=0.079 and memory_gap_64=0.074, i.e. the parent GRU (width 60, no multiscale retention) cannot bridge lags 1..32 at long horizons. Meanwhile midprice_shift_rate is very low (0.020 vs pool 0.108) and trade_to_top1_depth is tiny (0.027 vs 0.19), so quote-coordinate drift and depth advection are rare events here; advection/imbalance cards have little leverage. The exploitable structure is multiscale directional memory (slow geometric retention of signed flow), not local quote kinematics.",
+      "expected_direction": "decrease",
+      "models": [
+        "deepseek-flash"
+      ],
+      "origin_arms": [
+        "shuffled_z_d"
+      ],
+      "origin_envs": [
+        "szse_exp_04"
+      ],
+      "origins": [
+        "deepseek-flash/szse_exp_04/shuffled_z_d/c02"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_01"
+      ],
+      "pair_name": "szse_memory",
+      "promotion_reasons": [
+        "tier2_stylized_response"
+      ],
+      "regime_hypothesis": "Metaorder splitting produces finite-lag trade-sign autocorrelation spanning lags 1..32 that only emerges at long horizon. Augmenting the parent GRU context with a small bank of sign-retention filters r_m^lag (r_m in (0.5,0.995)) over the signed trade flow, driven causally by previous_flow and clamped into the shared 60-scalar state, injects a multiscale directional memory the 60-wide GRU averages away. Should be ineffective/harmful when per-trade signs are genuinely close to i.i.d. (short-window sign_acf_sum_1_32 near or below the finite-window null and flow_vr_32_4 near its null), i.e. when session_sign_acf and flow_vr show no slow-mode; there the retention states just carry stale history into the event head.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C03",
+        "C08",
+        "C02"
+      ],
+      "source_sha256": "6ea4aff7443c390605ebe20576fb6f7abac2dfb3dec78dc6dba6c4a487e78216",
+      "target_metric": "val_nll_total",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+    },
+    {
+      "claim_id": "gpt-6.2-sol-szse_exp_02-d_only-c01",
+      "data_regime_diagnosis": "The control profile omits regime statistics, so it does not establish that observed flow is strongly persistent or that B0 underestimates persistence. B0 nevertheless has a sign ACF absolute error of 0.08225 and a lag-64 memory gap of 0.09409, while rollouts never exhaust and quote availability is 1. This makes directional dependence a more useful first test than viability repair. A 12-event filter tests whether explicitly representing short- and medium-lag flow helps; it does not directly model lag 64.",
+      "expected_direction": "decrease",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "origin_arms": [
+        "d_only"
+      ],
+      "origin_envs": [
+        "szse_exp_02"
+      ],
+      "origins": [
+        "gpt-6.2-sol/szse_exp_02/d_only/c01"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_01"
+      ],
+      "pair_name": "szse_memory",
+      "promotion_reasons": [
+        "tier2_stylized_response"
+      ],
+      "regime_hypothesis": "Replace 12 of B0's 60 recurrent coordinates with an exact delay line of bounded signed previous flow. Four normalized, truncated geometric kernels with distinct retentions read the same 12-event history. Feed their outputs to a 48-wide GRU and expose them directly to the inherited heads through a learned projection. This lets the model distinguish a recent flow impulse from sustained same-direction pressure without having to reconstruct both from the GRU state. The edit should help if B0 misses directional structure within this window. It may hurt if flow is weakly persistent, reverses quickly, or is already well represented by B0, because the edit trades adaptive recurrent capacity for a fixed history. Before evaluation, predict a paired decrease of at least 0.005 in sign_acf_abs_error (candidate minus B0 <= -0.005). This is a mechanism test, not a promotion criterion: apply the supplied guardrails and tier thresholds separately.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C03"
+      ],
+      "source_sha256": "dc387feebe218ae61bbd765dcd8aca8648293a534a0bb7fce345157bdc6e3ac5",
+      "target_metric": "sign_acf_abs_error",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "sign_acf_sum_1_32"
+    },
+    {
+      "claim_id": "gpt-6.2-sol-szse_exp_04-shuffled_z_d-c02",
+      "data_regime_diagnosis": "Trade signs persist over finite lags in continuous sessions (ACF sum 1.494, variance ratio 2.168), but the 256-event windows show little evidence of persistence after demeaning: the ACF sum is -0.362 versus a finite-window null near -0.353, and the variance ratio is 0.368 versus a null near 0.438. The parent's sign ACF absolute error of 0.0808 and memory gap at 64 of 0.0728 motivate testing whether it loses directional history between trades. These unsigned errors do not establish that the parent underestimates persistence. Small trades relative to touch depth (0.0265) and infrequent midprice changes (0.0196) make an improvement in event fit a more direct prediction than an improvement in price response.",
+      "expected_direction": "decrease",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "origin_arms": [
+        "shuffled_z_d"
+      ],
+      "origin_envs": [
+        "szse_exp_04"
+      ],
+      "origins": [
+        "gpt-6.2-sol/szse_exp_04/shuffled_z_d/c02"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_01"
+      ],
+      "pair_name": "szse_memory",
+      "promotion_reasons": [
+        "tier2_stylized_response"
+      ],
+      "regime_hypothesis": "Keep the parent's queue encoder and replace six GRU coordinates with six causal signed-flow traces. Each trace updates as m_t = r*m_prev + (1-r)*u_t on an observed aggressive trade, and holds on other events, with fixed retentions from 0.55 to 0.98. Thus intervening quote events do not age trade-sign history. Feed the traces directly to the inherited heads alongside 54 GRU coordinates. Before evaluation, predict paired-day event_nll will decrease by at least 0.003, with smaller gains on days with lower session sign ACF sums. The traces can hurt when signs reverse quickly or directional regimes switch during long stretches without trades. An event-head gain alone does not warrant promotion; the stated guardrails and tier criteria still apply.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C03"
+      ],
+      "source_sha256": "34b6f79ad2a182efde18b4d819a6e1e462cf4ef5864761e186358d8d4bdc3daa",
+      "target_metric": "event_nll",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+    },
+    {
+      "claim_id": "deepseek-flash-szse_exp_04-true_z_d-c05",
+      "data_regime_diagnosis": "Parent has state=60/60 saturated and sign_acf_abs_error=0.0789 with memory_gap_64=0.0745, i.e. the GRU-60 under-represents the finite-lag directional persistence that the data clearly exhibits (sign_acf_sum_1_32 median -0.219 vs null -0.310; session_sign_acf_sum_1_32 median 1.687 vs null 0; session flow_vr_32_4 median 2.357 vs null 1.0). The fixed 60-dim GRU carries no explicit multi-scale retention, so ACF at lags 1..32 is approximated only implicitly and decays too fast. Meanwhile dt_nll=2.246 and interarrival_cv2_rel_error=0.198, and zero_wait_prob is low (0.0117), so timing is clustered but not the dominant residual. The parent's free_abs_drift_ticks=23.87 and stylized_impact_mae=4.99 are consequences of the same missing slow memory: persistence is folded into single fast state, generating spurious drift and over-strong impulse response. A read-out overlay that adds an explicit geometric multi-scale directional-persistence channel over the fast GRU state should reduce val_nll, sign_acf_abs_error, and free drift without exceeding the 3756 free-parameter budget.",
+      "expected_direction": "decrease",
+      "models": [
+        "deepseek-flash"
+      ],
+      "origin_arms": [
+        "true_z_d"
+      ],
+      "origin_envs": [
+        "szse_exp_04"
+      ],
+      "origins": [
+        "deepseek-flash/szse_exp_04/true_z_d/c05"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_04"
+      ],
+      "pair_name": "szse_thinness",
+      "promotion_reasons": [
+        "tier2_stylized_response"
+      ],
+      "regime_hypothesis": "Metaorder splitting produces finite-lag (1..32) trade-sign autocorrelation and multi-scale flow persistence (session_flow_vr_32_4 ≈ 2.36). A geometric retention bank over the signed event stream r_m with r_m in (0.5, 0.995), read additively into the recurrent context, restores slow directional memory the GRU-60 cannot retain, and thus improves NLL and reduces spurious free drift. Expected to be ineffective or harmful when directional persistence is weak: high trade_to_top1_depth (queue-clearing aggression dominates over splitting), high cancel_to_limit_ratio (queue-reactivity rather than directional flow), high interarrival_cv2 or zero_wait_prob (arrival clustering dominates sign), and low |flow_sign_bias| (balanced, non-split flow). It also interacts with C02 (transient/permanent split) and C08 (innovation filtering): if the innovation channel already captures expected continuation, adding another slow mode double-counts and inflates variance.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C03",
+        "C02",
+        "C08"
+      ],
+      "source_sha256": "b935d000615854f7ae231f39d31301030fcc90c36c028e0d8bef7af017b0f0a7",
+      "target_metric": "val_nll_total",
+      "weaker_when_z_direction": "higher",
+      "weaker_when_z_metric": "interarrival_cv2"
+    },
+    {
+      "claim_id": "gpt-6.2-sol-szse_exp_01-shuffled_z_d-c05",
+      "data_regime_diagnosis": "Timing is the clearest residual to target: interarrival CV² is 1.224, slightly above the pool Q75 of 1.211, while the parent has 1.130 relative CV² error and 0.0172 absolute zero-wait rate error. These errors do not identify whether the parent over- or under-disperses waits, and the data do not distinguish self-excitation from changing arrival rates. Window sign ACF is near its finite-window null despite positive session persistence, so the profile does not make a strong case for another explicit flow-memory branch. Exhaustion is already zero.",
+      "expected_direction": "decrease",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "origin_arms": [
+        "shuffled_z_d"
+      ],
+      "origin_envs": [
+        "szse_exp_01"
+      ],
+      "origins": [
+        "gpt-6.2-sol/szse_exp_01/shuffled_z_d/c05"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_04"
+      ],
+      "pair_name": "szse_thinness",
+      "promotion_reasons": [],
+      "regime_hypothesis": "Add a rank-24 bilinear residual to B0's input encoder: multiply a projection of the current raw observation by a bounded projection of the signed-log previous-event fields, then project the product into the 32 GRU input channels before tanh. This lets the previous event change which observation features drive the recurrent update, without adding state or assuming a Hawkes process. Pre-registered prediction: paired validation dt_nll falls by at least 0.005, and the improvement is smaller in the lower half of windows ranked by observed-history interarrival CV² than in the upper half. Use only waits available before the scored prediction for that stratification. The interaction may add noise when arrival rates are nearly constant or when burstiness is driven by factors absent from the book and previous event. A timing gain alone is not a promotion: apply the stated tier thresholds and guardrails unchanged.",
+      "role": "open_innovation",
+      "selected_card_ids": [],
+      "source_sha256": "3bd49c27ad15492b3b199594fef04ed982faa56b74340a47cfde5bbdb19d93f1",
+      "target_metric": "dt_nll",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "interarrival_cv2"
+    },
+    {
+      "claim_id": "gpt-6.2-sol-szse_exp_02-shuffled_z_d-c05",
+      "data_regime_diagnosis": "Trades consume a median 50% of best-quote depth and 21.96% of quoted events move the midprice, both above the experiment-pool upper quartile. These are stronger distinguishing features than session flow persistence, which is positive but within the pool IQR. The parent never exhausts its book, so there is no observed viability deficit to recover. Its impact MAE is 0.232071 tick; the promoted flow-filter parent improved the impact proxy, but the ledger shows that further improvements in flow memory did not reliably improve fit.",
+      "expected_direction": "decrease",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "origin_arms": [
+        "shuffled_z_d"
+      ],
+      "origin_envs": [
+        "szse_exp_02"
+      ],
+      "origins": [
+        "gpt-6.2-sol/szse_exp_02/shuffled_z_d/c05"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_04"
+      ],
+      "pair_name": "szse_thinness",
+      "promotion_reasons": [
+        "tier2_stylized_response"
+      ],
+      "regime_hypothesis": "Keep the parent's flow filters and GRU, but replace the encoder-only book representation with an additive projection of a signed, depth-normalized touch transition. At unchanged prices measure queue-size differences; when a quote improves count the incoming touch depth, and when it retreats count the outgoing touch depth with a negative sign. This compares queues without treating two different price levels as the same queue. The transition is computed from the current and preceding observed books, and is zero on the first observation. Preregistered prediction: on at least six common valid paired days, dStylizedImpact <= -0.010 tick, with dNLL <= +0.005 and dExhaust <= +0.05. A smaller impact gain or a guardrail breach fails this prediction; fewer than six common valid days leave it untested. The gain should weaken in lower trade-to-depth regimes, where touch depletion conveys less information, and the feature may hurt if most touch changes reflect repricing unrelated to queue depletion.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C01"
+      ],
+      "source_sha256": "aa977f269e644320a7cd75253fdce4b491f95ee37a897cf84eb3dcc85263939a",
+      "target_metric": "stylized_impact_mae",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "trade_to_top1_depth"
+    },
+    {
+      "claim_id": "gpt-6.2-sol-szse_exp_03-shuffled_z_d-c04",
+      "data_regime_diagnosis": "The median window has no midprice shifts, and the median aggressive trade consumes only 0.000445 of best-quote depth. Yet 14.24% of parent rollouts exhaust, despite 98.985% quote availability, and best-three cancellation volume is relatively high against new limit volume (0.195 versus a pool median of 0.120). This motivates testing whether the parent underreacts to local queue thinning, not assuming that ordinary trades frequently clear the touch. Trade signs are persistent at the session scale, but within-window variance ratios are below the finite-window null, and the three rejected flow/impact edits all increased exhaustion.",
+      "expected_direction": "decrease",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "origin_arms": [
+        "shuffled_z_d"
+      ],
+      "origin_envs": [
+        "szse_exp_03"
+      ],
+      "origins": [
+        "gpt-6.2-sol/szse_exp_03/shuffled_z_d/c04"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_04"
+      ],
+      "pair_name": "szse_thinness",
+      "promotion_reasons": [
+        "tier2_stylized_response"
+      ],
+      "regime_hypothesis": "Keep B0's GRU and add a bounded queue-reactive residual to the context consumed by the unchanged heads. A shared nonlinear map reads log depth, depth relative to the same-side book mean, and distance from the same-side touch. An explicit thin-queue gate amplifies the correction for locally depleted queues, and a position-specific projection preserves bid/ask and level identity. The operator does not force replenishment or alter legal masks. Before evaluation, predict paired dExhaust <= -0.10, with dNLL <= +0.005 and dStylizedImpact <= +0.50 tick when available. A smaller exhaustion reduction misses this prediction even if another promotion criterion passes. Expect weaker gains at lower cancel_to_limit_ratio. The branch may hurt if thin queues are not predictive of the next event, or if rollout exhaustion originates mainly from systematic size errors rather than a missing queue-conditioned response.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C04"
+      ],
+      "source_sha256": "c4e6a482b356c82f7d31a5a314c981552ecd6e276f200f90a9edf4b4907b316f",
+      "target_metric": "exhausted_replicate_rate",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "cancel_to_limit_ratio"
+    },
+    {
+      "claim_id": "gpt-6.2-sol-szse_exp_04-d_only-c05",
+      "data_regime_diagnosis": "Profile Z is withheld, so the diagnosis is based on residuals, not an inferred market regime. The parent has a 36.1% rollout exhaustion rate and 25.70 ticks of free absolute drift. Neither establishes a directional bias, but together they motivate testing whether the update is too insensitive to the direction of pressure at the touch. The rejected c04 queue-conditioning trial reduced exhaustion by only 1.74 percentage points. This candidate instead tests a specific interaction: a given signed flow should matter more when displayed touch depth is thin.",
+      "expected_direction": "decrease",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "origin_arms": [
+        "d_only"
+      ],
+      "origin_envs": [
+        "szse_exp_04"
+      ],
+      "origins": [
+        "gpt-6.2-sol/szse_exp_04/d_only/c05"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_04"
+      ],
+      "pair_name": "szse_thinness",
+      "promotion_reasons": [
+        "tier2_stylized_response"
+      ],
+      "regime_hypothesis": "Keep the parent's excitation scan and GRU, but add a bounded multiplicative modulation of the encoder channels driven by signed previous flow divided by current displayed touch depth. At the same flow magnitude, the operator distinguishes thin from deep books; at the same depth, reversing flow reverses the modulation. This is a pressure proxy, not reconstructed OFI. It should be ineffective if the parent already learns this interaction and can hurt if post-event touch depth is a poor proxy for the liquidity that absorbed the event. Before evaluation, I predict paired dExhaust <= -0.10, with dNLL <= +0.005 and dStylizedImpact <= +0.50 tick when available. Missing the exhaustion threshold falsifies the predicted Tier 1 gain, even if another metric improves.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C01",
+        "C07"
+      ],
+      "source_sha256": "dfbe9a26175412bb056df386344c68c1869d3f3c3bf4b598468c23910074c899",
+      "target_metric": "exhausted_replicate_rate",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "trade_to_top1_depth"
+    },
+    {
+      "claim_id": "gpt-6.2-sol-szse_exp_04-true_z_d-c03",
+      "data_regime_diagnosis": "The median trade consumes half the best-quote depth (0.50 versus the pool median of 0.19), and the midprice moves on 21.96% of events (pool median 10.78%). The parent exhausts 34.03% of rollout replicates despite quotes being available on 98.62% of steps. This makes intermittent queue stress a plausible target, although the aggregate residuals do not identify the cause of exhaustion. The two provider errors supply no evidence for or against either prior edit.",
+      "expected_direction": "decrease",
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "origin_arms": [
+        "true_z_d"
+      ],
+      "origin_envs": [
+        "szse_exp_04"
+      ],
+      "origins": [
+        "gpt-6.2-sol/szse_exp_04/true_z_d/c03"
+      ],
+      "pair_anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_04"
+      ],
+      "pair_name": "szse_thinness",
+      "promotion_reasons": [
+        "tier2_stylized_response"
+      ],
+      "regime_hypothesis": "Add a shared queue-reactive residual before the existing GRU. For each side and level, encode log depth, its depth contrast with the next deeper queue, and a level coordinate; multiply the encoding by a bounded, learned depletion gate and mix the 20 ordered encodings into the parent input. This lets the same shallow-queue pattern be detected across levels without treating bid and ask as interchangeable at readout. Before evaluation, predict paired dExhaust <= -0.10, with dNLL <= +0.005 and dStylizedImpact <= +0.50 tick when available. The benefit should weaken toward zero or reverse on days with lower trade-to-top1 depth, where shallow queues are less likely to be consumed and the extra pathway may fit noise. Missing the exhaustion threshold or violating a guardrail falsifies the preregistered viability prediction.",
+      "role": "final_winner",
+      "selected_card_ids": [
+        "C04"
+      ],
+      "source_sha256": "c7068f2c1afe2ea9f2572000b669464a1ef25153ca3d0a47f9e6bc2a33020a58",
+      "target_metric": "exhausted_replicate_rate",
+      "weaker_when_z_direction": "lower",
+      "weaker_when_z_metric": "trade_to_top1_depth"
+    }
+  ],
+  "pairs": {
+    "szse_memory": {
+      "anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_01"
+      ],
+      "candidate_digests": [
+        "102c0cc66e2ff177ab9a579d14a5cdc969ae8796b0dc7a1f2f355a3021d7df5d",
+        "34b6f79ad2a182efde18b4d819a6e1e462cf4ef5864761e186358d8d4bdc3daa",
+        "6ea4aff7443c390605ebe20576fb6f7abac2dfb3dec78dc6dba6c4a487e78216",
+        "dc387feebe218ae61bbd765dcd8aca8648293a534a0bb7fce345157bdc6e3ac5"
+      ],
+      "symbols": [
+        "002024.SZ",
+        "000725.SZ"
+      ]
+    },
+    "szse_thinness": {
+      "anonymous_ids": [
+        "szse_exp_02",
+        "szse_exp_04"
+      ],
+      "candidate_digests": [
+        "3bd49c27ad15492b3b199594fef04ed982faa56b74340a47cfde5bbdb19d93f1",
+        "aa977f269e644320a7cd75253fdce4b491f95ee37a897cf84eb3dcc85263939a",
+        "b935d000615854f7ae231f39d31301030fcc90c36c028e0d8bef7af017b0f0a7",
+        "c4e6a482b356c82f7d31a5a314c981552ecd6e276f200f90a9edf4b4907b316f",
+        "c7068f2c1afe2ea9f2572000b669464a1ef25153ca3d0a47f9e6bc2a33020a58",
+        "dfbe9a26175412bb056df386344c68c1869d3f3c3bf4b598468c23910074c899"
+      ],
+      "symbols": [
+        "002024.SZ",
+        "000661.SZ"
+      ]
+    }
+  },
+  "reference_sha256": "548c520efb63cccff9567a22efdd4224ff3a5d126e6aba86d2eb0abd4dd47d35",
+  "schema": "szse-m4b1-loop2-transplant-v1"
+}

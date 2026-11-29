@@ -1,0 +1,18 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The training windows show strong negative sign_acf_sum_1_32 (median -0.302 vs i.i.d. null -0.298) but the session-level sign_acf_sum_1_32 is strongly positive (1.279 vs null 0), and session_flow_vr_32_4 is 2.00 vs null 1.0. This is the classic finite-window sign-autocorrelation artifact: within a 256-event window signs appear mean-reverting due to the deterministic -32/n bias, yet the full session exhibits strong multi-scale directional persistence (metaorder splitting). Parent residuals reflect this: flow_memory sign_acf_abs_error=0.0817 and memory_gap_64=0.0920 are the largest unaddressed memory errors, while dt_nll=2.226 and interarrival_cv2_rel_error=1.13 show the parent GRU conflates directional persistence with arrival clustering. The parent has a single GRU hidden state with no explicit multi-scale directional-retention channels and no separate time-clocked excitation, so it cannot represent both slow persistence (geometric scales up to lag ~32) and short-horizon mean reversion simultaneously.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Decompose the 60-dim recurrent state into (a) K multi-scale directional retention channels r_m in (0.5,0.995) driven by the signed flow/clock, each producing a bounded lag-projector feature, and (b) a subcritical self-exciting intensity channel driven by elapsed-time log-ratio, both fed to the shared 60-dim context. This should sharpen sign_acf/session-persistence readout and separate arrival clustering from directional signal. It should be useless or harmful when (i) interarrival is near-Poisson and session autocorrelation is weak (directional persistence absent), (ii) volume clock saturates and r_m collapse to identical scales, or (iii) zero-wait fraction is extremely high so dt is unreliable.",
+    "selected_card_ids": [
+      "C03",
+      "C06"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [
+      "c01"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "f7364aaeb5838b346901fcd7197090adbd7faebb377fdc48dd3d56b7b54ba0bd"
+}

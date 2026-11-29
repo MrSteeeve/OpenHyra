@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The median trade consumes half the best-quote depth (0.50 versus the pool median of 0.19), and the midprice moves on 21.96% of events (pool median 10.78%). The parent exhausts 34.03% of rollout replicates despite quotes being available on 98.62% of steps. This makes intermittent queue stress a plausible target, although the aggregate residuals do not identify the cause of exhaustion. The two provider errors supply no evidence for or against either prior edit.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a shared queue-reactive residual before the existing GRU. For each side and level, encode log depth, its depth contrast with the next deeper queue, and a level coordinate; multiply the encoding by a bounded, learned depletion gate and mix the 20 ordered encodings into the parent input. This lets the same shallow-queue pattern be detected across levels without treating bid and ask as interchangeable at readout. Before evaluation, predict paired dExhaust <= -0.10, with dNLL <= +0.005 and dStylizedImpact <= +0.50 tick when available. The benefit should weaken toward zero or reverse on days with lower trade-to-top1 depth, where shallow queues are less likely to be consumed and the extra pathway may fit noise. Missing the exhaustion threshold or violating a guardrail falsifies the preregistered viability prediction.",
+    "selected_card_ids": [
+      "C04"
+    ],
+    "target_metric": "exhausted_replicate_rate",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "c7068f2c1afe2ea9f2572000b669464a1ef25153ca3d0a47f9e6bc2a33020a58"
+}

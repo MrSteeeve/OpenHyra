@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Strong multiscale directional persistence: session_sign_acf_sum_1_32 median 1.94 vs iid null 0.0, session_flow_vr_32_4 median 2.44 vs null 1.0, yet finite-window sign_acf_sum_1_32 (-0.346) and flow_vr_32_4 (0.395) sit essentially at their finite-n nulls (-0.344, 0.457) — persistence is real but weak-to-moderate at 256-event scale and emerges over the full session. cancel_to_limit_ratio 0.140 (near pool 0.12), zero_wait_prob 0.0195 (near pool), trade_to_top1_depth 0.0064 (very small trades vs depth), midprice_shift_rate 0.0039 (quotes rarely move) — so the dominant defect for the GRU is stale directional memory: it cannot integrate multi-scale sign autocorrelation and its sign_acf_abs_error plus multi-step event NLL suffer. The B0 GRU retains a single hidden vector and cannot separate slow persistence from fast event noise, so it overreacts to single events.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Metaorder splitting creates a spectrum of retention scales in trade sign; a small bank of exponentially-retained signed-flow moments r_m in (0.5,0.995) with learned weights, appended to the GRU input, lets the encoder separate multi-scale persistence from instantaneous imbalance. Prediction-innovation gating (C08) prevents the GRU from overreacting to expected flow, and a slow transient (C02) separates persistent discovery from decay. Harmful when sign_acf is near the finite-window null (mean-reverting window) or arrival is essentially Poisson with no directional persistence — slow modes then leak stale bias into the next event distribution.",
+    "selected_card_ids": [
+      "C03",
+      "C08",
+      "C02"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "4b8bb73ea1f704c32fd78cd1c57df0362fe7bfcef843d5eea329a7f989a0a955"
+}

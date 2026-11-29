@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The dominant residual is flow memory: sign_acf_sum_1_32 is -0.218812 vs the finite-window i.i.d. null of about -0.310 at n=84, i.e. directional signs are materially MORE persistent than chance (null would be more negative), while flow_vr_32_4=0.611 is above the finite-window null ~0.544 — a finite-scale multi-scale directional persistence signature. The parent GRU only sees 60-scalar last-step state; sign_acf_abs_error=0.082 and memory_gap_64=0.094 confirm under-remembered flow direction. Meanwhile interarrival_cv2=1.207 (clustered, >1) and dt_nll residuals (2.35, cv2_rel_err=0.278) show bursty, non-Poisson arrival clustering that a plain GRU fixed timescale cannot reflect. The exploitable structure is a bank of geometric-retention trace filters over signed event flow (and call-arrival indicator) injected into the GRU input and read into head contexts, giving explicit multi-timescale finite-lag memory rather than relying on a single GRU leak.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Metaorder splitting and order-flow autocorrelation produce finite-lag persistence across scales (lags 1..32). Maintaining K geometric retention traces r_m^k of the signed trade direction (r_m in (0.5,0.995)) plus a parallel set over arrival events (self-exciting intensity) and adding their projections to the GRU input and to the head context lets the model match sign_acf and interarrival clustering directly. It should be ineffective or harmful when signs are near i.i.d. (weak_r/low decay) — the traces retain stale history and inflate variance — and when flow is genuinely persistent at all lags (no scale separation), so slow modes just lag true state.",
+    "selected_card_ids": [
+      "C03",
+      "C06",
+      "C08"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "higher",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "c3210705c16dd986bb102cba37d48f1f288e0b64a93791c875561edf04046a1c"
+}

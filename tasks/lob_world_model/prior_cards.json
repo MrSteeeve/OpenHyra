@@ -17,10 +17,10 @@
   },
   {
     "card_id": "C03",
-    "title": "Multiscale order-flow memory",
+    "title": "Multiscale directional persistence & autocorrelation",
     "citation": "Bouchaud, Farmer & Lillo (2009), https://arxiv.org/abs/0809.0822",
-    "mechanism_formula": "Order splitting gives sign autocorrelation C(lag) ~ lag^(-alpha); approximate by sum_m w_m*r_m^lag over geometric retention scales, optionally clocked by normalized volume v/mean_v.",
-    "regime_boundary": "Useful when persistence spans many lags and the model misses it; with weak persistence slow modes keep stale history and hurt event fit. No impact guarantee.",
+    "mechanism_formula": "Metaorder splitting creates finite-lag trade-sign autocorrelation; approximate multi-scale directional persistence by sum_m w_m*r_m^lag over geometric retention scales, optionally clocked by normalized volume v/mean_v.",
+    "regime_boundary": "Useful when directional persistence spans lags 1..32 and the model misses it; under weak autocorrelation slow modes retain stale history and hurt event fit. Finite-lag persistence is not asymptotic non-integrable long memory and carries no impact guarantee.",
     "numerical_guardrails": "r_m in (0.5, 0.995); bounded volume clock; stable causal affine updates within the shared state budget."
   },
   {

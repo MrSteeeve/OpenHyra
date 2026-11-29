@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The midprice moves on 12.94% of quoted events, above the SZSE pool median of 10.78%, even though the median aggressive trade consumes only 18.18% of best-quote depth. This motivates testing whether the lower tail of current touch depth matters more for rollout stability than the typical trade-to-depth ratio suggests. Ten-level book imbalance is also elevated (0.277 versus a pool Q75 of 0.244), so the same thin touch can sit in different surrounding depth profiles. The cancel-to-limit ratio is below the pool Q25, so the profile does not support diagnosing cancellation-driven exhaustion specifically. Parent residuals were withheld; no parent failure is assumed.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Add a shared nonlinear queue encoder whose output is gated by normalized depth: g = sigmoid(b - softplus(a) * (log1p(queue) - mean_side_log1p_depth)). The gate emphasizes locally thin queues, while the encoder sees absolute depth, relative depth, distance from the touch, and side. A side- and level-indexed projection adds this signal to the existing GRU input without changing its state or heads. Before evaluation, predict paired-day dExhaust <= -0.10 with dNLL <= +0.005 and, when present, point dStylizedImpact <= +0.50 tick. Missing the exhaustion threshold falsifies the predicted effect size even if another metric qualifies the model for promotion. Improvement should weaken at lower midprice shift rates if those rates reflect fewer depletion and repair episodes; the operator could hurt when thin queues are stable or thinness is already adequately encoded by the parent.",
+    "selected_card_ids": [
+      "C04"
+    ],
+    "target_metric": "exhausted_replicate_rate",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "midprice_shift_rate"
+  },
+  "source_sha256": "e1dc43613d8aabc04dfa582214b478ef694a20a6e310f89309b2498cf0d10526"
+}

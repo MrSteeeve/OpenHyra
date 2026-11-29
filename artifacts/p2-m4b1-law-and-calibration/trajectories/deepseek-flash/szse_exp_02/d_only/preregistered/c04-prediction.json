@@ -1,0 +1,20 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent residuals are dominated by temporal/flow-memory misfit rather than cross-sectional depth encoding: dt_nll=2.346 and interarrival_cv2_rel_error=0.278 are high, sign_acf_abs_error=0.082 and memory_gap_64=0.094 show the GRU misses finite-lag sign autocorrelation (stale-history retention), while rollout_viability is already saturated (exhausted_replicate_rate=0, available_quote_fraction=1). This is the classic profile where a single scalar forget gate (or a full free GRU state) erases useful directional registers along with obsolete ones. C10's keyed matrix erase/route lets each new quote/event rewrite only the keyed direction of a small matrix state while keeping route floors alive; but C10 alone targets the state-write path, and past C03/C02/C01 attempts failed on budget (28972>28000) and on forbidden helper names (previous_flow/volume_clock) rather than mechanism. Plan: reduce encoder/GRU width to free parameters and add a bounded residual read of a small finite-lag directional persistence bank (C03) with a C08-style innovation filter on the flow input, keeping full 60-scalar recurrent state under budget.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Sparse quote changes (high midprice shift rate) invalidate only part of the recurrent history; a matrix state S[B,10,6] with keyed erase/route S<-S*(I-beta k k^T)+beta v k^T (k L2-normalized, beta=sigmoid in (0.5,0.95), floors>=0.05) preserves stale-but-useful routes while rewriting the keyed direction. A small finite-lag directional persistence bank (3 geometric retentions r in (0.5,0.995)) supplies the GRU a signal that fixes sign_acf_abs_error and memory_gap_64 without stacking params. An innovation filter (predict-before-event, K=sigmoid(g, bias=-2), stable A) prevents permanent displacement accumulation from expected continuation. Ineffective/harmful when trades and quote changes are near-independent (sign_acf_sum_1_32 near 0 or flow_vr_32_4 near 1), when midprice rarely shifts (advection/erase has nothing to key on), or when zero_wait_prob is very high (no waiting time to excite).",
+    "selected_card_ids": [
+      "C10",
+      "C03",
+      "C08"
+    ],
+    "target_metric": "sign_acf_abs_error",
+    "unfold_ids": [
+      "c03",
+      "c02"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "sign_acf_sum_1_32"
+  },
+  "source_sha256": "f0f28a61a263982ec48781efea1156e9ea89ffa68726accb39b85e1bfb3d0aec"
+}

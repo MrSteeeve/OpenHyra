@@ -1,0 +1,13 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Ten-level depth imbalance bias (0.294) exceeds the experimental pool Q75 (0.244), while flow sign bias (0.160) is below the pool Q25 (0.198). This motivates separating the current book's side asymmetry from recent directional flow, but the absolute imbalance statistic does not identify the favored side or establish predictiveness. Window flow statistics are near their finite-window nulls; session statistics show positive finite-lag persistence, though below the pool Q25. Waiting-time CV² is near 1. No parent residuals were supplied, so none of these observations establish a parent failure.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the plain input projection with a book-conditioned multiplicative projection: x = tanh(Wr+b+(Ur) ⊙ tanh(Vq)), where r is the parent's raw feature vector and q contains signed bid-minus-ask cumulative depth ratios at all ten depth cutoffs. The signed modulation lets current asymmetry change how the encoder uses existing features, rather than treating imbalance only as an additive input or imposing bid-ask symmetry. The correction starts at zero, and the GRU and heads are unchanged. This should be ineffective or harmful if depth asymmetry is mostly a static session offset, is noisy, or is already captured by the parent. Pre-registered prediction: paired-day level NLL decreases, with a smaller gain on days with lower book imbalance bias. A nonnegative aggregate level-NLL delta falsifies the primary prediction; a gain that does not weaken at lower bias fails the moderator prediction. Promotion still requires the stated criteria and guardrails.",
+    "selected_card_ids": [],
+    "target_metric": "level_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "book_imbalance_bias"
+  },
+  "source_sha256": "58c2554f8f8cd23c3a304531fadf901c1254fbbff24e10492f05395a0329c9ba"
+}

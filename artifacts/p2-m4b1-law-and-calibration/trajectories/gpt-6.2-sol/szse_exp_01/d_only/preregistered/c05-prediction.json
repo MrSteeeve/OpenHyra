@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Regime statistics are withheld, so the arrival process cannot be classified directly. The clearest residual to target is timing: interarrival CV² relative error is 1.12965 and zero-wait rate error is 0.0172438. Neither unsigned error establishes that the parent underestimates clustering. Quote availability is 1.0 with zero exhaustion, so there is no observed viability deficit to recover. The rejected trials improved dt NLL by at most 0.003308 and did not directly test a dedicated arrival-history operator.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace six GRU state coordinates with six bounded arrival-history traces. A learned projection of the observed previous event supplies nonnegative drives u_t; the traces update as z_t = r*z_(t-1) + (1-r)*u_t, with fixed retentions from 0.25 to 0.97. The traces condition both the GRU and the existing heads, giving the timing head direct access to recent event history at multiple scales. This is a discrete observation-clock analogue of excitation, not a continuous-time Hawkes model. Before seeing results, predict paired dDt NLL <= -0.005 and a decrease in interarrival CV² relative error. A smaller timing gain or non-improving CV² error fails this joint prediction. The gain should weaken when arrivals are closer to constant-rate and independent, or when high CV² comes from slow rate shifts rather than recent-event dependence; in those cases the six displaced GRU coordinates may cost more than the traces add. Promotion still requires the stated tier thresholds and guardrails.",
+    "selected_card_ids": [
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "1309aecdf7742dc3e8558df4bc3fc13df87aacadac4adf6b07befd2e3e200243"
+}

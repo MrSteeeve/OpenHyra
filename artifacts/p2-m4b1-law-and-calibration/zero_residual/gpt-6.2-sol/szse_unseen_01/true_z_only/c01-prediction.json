@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Directional persistence is evident across continuous half-day sessions: the trade-sign ACF sum is 1.94 versus an i.i.d. null of 0, and the flow variance ratio is 2.44 versus a null of 1. The median 256-event window does not show the same excess: its ACF sum (-0.346) is near the finite-window null (-0.344), and its variance ratio (0.395) is below the approximate finite-window null (0.457). This supports testing a compact directional memory, not assuming strong continuation in every window. Median trades consume only 0.64% of best-quote depth, and only 0.39% of quoted events move the midprice, so persistent flow need not imply persistent price displacement. No parent residuals were supplied; the diagnosis does not establish that B0 misses this signal.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace four of the parent's GRU state coordinates with a bank of signed-flow exponential filters at fixed event-clock retentions 0.75, 0.90, 0.97, and 0.99. Each filter updates as m_t = r*m_(t-1) + (1-r)*tanh(previous_flow_t). The bank conditions the remaining 56 GRU units and is also exposed directly to the unchanged heads. It should make directional history easier to use without prescribing its price impact. It can hurt if flow reverses rapidly, if event counts are a poor proxy for the trade clock, or if B0 already captures the useful history. Pre-registered prediction: paired-day event NLL decreases versus B0, with a smaller gain on days with lower session flow variance ratios. A nonnegative paired event-NLL delta falsifies the primary prediction; an event-head gain alone does not qualify for promotion under the stated guardrails and tier thresholds.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "event_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "e6311076db71f3d2e91359b96060962311ee9f14194afeba52e5ff10e2caddf6"
+}

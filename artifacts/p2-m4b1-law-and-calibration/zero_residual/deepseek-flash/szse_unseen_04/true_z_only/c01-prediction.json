@@ -1,0 +1,19 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Profile Z shows strong finite-lag directional persistence (sign_acf_sum_1_32 -0.299 vs iid null -0.282; flow_vr_32_4 0.504 vs null 0.609, i.e. sub-diffusive/mean-reverting per-trade signed flow at 94.8-event windows) yet the full-session aggregates flip sign and magnitude (session_sign_acf_sum_1_32 1.171, session_flow_vr_32_4 1.888 vs null 1.0), so persistence lives on multi-scale volume-clock rather than calendar-trade lags and the B0 GRU has one fixed-dt hidden clock. Interarrival_cv2 is 1.17 (>1) -> bursty non-Poisson arrivals; midprice_shift_rate 0.129 and cancel_to_limit_ratio 0.098 both elevated -> frequent quote redistribution that misaligns level-indexed state with a fixed GRU hidden. trade_to_top1_depth 0.18 -> not deep. The GRU collapses all of this into 60 scalars updated identically per event, so multi-scale geometric retention and level-advection are unreachable; residual is expected to concentrate on dt_nll/event_nll and sign-acf realism.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the fixed-step GRU hidden with a two-clock state: (i) a fast previous-event channel, (ii) a bank of geometric retention filters (r_m in (0.5,0.995)) over signed flow, driven by a bounded volume clock v/mean_v (C03), and (iii) advect the ten-level queue state by observed best-quote displacement dk clipped to [-10,10] so level features stay registered after quote moves (C05). Sum of geometric scales approximates the finite-lag persistence that per-event GRU misses; advection removes level mis-registration after midprice shifts. Harmful when z-metrics collapse toward iid: if sign_acf_sum_1_32 approaches -0.282 (no persistence) the retention bank contributes stale slow modes that over-smooth; if midprice_shift_rate -> 0 the advection operator is identity and its params become noise.",
+    "selected_card_ids": [
+      "C03",
+      "C05"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [
+      "C03",
+      "C05"
+    ],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "midprice_shift_rate"
+  },
+  "source_sha256": "47c90b5bed6895c16be17d16607d9071bfc4b22e995eee7fae9d720fff2fd7c9"
+}

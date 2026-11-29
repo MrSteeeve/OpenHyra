@@ -22,8 +22,9 @@ from stochopia.common import atomic_write_json
 from tasks.lob_world_model.call_budget import BudgetExceededError, CallBudgetGuard
 from tasks.lob_world_model.contracts import Messages, ProviderReply, Transport
 from tasks.lob_world_model.discovery_loop import (
-    PROMPT_CAP, SEED_SOURCE, SOURCE_TOKEN_CAP, DiscoveryLoop, View, build_messages, source_hash,
+    PROMPT_CAP, SEED_SOURCE, DiscoveryLoop, View, build_messages, source_hash,
 )
+SOURCE_TOKEN_CAP = 1050  # historical M4b preregistered constant
 from tasks.lob_world_model.folding_ledger import STYLIZED_CF, FoldingLedger
 from tasks.lob_world_model.gate import CandidateGate
 from tasks.lob_world_model.prior_cards import shuffled_cards

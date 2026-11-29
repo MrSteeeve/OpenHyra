@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The parent never exhausts in the supplied rollouts and maintains full quote availability, so depletion-induced rollout failure is not the target. The actionable structural gap is that identical signed-flow histories produce identical explicit traces regardless of current queue depth. The parent can learn depth interactions indirectly through its encoder and GRU, but its direct trace readout is depth-blind. The level NLL of 1.8813 leaves room to test this interaction; it does not establish a depth-conditioned error by itself. Z is withheld, so thin-touch frequency is unknown.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace the depth-blind trace readout with a bounded multiplicative interaction: encode the current bid and ask queues with shared weights, pool each side with touch-heavy weights, and use both summaries to scale the 12 trace-readout channels by 1 + 0.5*tanh(g). Zero-initialize the gate's final layer so the operator starts as the parent readout. Before results, predict paired dLevelNLL <= -0.003 under the stated guardrails; a smaller gain or a guardrail violation fails this prediction. The gain should weaken when trades are small relative to touch depth, or when the parent GRU already captures the relevant queue-flow interaction. This head-level prediction is a diagnostic, not a substitute for the promotion criteria.",
+    "selected_card_ids": [
+      "C04"
+    ],
+    "target_metric": "level_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "trade_to_top1_depth"
+  },
+  "source_sha256": "c24d04097229971e6be83d538ed0edf5f959331e01aa10f6d1c60f19ab653054"
+}

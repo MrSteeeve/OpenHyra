@@ -1,0 +1,38 @@
+{
+  "approved": {
+    "000725.SZ": [
+      "102c0cc66e2ff177ab9a579d14a5cdc969ae8796b0dc7a1f2f355a3021d7df5d",
+      "34b6f79ad2a182efde18b4d819a6e1e462cf4ef5864761e186358d8d4bdc3daa",
+      "548c520efb63cccff9567a22efdd4224ff3a5d126e6aba86d2eb0abd4dd47d35",
+      "6ea4aff7443c390605ebe20576fb6f7abac2dfb3dec78dc6dba6c4a487e78216",
+      "dc387feebe218ae61bbd765dcd8aca8648293a534a0bb7fce345157bdc6e3ac5"
+    ],
+    "002024.SZ": [
+      "102c0cc66e2ff177ab9a579d14a5cdc969ae8796b0dc7a1f2f355a3021d7df5d",
+      "34b6f79ad2a182efde18b4d819a6e1e462cf4ef5864761e186358d8d4bdc3daa",
+      "548c520efb63cccff9567a22efdd4224ff3a5d126e6aba86d2eb0abd4dd47d35",
+      "6ea4aff7443c390605ebe20576fb6f7abac2dfb3dec78dc6dba6c4a487e78216",
+      "dc387feebe218ae61bbd765dcd8aca8648293a534a0bb7fce345157bdc6e3ac5"
+    ]
+  },
+  "dev_status": {
+    "000725.SZ": {
+      "102c0cc66e2ff177ab9a579d14a5cdc969ae8796b0dc7a1f2f355a3021d7df5d": "VALID",
+      "34b6f79ad2a182efde18b4d819a6e1e462cf4ef5864761e186358d8d4bdc3daa": "VALID",
+      "548c520efb63cccff9567a22efdd4224ff3a5d126e6aba86d2eb0abd4dd47d35": "VALID",
+      "6ea4aff7443c390605ebe20576fb6f7abac2dfb3dec78dc6dba6c4a487e78216": "VALID",
+      "dc387feebe218ae61bbd765dcd8aca8648293a534a0bb7fce345157bdc6e3ac5": "VALID"
+    },
+    "002024.SZ": {
+      "102c0cc66e2ff177ab9a579d14a5cdc969ae8796b0dc7a1f2f355a3021d7df5d": "VALID",
+      "34b6f79ad2a182efde18b4d819a6e1e462cf4ef5864761e186358d8d4bdc3daa": "VALID",
+      "548c520efb63cccff9567a22efdd4224ff3a5d126e6aba86d2eb0abd4dd47d35": "VALID",
+      "6ea4aff7443c390605ebe20576fb6f7abac2dfb3dec78dc6dba6c4a487e78216": "VALID",
+      "dc387feebe218ae61bbd765dcd8aca8648293a534a0bb7fce345157bdc6e3ac5": "VALID"
+    }
+  },
+  "symbols": [
+    "002024.SZ",
+    "000725.SZ"
+  ]
+}

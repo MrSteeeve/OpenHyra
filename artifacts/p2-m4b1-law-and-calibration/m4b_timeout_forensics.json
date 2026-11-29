@@ -1,0 +1,1002 @@
+{
+  "api_calls": 0,
+  "calibrated_promoted_count": 2,
+  "calibrated_stepping_stone_count": 0,
+  "candidates": [
+    {
+      "arm": "d_only",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "REJECTED",
+      "cand_id": "c03",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": 0.001923579564154898,
+          "interval": [
+            -0.0005182272562134863,
+            0.004100886063228346
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": 0.012152777777777776,
+          "interval": [
+            -0.03125000000000001,
+            0.052083333333333336
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": -0.00023340678023067488,
+          "interval": [
+            -0.011123061285288689,
+            0.010131632450140126
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": 0.012828203985623196,
+          "interval": [
+            0.0063055226188330205,
+            0.01989080517559595
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_01",
+      "failure_reason": null,
+      "legacy_promotion": "REJECTED",
+      "max_seed_fit_seconds": 84.23,
+      "parent_id": "c02",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        83.95,
+        83.74,
+        84.23
+      ],
+      "selected_card_ids": [
+        "C03",
+        "C02"
+      ],
+      "slot": "szse_exp_01/d_only/c03",
+      "source_sha256": "5b3e68b712d433fbba002543c01c91c17aedbfc26dacd7fdd12b1a073a5bc195"
+    },
+    {
+      "arm": "d_only",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "REJECTED",
+      "cand_id": "c04",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": 0.00012499867961054031,
+          "interval": [
+            -5.47440494264075e-05,
+            0.0002987042347731542
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": 0.010416666666666666,
+          "interval": [
+            0.0,
+            0.027777777777777776
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": 0.013888888888888888,
+          "interval": [
+            -0.0026041666666666644,
+            0.03213975694444433
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": 0.0013783358140318572,
+          "interval": [
+            -0.003267274805440615,
+            0.005933940907248208
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": -0.0006431836345971812,
+          "interval": [
+            -0.0015177598008924284,
+            0.00011632199659722952
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_01",
+      "failure_reason": null,
+      "legacy_promotion": "REJECTED",
+      "max_seed_fit_seconds": 94.85,
+      "parent_id": "c02",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        91.18,
+        93.91,
+        94.85
+      ],
+      "selected_card_ids": [
+        "C08",
+        "C02"
+      ],
+      "slot": "szse_exp_01/d_only/c04",
+      "source_sha256": "28f943a23a2f1657a8b2aaaaa0b87034ea6b3c21b12f2ef46d50ff62f9a5d243"
+    },
+    {
+      "arm": "d_only",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "REJECTED",
+      "cand_id": "c05",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": 0.00015473480049758384,
+          "interval": [
+            8.21357651199691e-06,
+            0.0002941821143723607
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": 1.4456028966473392e-19,
+          "interval": [
+            -0.013910590277777777,
+            0.013020833333333334
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": -0.0007562930094865925,
+          "interval": [
+            -0.00345322317496363,
+            0.0015608121439975606
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": -0.00032328044428016806,
+          "interval": [
+            -0.0009103562108555414,
+            0.0001816992086597781
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_01",
+      "failure_reason": null,
+      "legacy_promotion": "REJECTED",
+      "max_seed_fit_seconds": 99.65,
+      "parent_id": "c02",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        99.34,
+        99.65,
+        76.28
+      ],
+      "selected_card_ids": [
+        "C02",
+        "C01"
+      ],
+      "slot": "szse_exp_01/d_only/c05",
+      "source_sha256": "440e7ed041cea5c85a7cb13aa207c8c399e17e12363ddffa02c450a97e88cdd2"
+    },
+    {
+      "arm": "shuffled_z_d",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "REJECTED",
+      "cand_id": "c02",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": 0.0006708950877580833,
+          "interval": [
+            -0.0008525811768097598,
+            0.002479616472917569
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": -0.056423611111111105,
+          "interval": [
+            -0.11458333333333333,
+            -0.0008463541666667843
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": 0.0014979350670627004,
+          "interval": [
+            -0.006943402615738025,
+            0.009601304172203572
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": 0.020360082423010722,
+          "interval": [
+            0.01086282122150534,
+            0.030257831459522905
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_01",
+      "failure_reason": null,
+      "legacy_promotion": "REJECTED",
+      "max_seed_fit_seconds": 115.82,
+      "parent_id": "B0",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        115.82,
+        106.62,
+        109.82
+      ],
+      "selected_card_ids": [
+        "C01"
+      ],
+      "slot": "szse_exp_01/shuffled_z_d/c02",
+      "source_sha256": "07d31237e0ab286b97f8cc5af51fab04f7497530a75fc595384dab5bf163786c"
+    },
+    {
+      "arm": "true_z_d",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "REJECTED",
+      "cand_id": "c04",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": -0.00415557567969856,
+          "interval": [
+            -0.00817516429071293,
+            -0.0013753705902624105
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": 0.024305555555555556,
+          "interval": [
+            0.006076388888888889,
+            0.04513888888888889
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": -0.0008906857590802938,
+          "interval": [
+            -0.006062061134954182,
+            0.004414244777749636
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": -0.002734103468324737,
+          "interval": [
+            -0.007871439162486513,
+            0.001277710571345411
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_01",
+      "failure_reason": null,
+      "legacy_promotion": "REJECTED",
+      "max_seed_fit_seconds": 114.67,
+      "parent_id": "c03",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        114.67,
+        112.81,
+        113.4
+      ],
+      "selected_card_ids": [
+        "C08",
+        "C01"
+      ],
+      "slot": "szse_exp_01/true_z_d/c04",
+      "source_sha256": "fb445350a19a7ff02af3a43217904ed07ad3f4046033dae142c452b6518202da"
+    },
+    {
+      "arm": "d_only",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "REJECTED",
+      "cand_id": "c02",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": 0.0031029045706281546,
+          "interval": [
+            0.0014529460118132757,
+            0.004886435193118073
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": -0.008680555555555558,
+          "interval": [
+            -0.07552083333333333,
+            0.05902777777777777
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": 0.002563442832395936,
+          "interval": [
+            -0.006165732326305641,
+            0.013348371219201445
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": 0.00460579670625975,
+          "interval": [
+            0.0005510151000017339,
+            0.009646286779973751
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_02",
+      "failure_reason": null,
+      "legacy_promotion": "REJECTED",
+      "max_seed_fit_seconds": 108.31,
+      "parent_id": "B0",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        96.8,
+        108.31,
+        88.55
+      ],
+      "selected_card_ids": [
+        "C02"
+      ],
+      "slot": "szse_exp_02/d_only/c02",
+      "source_sha256": "79f41fd8f70fcc6423fe247a268fac24b143f571814729ff96cfb26ec947712e"
+    },
+    {
+      "arm": "true_z_d",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "REJECTED",
+      "cand_id": "c02",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": -0.0012555221913130854,
+          "interval": [
+            -0.0024586764831370043,
+            -0.00025499907294360526
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": 0.0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": 0.008680555555555552,
+          "interval": [
+            -0.060763888888888895,
+            0.0833550347222221
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": -0.0062082363869898766,
+          "interval": [
+            -0.02167985395838607,
+            0.009682717986566983
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": -0.004968544759962927,
+          "interval": [
+            -0.008158486172965815,
+            -0.002137254972895391
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_02",
+      "failure_reason": null,
+      "legacy_promotion": "REJECTED",
+      "max_seed_fit_seconds": 120.72,
+      "parent_id": "B0",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        120.44,
+        120.72,
+        119.63
+      ],
+      "selected_card_ids": [
+        "C03",
+        "C08"
+      ],
+      "slot": "szse_exp_02/true_z_d/c02",
+      "source_sha256": "b0f1d81691358624f97ff6238ef8ee7bb405e2937b25ff24e37a6d60e1f6db64"
+    },
+    {
+      "arm": "true_z_d",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "REJECTED",
+      "cand_id": "c04",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": 0.0005904625322394145,
+          "interval": [
+            -0.0006325686602231178,
+            0.0018708800070948715
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": 0.006944444444444444,
+          "interval": [
+            0.0,
+            0.020833333333333332
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": -0.03125000000000001,
+          "interval": [
+            -0.10503472222222222,
+            0.041666666666666664
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": 0.0009092355657707163,
+          "interval": [
+            -0.013811102020985674,
+            0.016173570201291548
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": 0.00497863604908666,
+          "interval": [
+            0.002275019066034604,
+            0.008165327683627753
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_02",
+      "failure_reason": null,
+      "legacy_promotion": "REJECTED",
+      "max_seed_fit_seconds": 138.31,
+      "parent_id": "B0",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        124.67,
+        138.31,
+        137.31
+      ],
+      "selected_card_ids": [
+        "C10"
+      ],
+      "slot": "szse_exp_02/true_z_d/c04",
+      "source_sha256": "e540e871bca43c5084b398343fd9810b2494e1341bb926c82e6be69945f07c7e"
+    },
+    {
+      "arm": "d_only",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "REJECTED",
+      "cand_id": "c02",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": 0.005058953687334851,
+          "interval": [
+            0.002165535062488184,
+            0.008446978231917993
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": 0.052083333333333336,
+          "interval": [
+            -0.020833333333333332,
+            0.13194444444444442
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": 0.019675925925925947,
+          "interval": [
+            -0.8622974537037037,
+            0.964142071759259
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": 0.19678803416422075,
+          "interval": [
+            -0.08321948420046042,
+            0.46746338460566733
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": 0.0173478138327355,
+          "interval": [
+            0.010046838259023862,
+            0.02511893514632707
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_03",
+      "failure_reason": null,
+      "legacy_promotion": "REJECTED",
+      "max_seed_fit_seconds": 116.27,
+      "parent_id": "B0",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        116.27,
+        85.28,
+        115.78
+      ],
+      "selected_card_ids": [
+        "C02"
+      ],
+      "slot": "szse_exp_03/d_only/c02",
+      "source_sha256": "417d850bdb6c2faf81bb19de1c28e8b03f311d3b978f5e739f4f9e74bfde1753"
+    },
+    {
+      "arm": "d_only",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "REJECTED",
+      "cand_id": "c03",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": 0.00179831188443443,
+          "interval": [
+            2.505373281083227e-05,
+            0.0035168474742066336
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": 0.052083333333333336,
+          "interval": [
+            0.006944444444444447,
+            0.10416666666666667
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": -0.40827546296296297,
+          "interval": [
+            -1.1462239583333333,
+            0.32928964120370363
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": -0.01790906525672668,
+          "interval": [
+            -0.22588446570968393,
+            0.2022450163444344
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": 0.0031386600004812415,
+          "interval": [
+            -0.0011406937135630458,
+            0.0077800965759116355
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_03",
+      "failure_reason": null,
+      "legacy_promotion": "REJECTED",
+      "max_seed_fit_seconds": 112.47,
+      "parent_id": "B0",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        110.94,
+        110.84,
+        112.47
+      ],
+      "selected_card_ids": [
+        "C08"
+      ],
+      "slot": "szse_exp_03/d_only/c03",
+      "source_sha256": "f59581824ef87e2b5a6aa5fd73a51eb013ff1c0ba33e76e59f5e982af891ea49"
+    },
+    {
+      "arm": "d_only",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "REJECTED",
+      "cand_id": "c05",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": 0.0019974259894563287,
+          "interval": [
+            9.082486652194263e-05,
+            0.0038747104437656787
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": 0.04861111111111111,
+          "interval": [
+            0.01736111111111111,
+            0.08333333333333333
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": -0.2994791666666666,
+          "interval": [
+            -1.0304542824074074,
+            0.3807653356481468
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": 1.2531979896711192,
+          "interval": [
+            -0.15544760953966247,
+            3.7189818758286486
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": 0.0012551402544780377,
+          "interval": [
+            -0.0006293397791449144,
+            0.002967128747814923
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_03",
+      "failure_reason": null,
+      "legacy_promotion": "REJECTED",
+      "max_seed_fit_seconds": 117.6,
+      "parent_id": "B0",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        117.6,
+        114.46,
+        117.59
+      ],
+      "selected_card_ids": [
+        "C08"
+      ],
+      "slot": "szse_exp_03/d_only/c05",
+      "source_sha256": "5f099e1ae9c92bb13bfe83cf8fc83d7d8aaa2c2e4f8e972a2af20734327b806d"
+    },
+    {
+      "arm": "d_only",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "REJECTED",
+      "cand_id": "c01",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": 0.0007360496633836237,
+          "interval": [
+            -0.001214086959268266,
+            0.003029306537770992
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": 0.020833333333333343,
+          "interval": [
+            -0.04166666666666666,
+            0.07986111111111112
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": 0.21672453703703712,
+          "interval": [
+            -1.0700520833333333,
+            1.7498987268518515
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": 0.14976237960459823,
+          "interval": [
+            -0.6762938146305154,
+            0.8581588605854731
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": 0.010161628249057161,
+          "interval": [
+            0.004625253736914714,
+            0.01609287260497236
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_04",
+      "failure_reason": null,
+      "legacy_promotion": "REJECTED",
+      "max_seed_fit_seconds": 94.76,
+      "parent_id": "B0",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        94.76,
+        94.08,
+        94.17
+      ],
+      "selected_card_ids": [
+        "C04"
+      ],
+      "slot": "szse_exp_04/d_only/c01",
+      "source_sha256": "728720a1ae9af0a6db901d96ac3bb117601acf6831010174b8ea6e4032e00378"
+    },
+    {
+      "arm": "shuffled_z_d",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "PROMOTED:tier2_stylized_response",
+      "cand_id": "c03",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": -0.0013658108802379425,
+          "interval": [
+            -0.003708075952883445,
+            0.0008873724677997159
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": -0.06250000000000001,
+          "interval": [
+            -0.12847222222222224,
+            0.006944444444444441
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": 0.09606481481481473,
+          "interval": [
+            -1.6932942708333338,
+            1.7815610532407409
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": -0.37432046441654937,
+          "interval": [
+            -1.4705620521687452,
+            0.6870059086494927
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": -0.002562167114219379,
+          "interval": [
+            -0.00807276800252633,
+            0.004045153985668675
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_04",
+      "failure_reason": null,
+      "legacy_promotion": "PROMOTED:objective_improvement",
+      "max_seed_fit_seconds": 133.75,
+      "parent_id": "c02",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        133.02,
+        133.75,
+        133.68
+      ],
+      "selected_card_ids": [
+        "C08",
+        "C03"
+      ],
+      "slot": "szse_exp_04/shuffled_z_d/c03",
+      "source_sha256": "7ddfb5fd57ebf70074a9982c5cc2b746ae6500a2fc0364cfad05642ecb2b3648"
+    },
+    {
+      "arm": "shuffled_z_d",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "REJECTED",
+      "cand_id": "c04",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": 0.0015546711466990122,
+          "interval": [
+            -0.00030779588257013045,
+            0.0037568509603382516
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": 0.01736111111111111,
+          "interval": [
+            -0.027777777777777773,
+            0.0625
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": 0.7989004629629628,
+          "interval": [
+            -1.018793402777778,
+            2.771585648148148
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": 0.4683893400371348,
+          "interval": [
+            -0.3156442563587463,
+            1.2583964010641722
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": 0.00037043586794542155,
+          "interval": [
+            -0.003593423824094203,
+            0.004698308687482827
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_04",
+      "failure_reason": null,
+      "legacy_promotion": "REJECTED",
+      "max_seed_fit_seconds": 127.18,
+      "parent_id": "c02",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        125.33,
+        125.76,
+        127.18
+      ],
+      "selected_card_ids": [
+        "C03",
+        "C02"
+      ],
+      "slot": "szse_exp_04/shuffled_z_d/c04",
+      "source_sha256": "f5c748a2a7c03536f1a47bd30bf297d7b7bba1555c764b9678e2611b2aa47ba8"
+    },
+    {
+      "arm": "true_z_d",
+      "b4_t256_gate_note": "PASS (<=2.5s)",
+      "b4_t256_gate_passed": true,
+      "calibrated_promotion": "PROMOTED:tier1_generative_stability",
+      "cand_id": "c01",
+      "dev_deltas": {
+        "dt_nll": {
+          "estimate": 0.0004920722778642972,
+          "interval": [
+            -0.0013450997540935465,
+            0.0024284078362506287
+          ],
+          "paired_days": 12
+        },
+        "exhausted_replicate_rate": {
+          "estimate": -0.10763888888888885,
+          "interval": [
+            -0.16319444444444442,
+            -0.05902777777777776
+          ],
+          "paired_days": 12
+        },
+        "post_stop_relaxation_delta": {
+          "estimate": 0.8391203703703703,
+          "interval": [
+            -0.6250361689814817,
+            2.39718605324074
+          ],
+          "paired_days": 12
+        },
+        "stylized_impact_mae": {
+          "estimate": -0.7386568796598008,
+          "interval": [
+            -1.7896699178288031,
+            0.16540856706195903
+          ],
+          "paired_days": 12
+        },
+        "val_nll_total": {
+          "estimate": -0.007220919223284901,
+          "interval": [
+            -0.015234354368244078,
+            0.00034984959524494497
+          ],
+          "paired_days": 12
+        }
+      },
+      "env_id": "szse_exp_04",
+      "failure_reason": null,
+      "legacy_promotion": "PROMOTED:objective_improvement",
+      "max_seed_fit_seconds": 142.72,
+      "parent_id": "B0",
+      "replay_900s_status": "VALID",
+      "seed_fit_seconds": [
+        142.72,
+        124.12,
+        124.11
+      ],
+      "selected_card_ids": [
+        "C05",
+        "C04"
+      ],
+      "slot": "szse_exp_04/true_z_d/c01",
+      "source_sha256": "044c689aa4e0f4983454a34583162be5ec119d4fb5d98bc1adc25e88885c2b48"
+    }
+  ],
+  "concurrency": {
+    "max_parallel_candidates": 2,
+    "max_worker_procs": 4
+  },
+  "diverged_or_runtime_error_count": 0,
+  "exceeded_900s_slow_loop_count": 0,
+  "legacy_promoted_count": 2,
+  "m4b_source_bundle": "p2-m4b-szse-formal",
+  "schema": "szse-m4b1-gpt-timeout-forensics-v1",
+  "survived_valid_count": 15,
+  "total_gpt_seed103_timeouts": 15,
+  "train_budget_seconds": 900.0
+}

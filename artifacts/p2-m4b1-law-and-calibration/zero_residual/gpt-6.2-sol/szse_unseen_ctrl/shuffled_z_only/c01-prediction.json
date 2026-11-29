@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The strongest directional signal is at the session scale: the sign ACF sum is 1.937 and the flow variance ratio is 2.438, both above their i.i.d. nulls and within the SZSE pool IQR. In 256-event windows, the sign ACF sum (-0.346) is near its finite-window null (-0.344), and the variance ratio (0.395) is below its finite-window null (0.457). This supports testing a persistent flow feature, but not assuming persistence is visible in every window or that the parent misses it. Meanwhile, median trade-to-touch depth (0.00643) and midprice shift rate (0.00392) are both below the pool's lower quartile, making flow persistence a better candidate for predicting event marks than for predicting quote displacement. Parent residuals are unavailable.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Reserve four state channels for normalized exponential traces of bounded signed previous flow, m_t = r*m_{t-1} + (1-r)*tanh(flow_t), with event-clock retentions 0.70, 0.90, 0.97 and 0.99. Feed the traces into the GRU and expose them directly to the inherited heads. Before seeing results, predict a negative paired-day candidate-minus-parent event NLL delta. A nonnegative delta falsifies that prediction; even a negative delta does not by itself meet the promotion criteria. The gain should weaken on days with lower session flow variance ratios. The traces can hurt if directions reverse faster than the traces decay, or if the parent already represents the useful persistence and benefits more from its four extra GRU channels. The traces are reset with model state and do not recover history before a window starts.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "event_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "c138342e5cecae9b2bbe81c898f33f87e49eeb92dca5bfbabc5f1aec23d5430b"
+}

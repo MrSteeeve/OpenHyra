@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent leaves clear structure on the table: sign_acf_abs_error=0.0817 and memory_gap_64=0.0920 show the GRU at width 60/32-input is not capturing finite-lag trade-sign persistence that the profile reports as strongly negative-in-window (sign_acf_sum_1_32 median -0.431 vs null -0.408) yet strongly positive at session scale (session_sign_acf_sum_1_32 3.638 vs pool 1.591) with session_flow_vr_32_4 3.294 vs 2.263 pool — i.e. multi-scale directional persistence that a single scalar GRU readout likely stales. Residual: timing clustering is the worst offender (interarrival_cv2_rel_error=1.13, dt_nll=2.226) but the parent already has no explicit intensity state; flow_memory_gap_64 is the cleanest single exploitable structure because it directly maps to C03 and does not require touching legality of event heads.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Multi-scale causal affine retention of signed event direction (C03): expose the GRU output not only as h_t but as a small bank of geometrically-retained directional modes r_m in (0.5,0.995) computed from observed previous_event signs convolved with volume clock, then augment context [B,60] with a bounded innovation-filtered continuation readout (C08-lite: predict-before-update term subtracted) so the shared heads receive a stable, denoised persistence signal instead of having to free-code it inside a width-60 GRU whose slow modes stale. Ineffective or harmful when trade signs are near i.i.d. (sign_acf_sum_1_32 near null -0.408 and flow_vr_32_4 near 0.28), when the volume clock is flat (cancel_to_limit_ratio near 0, midprice_shift_rate near 0), or when trades are tiny relative to depth (trade_to_top1_depth near 0) so persistence carries no impact information.",
+    "selected_card_ids": [
+      "C03",
+      "C08",
+      "C02"
+    ],
+    "target_metric": "val_nll_total",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "cd649fb16f7f54f8e0bf4dab57966e90d17c039983c21c7bb36ae8a6295cd1a0"
+}

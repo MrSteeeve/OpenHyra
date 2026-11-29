@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Directional persistence is clearer across continuous half-day sessions than inside 256-event windows. The session sign ACF sum is 1.796 versus an i.i.d. null of 0, and the session flow variance ratio is 2.348 versus a null of 1. The corresponding window statistics (-0.292 and 0.487) are only modestly above their finite-window nulls (-0.344 and 0.457), with wide IQRs. This supports testing finite-scale flow memory, not assuming persistent flow in every window or inferring permanent price impact. Parent residuals are unavailable, so a directional-memory deficit is a hypothesis, not an observed failure.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace four of the parent's 60 GRU state channels with fixed-retention signed-flow traces. Each trace updates as m[t] = r*m[t-1] + (1-r)*tanh(previous_flow(obs[t])), with r in {0.50, 0.80, 0.94, 0.98}. Feed the updated traces to both the 56-channel GRU and the unchanged heads. The retentions are measured in observed book events, not trades. Preregistered prediction: paired-day event NLL decreases relative to B0, with a smaller gain on lower-session-flow-VR days. A nonnegative paired event-NLL delta falsifies the primary prediction. When flow reverses quickly, slow traces can retain stale direction; if B0 already captures the relevant history, replacing four adaptive channels may instead hurt. An event-head gain alone does not qualify the candidate for promotion.",
+    "selected_card_ids": [
+      "C03"
+    ],
+    "target_metric": "event_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_flow_vr_32_4"
+  },
+  "source_sha256": "2759e7670fb379e89ef2973d60ecbc45a7b7fb9137779ddbd27774e9801ee6e3"
+}

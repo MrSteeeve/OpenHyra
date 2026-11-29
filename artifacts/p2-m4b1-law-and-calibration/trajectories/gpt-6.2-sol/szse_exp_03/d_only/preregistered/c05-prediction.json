@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "The market profile is withheld, so the strongest evidence is a timing mismatch, not an observed bursty regime. The parent has dt_nll=2.36634, interarrival CV² relative error=0.398397, and zero-wait rate error=0.0316447. These errors motivate testing event-conditioned timing persistence, but do not establish whether the parent underestimates or overestimates clustering. The rejected c03 trial targeted directional memory and worsened exhaustion despite a small NLL improvement; it does not establish that timing memory is already captured.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace six of the parent's 60 GRU coordinates with bounded event-conditioned traces. Let m_t be six sigmoid outputs computed from the previous event and set a_t = r * a_(t-1) + (1-r) * m_t, with fixed per-event retentions from 0.25 to 0.97. Concatenate the traces with the 54-dimensional GRU output so the legal timing and event heads can read them directly. This is an event-clock approximation, not a continuous-time Hawkes likelihood: it tests whether recent event composition predicts waiting times at multiple horizons. It should help less, or hurt through lost GRU capacity, when arrivals are close to constant-rate and independent of recent marks. Before evaluation, predict paired dDtNLL <= -0.010 and dNLL <= -0.008, with dExhaust <= +0.05 and dStylizedImpact <= +0.50 tick when available. Missing the timing threshold falsifies the primary mechanism prediction even if another metric qualifies the model for promotion.",
+    "selected_card_ids": [
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "95c9c8f0563f3da34606bc1c91ba21b9c3e8c55ea55b6911c1de450f0a8bdc50"
+}

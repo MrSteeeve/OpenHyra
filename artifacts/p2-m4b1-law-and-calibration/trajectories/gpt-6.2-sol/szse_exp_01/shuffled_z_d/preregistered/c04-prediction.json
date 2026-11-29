@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Timing is the clearest residual to target: interarrival CV² is 1.224, above the pool Q75 of 1.211, and the parent's rollout CV² relative error is 1.130. Zero-wait probability is within the pool IQR, so the evidence favors testing burst dynamics rather than just adjusting the zero-wait rate. CV² alone does not distinguish excitation from rate nonstationarity. Session trade signs are persistent, but both session persistence measures are below pool Q25, the windowed measures do not exceed their finite-window nulls, and c03 worsened both total NLL and G64. There is no observed exhaustion to recover.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace four GRU coordinates with a bounded event-clock excitation bank: a_t = r*a_(t-1) + (1-r)*m_t, where m_t comprises positive and negative marks from already-observed previous flow, each tracked at two retention scales. A bounded projection conditions the GRU, and the excitation coordinates also reach the unchanged heads directly. This tests whether recent aggressive-flow bursts provide incremental timing information; it is not a continuous-time Hawkes model. It should help less when wait CV² is lower, and can hurt if excess dispersion comes from rate changes unrelated to recent aggressive flow. Before evaluation, predict paired-day dDT NLL <= -0.010, a smaller timing gain on lower-CV² days, and Tier 1 promotion through dNLL <= -0.008 under the stated guardrails. A timing gain alone does not qualify for promotion.",
+    "selected_card_ids": [
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "2a6bd06927980938d3da7e6735890a5b0262a2a68df1d8e07c052199b826b440"
+}

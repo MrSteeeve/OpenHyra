@@ -21,8 +21,9 @@ from stochopia.common import atomic_write_json
 from tasks.lob_world_model.call_budget import CallBudgetGuard
 from tasks.lob_world_model.contracts import Messages, ProviderReply
 from tasks.lob_world_model.discovery_loop import (
-    DiscoveryLoop, View, PROMPT_CAP, SOURCE_TOKEN_CAP, SEED_SOURCE, build_messages, source_hash,
+    DiscoveryLoop, View, PROMPT_CAP, SEED_SOURCE, build_messages, source_hash,
 )
+SOURCE_TOKEN_CAP = 1050  # historical M3/M3.2 preregistered constant
 from tasks.lob_world_model.folding_ledger import FoldingLedger
 from tasks.lob_world_model.proposal import TARGET_METRICS, Z_METRICS
 from tasks.lob_world_model.provider import DEFAULT_MODELS_PATH, provider_handshake, registry_transport

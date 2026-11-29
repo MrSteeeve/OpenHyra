@@ -1,0 +1,15 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Timing is the clearest residual to target: interarrival CV² relative error is 1.12965 and zero-wait rate error is 0.0172438. These errors establish a timing mismatch, not its direction or the presence of self-excitation. With Z omitted, burstiness remains a hypothesis. Rollouts already have zero exhaustion and full quote availability, and the rejected c01 flow edit slightly worsened timing NLL (+0.0002699), so neither viability repair nor another flow-only edit is the priority.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "Replace four of B0's 60 GRU coordinates with four bounded excitation traces at fixed event-indexed retention scales. Each trace follows s_t = r*s_(t-1) + (1-r)*sigmoid(W*x_t+b), where x_t is the current causal observation encoding. The remaining 56 GRU coordinates receive log1p(s_t), and all four inherited heads can read the traces directly. This is an event-clock analogue of C06, not a continuous-time Hawkes model. It should help if observed event and book patterns predict subsequent arrival timing across several event horizons. It can hurt if arrivals are nearly independent, if timing depends on elapsed time that these traces do not capture, or if the four displaced GRU coordinates were more useful. Pre-registered paired prediction: dDt <= -0.010 and dNLL <= -0.008. Reject the timing hypothesis if the dDt threshold is missed, even if another head improves enough to qualify for promotion; apply the stated guardrails separately.",
+    "selected_card_ids": [
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "interarrival_cv2"
+  },
+  "source_sha256": "0f11b8a6d2ed3dda2d6408e07b73810abd9c50614619bb94065382d21341ba17"
+}

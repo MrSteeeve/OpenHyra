@@ -1,0 +1,17 @@
+{
+  "prediction": {
+    "data_regime_diagnosis": "Parent residuals point at timing/flow structure rather than price level: dt_nll=2.226 and interarrival_cv2_rel_error=1.130 with sign_acf_abs_error=0.0817 and memory_gap_64=0.0920. The GRU's single 60-d scalar state must jointly encode queue depth, recent flow sign, and waiting time; with only ~3756 free params headroom, evidence favors adding a *structured* recurrent state that separates a fast directional/flow channel from the GRU's generic memory. Parent already exhausts the recurrent state (60/60) but not its ability to retain fast signed-flow autocorrelation over lags 1..32, consistent with the flow-memory gap error (~0.09) exceeding the sign-ACF error (~0.08). The visible_minus_blind_auc=0.0477 is weak, so blind generative signal (timing) is the larger residual source than price direction, favoring structurally-injected persistence rather than extra capacity.",
+    "expected_direction": "decrease",
+    "regime_hypothesis": "A geometric-retention multi-timescale signed-flow summary added *deterministically* (no new parameters) onto the GRU input, with retentions in (0.5,0.995), lets the 60-d GRU state encode finite-lag directional persistence and queue-reactive excitation without spending parameters. Mechanism: r_m^t = rho_m r_m^{t-1} + (1-rho_m) * signed_depth_normalized_ofi_t, with signed_ofi from C01 (depth-normalized signed queue change at the touch) and excitation envelope from C06. When inter-event gaps are near constant-rate and flow sign is near i.i.d. (sign_acf_sum_1_32 near zero, interarrival_cv2 near 1), the added channels are noise and the GRU input becomes collinear with the raw flow feature, so improvement should weaken toward zero or reverse via overfitting of the small encoder budget.",
+    "selected_card_ids": [
+      "C03",
+      "C01",
+      "C06"
+    ],
+    "target_metric": "dt_nll",
+    "unfold_ids": [],
+    "weaker_when_z_direction": "lower",
+    "weaker_when_z_metric": "session_sign_acf_sum_1_32"
+  },
+  "source_sha256": "c48e33a562d25b002bf1b80dfca9f703ec0ff3379a1784ac6eb386dbd19b16dd"
+}
