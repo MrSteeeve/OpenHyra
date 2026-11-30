@@ -1,0 +1,162 @@
+{
+  "adequacy": "predeclared four-class rule; high R2 with significant loss gap is MIXED_PARTIAL unless causal NLL evidence supports rescue",
+  "anchor_grid": [
+    [
+      0.0003,
+      0.0001
+    ],
+    [
+      0.0003,
+      0.01
+    ],
+    [
+      0.001,
+      0.0001
+    ],
+    [
+      0.001,
+      0.01
+    ],
+    [
+      0.003,
+      0.0001
+    ],
+    [
+      0.003,
+      0.01
+    ]
+  ],
+  "anchor_selection": "mean of two dev NLLs, equal environment weights",
+  "anchor_substitution": "002024.SZ approved by owner; 000001.SZ is protected unseen",
+  "anchors": [
+    "W4_thin_long",
+    "002024.SZ"
+  ],
+  "api_calls": 0,
+  "bootstrap_seed": 310619,
+  "bootstraps": 10000,
+  "branch_criteria": {
+    "A": {
+      "comparators": [
+        "gru",
+        "s5",
+        "selective_ssm",
+        "transformer"
+      ],
+      "criterion": "one fixed combined-plugin family vs every pure comparator; all plugin-minus-pure 95% CI upper bounds < 0",
+      "environments": [
+        "W3_thin_short",
+        "W4_thin_long",
+        "002024.SZ"
+      ],
+      "families": [
+        "gru",
+        "s5",
+        "selective_ssm",
+        "transformer"
+      ],
+      "metrics": [
+        "impact_mae (synthetic) or stylized_impact_mae (real)",
+        "exhausted_rate"
+      ],
+      "scale": "1m"
+    },
+    "B": {
+      "1m": "own pure-minus-plugin CI upper <= margin for each external metric; pure posterior shift delta_r2 CI lower > 0 and trained_r2 CI lower >= adequacy",
+      "250k": "own plugin-minus-base impact and exhaustion CI upper < 0",
+      "environments": [
+        "W3_thin_short",
+        "W4_thin_long"
+      ],
+      "families": [
+        "s5",
+        "selective_ssm"
+      ],
+      "noninferiority_margins": {
+        "exhausted_rate": 0.05,
+        "impact_mae": 0.5,
+        "test_nll_total": 0.03
+      },
+      "shift_r2_adequacy": 0.65
+    },
+    "C": {
+      "families": [
+        "s5",
+        "selective_ssm"
+      ],
+      "long": "pure SSM minus each pure GRU/Transformer posterior no_shift delta_r2 CI lower > 0 in both long worlds",
+      "real": "own plugin-minus-base exhaustion CI upper < 0 in 002024.SZ; no latent posterior claims for real data",
+      "scale": "1m",
+      "thin": "own/plugin-minus-base posterior shift delta_r2 CI lower > 0 AND shift-minus-no_shift interaction CI lower > 0; exhaustion contrast CI upper < 0 in both thin worlds"
+    },
+    "comparison": "paired crossed bootstrap; individual 95% percentile CIs, no multiplicity-adjusted claim",
+    "confidence_level": 0.95,
+    "decision_rule": "fixed architecture family satisfies ALL criteria across listed environments; retain every family/comparison; ambiguous/multiple/no support remain explicit",
+    "long_worlds": [
+      "W2_thick_long",
+      "W4_thin_long"
+    ],
+    "support": {
+      "min_common_days": 6,
+      "min_valid_bootstrap_fraction": 0.95,
+      "required_independent_seeds": 3
+    },
+    "thin_stock": "002024.SZ",
+    "thin_worlds": [
+      "W3_thin_short",
+      "W4_thin_long"
+    ]
+  },
+  "control_steps": 960,
+  "control_width_multiplier": 4,
+  "exploration": [
+    "000725.SZ",
+    "002024.SZ",
+    "002304.SZ",
+    "000661.SZ"
+  ],
+  "failure_thresholds": {
+    "bayes_gap_nats": 0.03,
+    "gain": 0.2,
+    "r2": 0.65
+  },
+  "locked_m4_manifest_sha256": "13e20a3337eb63a10048ef4a1be833bd98b9311a703b07e9ec335aa0d4f6dd59",
+  "m0_openhyra": "f45d8a7b9a3084cb7e149a894e2c98a197b05dbb",
+  "n_anchor_fits": 96,
+  "n_synthetic": 192,
+  "n_szse": 192,
+  "rollout_k": 4,
+  "stochopia_commit": "b78516be74ddd1b64ba42d730ac533bad8bcad66",
+  "synthetic_dev_days": 12,
+  "synthetic_test_data_seed": 20261201,
+  "synthetic_test_days": 12,
+  "synthetic_train_data_seed": 20261127,
+  "synthetic_train_days": 16,
+  "szse_count_note": "4 stocks x 4 backbones x 2 scales x 2 arms x 3 seeds = 192",
+  "test_policy": "no synthetic test material before anchor lock; SZSE only registered train/dev calendar",
+  "train_protocol": {
+    "batch_size": 8,
+    "burn_in": 32,
+    "end_lr": 5e-05,
+    "grad_clip": 1.0,
+    "max_train_seconds": 7200.0,
+    "start_lr": 0.001,
+    "steps": 240,
+    "subseq_len": 128,
+    "weight_decay": 0.0001
+  },
+  "train_seeds": [
+    2026101,
+    2026102,
+    2026103
+  ],
+  "tuning_seed": 2026101,
+  "version": "p3-m1-v1",
+  "warmup_fraction": 0.1,
+  "worlds": [
+    "W1_thick_short",
+    "W2_thick_long",
+    "W3_thin_short",
+    "W4_thin_long"
+  ]
+}
